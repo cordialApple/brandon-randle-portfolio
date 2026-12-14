@@ -118,7 +118,7 @@
   <article class="roster" id="roster" aria-live="polite"></article>
 </main>
 <script type="module">
-  import { ME, ALL, DISCIPLINES, DISC_ORDER, SKILL_GROUPS, SKILLS, activeTraits, skillCounts } from "./shared/data.js";
+  import { ME, ALL, DISCIPLINES, DISC_ORDER, SKILL_GROUPS, SKILLS, activeTraits, skillCounts, caseUrl } from "./shared/data.js";
   import { mountIdBar, badge, breakpoints, stars, unitSprite, wheelStepper, reducedMotion } from "./shared/hud.js";
   import { createBoard } from "./shared/board.js";
 
@@ -156,7 +156,7 @@
       <img src="${unitSprite(u)}" alt="">
       <span><span class="top">${u.name} ${stars(u.stars)}<em>${u.cost}g</em></span><b>${u.win}</b><span class="m">${u.metric}</span>
       <span class="sks">${sks(u)}</span>
-      <span class="more">${u.detail}<br><a class="cta" href="${u.href}" target="_blank" rel="noopener">Case study ↗</a></span></span></button>`).join("");
+      <span class="more">${u.detail}<br><a class="cta" href="${caseUrl(u)}" target="_blank" rel="noopener">${u.case ? "Case study" : "Repo"} ↗</a>${u.case && u.href.includes("github") ? ` <a class="cta alt" href="${u.href}" target="_blank" rel="noopener">Repo ↗</a>` : ""}</span></span></button>`).join("");
   }
 
   function bindList(again) {
@@ -251,7 +251,7 @@
       <h1>${u.win}</h1>
       <div class="m">${u.name} vs ${u.foe} — ${u.metric}</div>
       <div class="inplay">${sks(u)}</div>
-      <a class="cta" href="${u.href}" target="_blank" rel="noopener">Case study ↗</a>
+      <a class="cta" href="${caseUrl(u)}" target="_blank" rel="noopener">${u.case ? "Case study" : "Repo"} ↗</a>${u.case && u.href.includes("github") ? ` <a class="cta alt" href="${u.href}" target="_blank" rel="noopener">Repo ↗</a>` : ""}
       <div class="pips">${ROUNDS.map((_, n) => `<i class="${n < round ? "done" : n === round ? "now" : ""}"></i>`).join("")}</div>
       <div class="hint">click a unit or press <span class="kbd">esc</span> to stop and inspect</div></div>`;
   }
@@ -262,7 +262,7 @@
       <span class="tier" style="font:600 10px/1 var(--mono);letter-spacing:.12em;color:var(--ink-3)">3 ROUNDS · ${ALL.length} PROJECTS · 0 LOSSES</span>
       <h1 style="margin-top:10px">Battle won</h1>
       <div class="m">Every project on the board landed its hit.</div>
-      <div class="wl">${ALL.slice().sort((a, b) => b.cost - a.cost).map(u => `<a href="${u.href}" target="_blank" rel="noopener"><img src="${unitSprite(u)}" alt=""><span>${u.name}</span><b>${u.dmg}</b></a>`).join("")}</div>
+      <div class="wl">${ALL.slice().sort((a, b) => b.cost - a.cost).map(u => `<a href="${caseUrl(u)}" target="_blank" rel="noopener"><img src="${unitSprite(u)}" alt=""><span>${u.name}</span><b>${u.dmg}</b></a>`).join("")}</div>
       <div class="wcta"><a class="cta" href="${ME.links.resume}" target="_blank" rel="noopener">Résumé ↗</a><a class="cta alt" href="${ME.links.linkedin}" target="_blank" rel="noopener">LinkedIn ↗</a><button class="cta alt" id="again">Fight again</button></div></div>`;
     $("again").onclick = () => runFight();
   }
