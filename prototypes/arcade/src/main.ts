@@ -136,11 +136,14 @@ stage.className = "stage";
 takeover.append(takeoverCanvas, stage, back);
 
 const host = location.hostname || "localhost";
-const GAME_URL: Record<GameId, string> = {
-  racing: `http://${host}:5182/1-attract.html`,
-  autobattler: `http://${host}:5183/c-traits.html`,
-  chess: "http://127.0.0.1:5181/prototypes/chess-layouts/8-album-scroll.html",
-};
+const unified = location.port !== "5174";
+const GAME_URL: Record<GameId, string> = unified
+  ? { racing: "../page-racing/1-attract.html", autobattler: "../page-hex/c-traits.html", chess: "../chess-layouts/8-album-scroll.html" }
+  : {
+      racing: `http://${host}:5182/1-attract.html`,
+      autobattler: `http://${host}:5183/c-traits.html`,
+      chess: "http://127.0.0.1:5181/prototypes/chess-layouts/8-album-scroll.html",
+    };
 const frames = {} as Record<GameId, HTMLIFrameElement>;
 const games = document.createElement("div");
 games.className = "games";
@@ -175,7 +178,7 @@ function setHud(on: boolean) {
 }
 
 let coinQueued = false;
-const RESUME_URL = "/resume.pdf";
+const RESUME_URL = "/resume/brandon-randle-resume.pdf";
 
 function openResume() {
   window.open(RESUME_URL, "_blank", "noopener");

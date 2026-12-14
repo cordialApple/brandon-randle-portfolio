@@ -14,6 +14,18 @@
       "port": 5175
     },
     {
+      "name": "site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--config", "prototypes/vite.config.js"],
+      "port": 5300
+    },
+    {
+      "name": "astro-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 4321
+    },
+    {
       "name": "chess-pages",
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "5181", "--bind", "127.0.0.1"],
