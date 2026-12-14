@@ -259,20 +259,6 @@ function makeDust(): { points: THREE.Points; uniforms: Record<string, THREE.IUni
   return { points, uniforms };
 }
 
-function makeNeighbor(side: -1 | 1, body: THREE.Material, glass: THREE.Material): THREE.Group {
-  const g = new THREE.Group();
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.66, 1.8, 0.8), body);
-  box.position.y = 0.9;
-  g.add(box);
-  const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.4), glass);
-  pane.position.set(0, 1.35, 0.401);
-  pane.rotation.x = -0.21;
-  g.add(pane);
-  g.position.set(side * 1.5, 0, -0.2);
-  g.rotation.y = -side * 0.2;
-  return g;
-}
-
 function localTransform(group: THREE.Object3D, obj: THREE.Object3D) {
   const m = new THREE.Matrix4().copy(group.matrixWorld).invert().multiply(obj.matrixWorld);
   const position = new THREE.Vector3();
@@ -315,16 +301,6 @@ export function createEnvironment(
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
 
-  const wall = new THREE.Mesh(
-    new THREE.PlaneGeometry(FLOOR_SIZE, 6),
-    new THREE.MeshStandardMaterial({ color: "#12141D", roughness: 0.95, metalness: 0 }),
-  );
-  wall.position.set(0, 3, -2.4);
-  scene.add(wall);
-
-  const neighborBody = new THREE.MeshStandardMaterial({ color: "#0B0C12", roughness: 0.6, metalness: 0 });
-  const neighborGlass = new THREE.MeshStandardMaterial({ color: "#040406", roughness: 0.12, metalness: 0 });
-  scene.add(makeNeighbor(-1, neighborBody, neighborGlass), makeNeighbor(1, neighborBody, neighborGlass));
 
   const group = cabinet.group;
   group.updateWorldMatrix(true, true);

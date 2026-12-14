@@ -3,6 +3,7 @@ import { createCabinet } from "./cabinet";
 import { createScreenSystem, GAME_TITLE, LAUNCH_MS } from "./screen";
 import { GAMES, type GameId } from "./contracts";
 import { createEnvironment } from "./environment";
+import { createBrickWall, type LinkBrick } from "./brickwall";
 import { NES_H, NES_W } from "./contracts";
 
 type Shot = "establish" | "front" | "dive";
@@ -26,6 +27,8 @@ scene.add(cabinet.group);
 const screen = createScreenSystem();
 cabinet.screen.material = screen.material;
 const env = createEnvironment(renderer, scene, camera, cabinet);
+const wall = createBrickWall(renderer);
+scene.add(wall.group);
 
 cabinet.group.updateMatrixWorld(true);
 const screenCenter = new THREE.Vector3();
@@ -56,7 +59,7 @@ function pose(shot: Shot): Pose {
   if (shot === "front") {
     const look = screenCenter.clone().addScaledVector(screenUp, -0.17);
     return {
-      pos: look.clone().addScaledVector(screenNormal, 1.55).add(new THREE.Vector3(0, 0.08, 0)),
+      pos: look.clone().addScaledVector(screenNormal, 1.55 * THREE.MathUtils.clamp(1.75 / camera.aspect, 1, 2)).add(new THREE.Vector3(0, 0.08, 0)),
       look,
       up: new THREE.Vector3(0, 1, 0),
     };
@@ -207,6 +210,11 @@ function insertCoin() {
   phase = "select";
   preloadGames();
   (pills.querySelector("[data-act=coin]") as HTMLButtonElement).textContent = "Click a game · ↓ résumé";
+  if (pendingGame) {
+    screen.select(GAMES.indexOf(pendingGame));
+    pendingGame = null;
+    start();
+  }
 }
 
 function move(dir: -1 | 1) {
@@ -284,6 +292,34 @@ back.addEventListener("click", exitGame);
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const hitUv = new THREE.Vector2();
+function brickAt(x: number, y: number): LinkBrick | null {
+  pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(wall.links.map((l) => l.mesh), false)[0];
+  if (!hit) return null;
+  const blocked = raycaster
+    .intersectObject(cabinet.group, true)
+    .some((h) => h.distance < hit.distance && h.object.visible && !(h.object as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material?.transparent);
+  return blocked ? null : wall.hit(hit.object);
+}
+
+let pendingGame: GameId | null = null;
+function useBrick(brick: LinkBrick) {
+  const a = brick.action;
+  if (a.kind === "url") {
+    if (a.href.startsWith("mailto:")) location.href = a.href;
+    else window.open(a.href, "_blank", "noopener");
+    return;
+  }
+  if (phase === "select") {
+    screen.select(GAMES.indexOf(a.game));
+    return start();
+  }
+  pendingGame = a.game;
+  if (phase === "establish") begin();
+  else insertCoin();
+}
+
 function partAt(x: number, y: number): string | null {
   pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
@@ -307,6 +343,13 @@ function partAt(x: number, y: number): string | null {
 
 renderer.domElement.addEventListener("pointermove", (e) => {
   parallax.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+  const brick = phase === "inside" ? null : brickAt(e.clientX, e.clientY);
+  wall.setHover(brick);
+  if (brick) {
+    renderer.domElement.style.cursor = "pointer";
+    return;
+  }
+  renderer.domElement.style.cursor = "default";
   if (phase === "attract" || phase === "select") {
     const part = partAt(e.clientX, e.clientY);
     const live = part !== null && (part !== "screen" || phase === "attract" || screen.pick(hitUv) !== null);
@@ -322,6 +365,8 @@ function pickOnScreen() {
 }
 
 renderer.domElement.addEventListener("click", (e) => {
+  const brick = phase === "inside" ? null : brickAt(e.clientX, e.clientY);
+  if (brick) return useBrick(brick);
   if (phase === "establish") return begin();
   const part = partAt(e.clientX, e.clientY);
   if (part === "coin") insertCoin();
@@ -380,6 +425,7 @@ function tick(dt: number) {
   screen.setPower(power);
   screen.update(dt);
   cabinet.update(dt);
+  wall.update(dt);
 
   screen.averageColor(tmpColor);
   env.setScreenLight(tmpColor, 5.5 * power);
