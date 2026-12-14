@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GRAND PRIX 68 · Track map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
+<link rel="stylesheet" href="./shared/hud.css" />
+<style>
+  body { background: var(--black); }
+  .wrap {
+    min-height: 100vh; padding: calc(var(--bar-h) + 18px) 20px 20px; display: grid; gap: 18px;
+    grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr); grid-template-rows: auto 1fr; max-width: 1500px; margin: 0 auto;
+  }
+  .brief { grid-column: 1 / -1; display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
+  .brief h1 { margin: 0; font-size: 20px; color: var(--orange); }
+  .brief p { margin: 0; color: var(--lite); max-width: 80ch; }
+  .brief strong { color: var(--white); font-weight: 700; }
+  .mapcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .map { position: relative; background: var(--grass); border: 4px solid var(--white); box-shadow: 0 0 0 4px var(--black), 0 0 0 8px var(--edge); overflow: hidden; }
+  .map canvas { cursor: pointer; }
+  .pin {
+    position: absolute; transform: translate(-50%, -50%); font-family: var(--px); font-size: 11px; padding: 6px 7px 5px; cursor: pointer;
+    background: var(--black); color: var(--white); border: 2px solid var(--white);
+  }
+  .pin[aria-current="true"] { background: var(--gold); color: var(--black); border-color: var(--black); }
+  .splits { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .splits button {
+    text-align: left; background: var(--black); color: var(--white); border: 2px solid var(--gray); padding: 8px 10px; cursor: pointer;
+    font: 12px var(--mono); font-stretch: 87.5%;
+  }
+  .splits button b { display: block; font-family: var(--px); font-weight: 400; font-size: 10px; color: var(--orange); margin-bottom: 4px; }
+  .splits button[aria-current="true"] { border-color: var(--gold); box-shadow: inset 0 -4px 0 var(--gold); }
+  .hint { color: var(--gray); font-size: 12px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .hint button { font: 700 12px var(--mono); background: none; border: 2px solid var(--gray); color: var(--lite); padding: 4px 8px; cursor: pointer; }
+  .hint button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+  .readout { padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; align-self: start; position: sticky; top: calc(var(--bar-h) + 18px); }
+  .readout .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .readout .where { color: var(--lite); font-size: 12px; }
+  .readout h2 { margin: 6px 0 0; font-size: 18px; }
+  .readout .metric { font-size: 26px; padding: 12px 0; border-block: 2px dashed #333; }
+  .readout ul { margin: 0; padding: 0; list-style: none; }
+  .readout li { padding-left: 18px; position: relative; margin: 8px 0; }
+  .readout li::before { content: "▸"; position: absolute; left: 0; color: var(--orange); }
+  .readout .nav { display: flex; gap: 8px; margin-top: 8px; }
+  .readout .nav button, .readout .nav a {
+    flex: 1; font: 700 12px var(--mono); text-transform: uppercase; padding: 10px; border: 2px solid var(--white); background: var(--black);
+    color: var(--white); cursor: pointer; text-decoration: none; text-align: center;
+  }
+  .readout .nav .cv { background: var(--gold); color: var(--black); border-color: var(--gold); }
+  .bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+  .bar i { height: 8px; background: #333; }
+  .bar i.on { background: var(--gold); }
+  .bar i.done { background: var(--grass); }
+  .swap { animation: swap .18s steps(3); }
+  @keyframes swap { from { opacity: 0; } }
+  @media (max-width: 1000px) {
+    .wrap { grid-template-columns: 1fr; padding: calc(var(--bar-h) + 12px) 10px 24px; }
+    .readout { position: static; padding: 16px; }
+    .brief h1 { font-size: 14px; }
+    .splits { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+    .splits button { padding: 6px 4px; font-size: 0; text-align: center; }
+    .splits button b { font-size: 9px; margin: 0; }
+    .pin { font-size: 8px; padding: 4px 4px 3px; }
+    .readout h2 { font-size: 13px; }
+    .readout .metric { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<header data-idbar></header>
+<main class="wrap">
+  <section class="brief">
+    <h1 class="px">GRAND PRIX 68</h1>
+    <p><strong>One lap = one end-to-end data pipeline.</strong> Raw logs in, decisions out. Each sector is a stage I built. Pick one.</p>
+  </section>
+  <div class="mapcol">
+    <div class="map" id="map"><canvas id="cv" role="img" aria-label="Pixel circuit map split into five sectors"></canvas></div>
+    <nav class="splits" id="splits" aria-label="Sectors"></nav>
+    <div class="hint"><span><kbd>←</kbd> <kbd>→</kbd> or <kbd>1</kbd>–<kbd>5</kbd> or scroll · click a sector</span><button id="autolap" aria-pressed="false">▶ Auto lap</button></div>
+  </div>
+  <section class="readout panel" id="readout" aria-live="polite"></section>
+</main>
+<script type="module" src="./2-trackmap.js"></script>
+</body>
+</html>

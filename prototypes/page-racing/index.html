@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GRAND PRIX 68 · Layout prototypes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
+<link rel="stylesheet" href="./shared/hud.css" />
+<style>
+  main { max-width: 1100px; margin: 0 auto; padding: calc(var(--bar-h) + 28px) 20px 48px; }
+  h1 { font-size: 26px; color: var(--orange); text-shadow: 0 4px 0 #a81000; margin: 0 0 10px; }
+  .lede { color: var(--lite); max-width: 76ch; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
+  .card { padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; }
+  .card:hover { border-color: var(--gold); }
+  .card h2 { font-size: 14px; margin: 0; }
+  .card h2 span { color: var(--orange); }
+  .card p { margin: 0; }
+  .card dl { margin: 0; display: grid; grid-template-columns: 96px 1fr; gap: 6px 12px; font-size: 13px; }
+  .card dt { font-family: var(--px); font-size: 8px; color: var(--gold); padding-top: 4px; }
+  .card dd { margin: 0; color: var(--lite); }
+  .card .open { margin-top: auto; color: var(--sky); font-weight: 700; }
+  .notes { margin-top: 28px; padding: 18px 22px; color: var(--lite); font-size: 13px; }
+  .notes b { color: var(--white); }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 17px; } .card dl { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header data-idbar></header>
+<main>
+  <h1 class="px">GRAND PRIX 68</h1>
+  <p class="lede">Four layouts for the racing game page (Formula SAE / end-to-end data story). Same facts, same identity bar, same 8-bit road. What changes is <b>traversal</b>: how a visitor moves through the content.</p>
+  <div class="grid">
+    <a class="card panel" href="./1-attract.html">
+      <h2 class="px"><span>1</span> ATTRACT MODE</h2>
+      <p>The page plays itself: the #68 car drives a lap, and each checkpoint gantry radios in one fact. Any input takes the wheel.</p>
+      <dl><dt>REACT TO</dt><dd>Does a self-driving demo feel like "the game" or like waiting? Is ~90 s per lap too long?</dd>
+      <dt>TRADE-OFF</dt><dd>Most game-like and zero-effort, but the content is time-gated; the R / Results table is the recruiter escape hatch.</dd></dl>
+      <span class="open">Open →</span>
+    </a>
+    <a class="card panel" href="./2-trackmap.html">
+      <h2 class="px"><span>2</span> TRACK MAP NAV</h2>
+      <p>A pixel circuit where one lap is one pipeline: Ingest → Validate → Diagnose → Serve → Production. Click a sector, press 1–5 or scroll; the car drives there.</p>
+      <dl><dt>REACT TO</dt><dd>Does "lap = pipeline" read instantly? Do you like the minimap as the main nav?</dd>
+      <dt>TRADE-OFF</dt><dd>Clearest structure and fully self-paced, but less cinematic; the map spends space that the text could use.</dd></dl>
+      <span class="open">Open →</span>
+    </a>
+    <a class="card panel" href="./3-telemetry.html">
+      <h2 class="px"><span>3</span> TELEMETRY DASH</h2>
+      <p>A strip-chart dashboard where the channels are real numbers (pack limit 198→100 A, cell 43, datasets, roles). Scrolling scrubs a cursor through time, Oct 2023 → Summer 2027.</p>
+      <dl><dt>REACT TO</dt><dd>Is a data person's page as a data dashboard too on-the-nose, or exactly right? Are the channels legible?</dd>
+      <dt>TRADE-OFF</dt><dd>Shows the craft best and feels like real tooling, but it is the densest; on a phone it gets cramped.</dd></dl>
+      <span class="open">Open →</span>
+    </a>
+    <a class="card panel" href="./4-pitwall.html">
+      <h2 class="px"><span>4</span> PIT-WALL BRIEFING</h2>
+      <p>One screen answers who and what in five seconds: driver card, thesis, the three disciplines, five results. Each result is one keypress (1–5) deep.</p>
+      <dl><dt>REACT TO</dt><dd>Is this enough "game" after diving through the arcade screen, or does it feel like a normal site?</dd>
+      <dt>TRADE-OFF</dt><dd>Fastest for recruiters (zero required clicks), least playful; the 8-bit look is mostly decoration.</dd></dl>
+      <span class="open">Open →</span>
+    </a>
+  </div>
+  <div class="notes panel">
+    <p><b>Shared:</b> the identity bar (LinkedIn · GitHub · Résumé · Contact) is fixed on every layout. Keyboard and scroll both drive each one, and <code>prefers-reduced-motion</code> turns autoplay and tweens into cuts.</p>
+    <p><b>Palette:</b> uses the measured F-1 Race colors from the brief. Add <code>?nes</code> to any URL to snap them to true NES indices (the cabinet cover uses those) and compare.</p>
+  </div>
+</main>
+<script type="module">
+  import { mountIdBar } from "./shared/hud.js";
+  mountIdBar("SELECT <b>LAYOUT</b>");
+</script>
+</body>
+</html>

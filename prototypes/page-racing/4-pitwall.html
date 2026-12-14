@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GRAND PRIX 68 · Pit-wall briefing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
+<link rel="stylesheet" href="./shared/hud.css" />
+<style>
+  .pit {
+    min-height: 100vh; padding: calc(var(--bar-h) + 20px) 24px 20px; display: grid; gap: 22px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); max-width: 1440px; margin: 0 auto; align-items: start;
+  }
+  .hero { display: flex; flex-direction: column; gap: 16px; }
+  .scene { position: relative; height: 260px; overflow: hidden; border: 4px solid var(--white); box-shadow: 0 0 0 4px var(--black), 0 0 0 8px var(--edge); }
+  .scene canvas { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+  .logo { margin: 4px 0 0; font-size: clamp(24px, 3.2vw, 46px); line-height: 1.15; color: var(--orange); text-shadow: 0 5px 0 #a81000; }
+  .driver { display: grid; gap: 4px; }
+  .driver .nm { font-family: var(--px); font-size: 20px; display: flex; align-items: center; gap: 12px; }
+  .driver .nm span { font-size: 11px; background: var(--blue68); color: var(--gold); padding: 6px 6px 5px; border: 2px solid var(--white); }
+  .driver p { margin: 0; color: var(--lite); }
+  .driver p strong { color: var(--white); }
+  .seek { display: inline-block; margin-top: 8px; font-family: var(--px); font-size: 11px; color: var(--black); background: var(--grass); padding: 8px 10px 7px; }
+  .board { display: flex; flex-direction: column; gap: 14px; }
+  .board h2 { font-size: 10px; color: var(--orange); margin: 0 0 10px; }
+  .strategy, .setup, .results { padding: 16px 18px; }
+  .strategy p { margin: 0; font-size: 15px; }
+  .gears { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .gears div { border: 2px solid #333; padding: 8px 10px; color: var(--gray); font-size: 12px; }
+  .gears div b { display: block; font-family: var(--px); font-weight: 400; font-size: 8px; margin-bottom: 5px; }
+  .gears .on { border-color: var(--gold); color: var(--white); background: #1a1400; }
+  .gears .on b { color: var(--gold); }
+  .results ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .results button {
+    width: 100%; display: grid; grid-template-columns: 34px 236px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left;
+    background: #0f0f0f; color: var(--white); border: 2px solid #262626; padding: 9px 12px; cursor: pointer; font: 13px var(--mono); font-stretch: 87.5%;
+  }
+  .results button:hover, .results button[aria-expanded="true"] { border-color: var(--gold); background: #1a1400; }
+  .results .code { font-family: var(--px); font-size: 9px; color: var(--orange); }
+  .results .metric { font-size: 10px; }
+  .results .go { color: var(--gray); font-size: 12px; }
+  .cta { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; }
+  .cta a {
+    text-align: center; font: 700 13px var(--mono); text-transform: uppercase; padding: 14px 10px; border: 2px solid var(--white);
+    text-decoration: none; background: var(--black);
+  }
+  .cta .cv { background: var(--gold); color: var(--black); border-color: var(--gold); }
+  .cta .li { background: var(--blue68); }
+  .hint { color: var(--gray); font-size: 12px; margin: 0; }
+  .drawer {
+    position: fixed; z-index: 45; top: calc(var(--bar-h) + 20px); right: 24px; bottom: 20px; width: min(560px, calc(100% - 48px));
+    padding: 22px 24px; overflow: auto; display: flex; flex-direction: column; gap: 10px; animation: slide .2s steps(4);
+  }
+  @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+  .drawer .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .drawer h3 { font-size: 17px; margin: 8px 0 0; }
+  .drawer .metric { font-size: 26px; padding: 10px 0; border-block: 2px dashed #333; }
+  .drawer ul { margin: 0; padding: 0; list-style: none; }
+  .drawer li { padding-left: 18px; position: relative; margin: 8px 0; }
+  .drawer li::before { content: "▸"; position: absolute; left: 0; color: var(--orange); }
+  .drawer .nav { display: flex; gap: 8px; margin-top: auto; }
+  .drawer .nav button {
+    flex: 1; font: 700 12px var(--mono); padding: 10px; border: 2px solid var(--white); background: var(--black); color: var(--white); cursor: pointer;
+  }
+  .drawer .x { font: 700 12px var(--mono); background: none; border: 2px solid var(--gray); color: var(--lite); padding: 4px 8px; cursor: pointer; }
+  .scrim { position: fixed; inset: 0; z-index: 44; background: rgba(8, 8, 8, .55); }
+  @media (max-width: 980px) {
+    .pit { grid-template-columns: 1fr; padding: calc(var(--bar-h) + 12px) 10px 24px; gap: 16px; }
+    .scene { height: 180px; }
+    .driver .nm { font-size: 14px; }
+    .gears { grid-template-columns: 1fr; }
+    .results button { grid-template-columns: 26px minmax(0, 1fr) auto; }
+    .results .title { grid-column: 2 / -1; grid-row: 2; color: var(--lite); font-size: 12px; }
+    .cta { grid-template-columns: 1fr; }
+    .drawer { inset: var(--bar-h) 0 0 0; width: auto; top: var(--bar-h); }
+    .drawer h3 { font-size: 13px; }
+    .drawer .metric { font-size: 17px; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<header data-idbar></header>
+<main class="pit">
+  <section class="hero">
+    <div class="scene" id="scene"><canvas id="cv" role="img" aria-label="The number 68 car on an 8-bit road"></canvas></div>
+    <h1 class="px logo">GRAND PRIX 68</h1>
+    <div class="driver" id="driver"></div>
+  </section>
+  <section class="board">
+    <div class="strategy panel"><h2 class="px">STRATEGY</h2><p id="thesis"></p></div>
+    <div class="setup panel"><h2 class="px">SETUP · THIS TRACK</h2><div class="gears" id="gears"></div></div>
+    <div class="results panel"><h2 class="px">RESULTS · PRESS 1–5</h2><ol id="rows"></ol></div>
+    <div class="cta" id="cta"></div>
+    <p class="hint"><kbd>1</kbd>–<kbd>5</kbd> open a result · <kbd>←</kbd><kbd>→</kbd> or scroll to flip · <kbd>Esc</kbd> back</p>
+  </section>
+</main>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer panel" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dr-title"></aside>
+<script type="module" src="./4-pitwall.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+@import "@fontsource-variable/martian-mono";
+
+:root {
+  --sky: #58a8f8;
+  --grass: #68d838;
+  --road: #a89898;
+  --edge: #2818c8;
+  --orange: #f85808;
+  --blue68: #4428bc;
+  --white: #fcfcfc;
+  --gold: #f8b800;
+  --black: #080808;
+  --teal: #3888a8;
+  --gray: #7c7c7c;
+  --purple: #9878f8;
+  --lite: #bcbcbc;
+  --px: "Press Start 2P", ui-monospace, monospace;
+  --mono: "Martian Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+  --bar-h: 64px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--mono);
+  font-stretch: 87.5%;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+canvas { image-rendering: pixelated; display: block; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.px { font-family: var(--px); font-weight: 400; line-height: 1.45; letter-spacing: 0; font-stretch: normal; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+kbd {
+  font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--black); background: var(--white);
+  padding: 0 5px; border-radius: 2px; box-shadow: 0 2px 0 var(--gray);
+}
+
+.idbar {
+  position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--bar-h);
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px;
+  padding: 0 16px; background: var(--black); border-bottom: 4px solid var(--edge);
+}
+.id-who { display: flex; align-items: center; gap: 12px; min-width: 0; text-decoration: none; }
+.id-back { font-family: var(--px); font-size: 12px; color: var(--lite); text-decoration: none; padding: 6px 4px; }
+.id-p1 { font-family: var(--px); font-size: 10px; background: var(--blue68); color: var(--gold); padding: 6px 6px 5px; border: 2px solid var(--white); }
+.id-name { font-family: var(--px); font-size: 14px; white-space: nowrap; }
+.id-sub { display: block; font-size: 11px; color: var(--lite); white-space: nowrap; margin-top: 2px; }
+.id-counter { font-family: var(--px); font-size: 11px; color: var(--lite); text-align: center; white-space: nowrap; overflow: hidden; }
+.id-counter b { color: var(--gold); font-weight: 400; }
+.id-links { display: flex; gap: 8px; }
+.id-links a {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .04em; text-decoration: none; border: 2px solid var(--white); background: var(--black);
+}
+.id-links a i { font-style: normal; font-family: var(--px); font-size: 9px; }
+.id-links a:hover { background: var(--white); color: var(--black); }
+.id-links .li { background: var(--blue68); }
+.id-links .cv { background: var(--gold); color: var(--black); border-color: var(--gold); }
+
+.panel { background: var(--black); border: 3px solid var(--white); box-shadow: 0 0 0 3px var(--black); }
+.tag { font-family: var(--px); font-size: 10px; color: var(--black); background: var(--gold); padding: 4px 6px 3px; display: inline-block; }
+.metric { font-family: var(--px); color: var(--gold); line-height: 1.3; }
+.links-row { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.links-row a { color: var(--sky); font-weight: 700; text-underline-offset: 3px; }
+.stack { color: var(--lite); font-size: 12px; }
+
+@media (max-width: 1100px) { .id-sub { display: none; } }
+@media (max-width: 760px) {
+  :root { --bar-h: 100px; }
+  .idbar { grid-template-columns: auto 1fr; grid-template-rows: 44px 1fr; gap: 0 10px; padding: 6px 10px 8px; }
+  .id-name { font-size: 11px; }
+  .id-name .full { display: none; }
+  .id-counter { text-align: right; font-size: 9px; }
+  .id-links { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .id-links a { justify-content: center; padding: 8px 4px; font-size: 11px; gap: 5px; }
+  .id-links a i { display: none; }
+}
+@media (min-width: 761px) { .id-name .short { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }

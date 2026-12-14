@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GRAND PRIX 68 · Telemetry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
+<link rel="stylesheet" href="./shared/hud.css" />
+<style>
+  .snap { height: 38vh; }
+  .snap:last-child { height: 100vh; }
+  .dash {
+    position: fixed; inset: var(--bar-h) 0 0 0; display: grid; gap: 12px; padding: 14px 18px 16px;
+    grid-template-rows: auto minmax(0, 1fr) auto; background: var(--black);
+  }
+  .top { display: grid; grid-template-columns: 300px minmax(0, 1fr) 340px; gap: 12px; }
+  .cam { position: relative; overflow: hidden; height: 168px; cursor: pointer; outline: none; }
+  .cam:hover, .cam:focus-visible { border-color: var(--purple); }
+  .cam:hover span, .cam:focus-visible span { color: var(--purple); }
+  .cam canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .cam span { position: absolute; left: 8px; top: 8px; font-family: var(--px); font-size: 8px; background: var(--black); padding: 4px 5px 3px; color: var(--orange); }
+  .wheel { padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .leds { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
+  .leds i { height: 14px; background: #1c1c1c; border: 2px solid #2a2a2a; }
+  .leds i.on.g { background: var(--grass); border-color: var(--grass); }
+  .leds i.on.y { background: var(--gold); border-color: var(--gold); }
+  .leds i.on.b { background: var(--sky); border-color: var(--sky); }
+  .big { display: flex; gap: 22px; align-items: baseline; flex-wrap: wrap; }
+  .big .date { font-family: var(--px); font-size: 26px; color: var(--gold); }
+  .big .ev { font-family: var(--px); font-size: 11px; color: var(--lite); }
+  .wheel h2 { margin: 0; font-size: 15px; }
+  .strategy { padding: 14px 16px; font-size: 12px; color: var(--lite); }
+  .strategy b { display: block; font-family: var(--px); font-weight: 400; font-size: 10px; color: var(--orange); margin-bottom: 8px; }
+  .chart { position: relative; padding: 0; min-height: 0; }
+  .chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; }
+  .bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: stretch; }
+  .log { padding: 14px 18px; min-height: 122px; }
+  .log .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .log h3 { margin: 0; font-size: 13px; }
+  .log p { margin: 8px 0; max-width: 100ch; }
+  .log .pts { margin: 8px 0; padding: 0; list-style: none; max-width: 110ch; }
+  .log .pts li { padding-left: 16px; position: relative; margin: 4px 0; }
+  .log .pts li::before { content: "▸"; position: absolute; left: 0; color: var(--orange); }
+  .log .cta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .log .cta a { font: 700 12px var(--mono); text-transform: uppercase; padding: 8px 12px; border: 2px solid var(--white); text-decoration: none; }
+  .log .cta .cv { background: var(--gold); color: var(--black); border-color: var(--gold); }
+  .log .cta .li { background: var(--blue68); }
+  .ctrl { padding: 12px; display: flex; flex-direction: column; gap: 8px; justify-content: center; font-size: 11px; color: var(--lite); width: 210px; }
+  .ctrl div { display: flex; gap: 6px; }
+  .ctrl button {
+    flex: 1; font: 700 12px var(--mono); padding: 8px; background: var(--black); color: var(--white); border: 2px solid var(--white); cursor: pointer;
+  }
+  .ctrl button:hover { background: var(--white); color: var(--black); }
+  @media (max-width: 1100px) { .top { grid-template-columns: 220px minmax(0, 1fr); } .strategy { display: none; } }
+  @media (max-width: 760px) {
+    .dash { padding: 8px; gap: 8px; }
+    .top { grid-template-columns: 1fr; }
+    .cam { height: 84px; }
+    .wheel { padding: 10px 12px; gap: 6px; }
+    .big .date { font-size: 15px; }
+    .big .ev { font-size: 8px; }
+    .wheel h2 { font-size: 11px; }
+    .leds i { height: 10px; }
+    .bottom { grid-template-columns: 1fr; }
+    .log { padding: 10px 12px; min-height: 0; font-size: 13px; }
+    .log p { margin: 6px 0; }
+    .ctrl { width: auto; flex-direction: row; align-items: center; padding: 6px 8px; }
+    .ctrl span { display: none; }
+    .ctrl div { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<header data-idbar></header>
+<div id="scroller" aria-hidden="true"></div>
+<main class="dash">
+  <div class="top">
+    <div class="cam panel" id="cam" role="link" tabindex="0" aria-label="Back to the race" title="Back to the race"><canvas id="camcv"></canvas><span>◂ ONBOARD #68</span></div>
+    <div class="wheel panel">
+      <div class="leds" id="leds" aria-hidden="true"></div>
+      <div class="big"><span class="date" id="date"></span><span class="ev" id="evn"></span></div>
+      <h2 class="px" id="evtitle"></h2>
+    </div>
+    <div class="strategy panel"><b>STRATEGY</b><span id="thesis"></span></div>
+  </div>
+  <div class="chart panel" id="chart"><canvas id="chcv" role="img" aria-label="Experience timeline: one lane per role; click a lane to open it on the résumé"></canvas></div>
+  <div class="bottom">
+    <section class="log panel" id="log" aria-live="polite"></section>
+    <div class="ctrl panel">
+      <span>Scroll to scrub · click a role → résumé · <kbd>←</kbd><kbd>→</kbd></span>
+      <div><button id="prev" aria-label="Previous event">◀ Prev</button><button id="next" aria-label="Next event">Next ▶</button></div>
+    </div>
+  </div>
+</main>
+<script type="module" src="./3-telemetry.js"></script>
+</body>
+</html>
