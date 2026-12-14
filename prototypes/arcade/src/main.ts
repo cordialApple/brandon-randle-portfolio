@@ -132,7 +132,9 @@ takeover.append(takeoverCanvas, stage, back);
 
 const host = location.hostname || "localhost";
 const unified = location.port !== "5174";
-const GAME_URL: Record<GameId, string> = unified
+const GAME_URL: Record<GameId, string> = import.meta.env.PROD
+  ? { racing: "/play/racing/", autobattler: "/play/tactics/", chess: "/play/chess/" }
+  : unified
   ? { racing: "../page-racing/1-attract.html", autobattler: "../page-hex/c-traits.html", chess: "../chess-layouts/8-album-scroll.html" }
   : {
       racing: `http://${host}:5182/1-attract.html`,

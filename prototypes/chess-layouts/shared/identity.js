@@ -30,6 +30,13 @@
 
   window.Identity = { LINKS, pub };
 
+  if (window.top === window && location.pathname.startsWith('/play/')) {
+    addEventListener('DOMContentLoaded', () => {
+      const a = document.querySelector('.top a[href="index.html"]');
+      if (a) { a.href = '/'; a.textContent = '‹ arcade'; }
+    });
+  }
+
   if (window.top !== window) {
     const back = () => parent.postMessage('arcade:back', '*');
     const a = document.createElement('a');

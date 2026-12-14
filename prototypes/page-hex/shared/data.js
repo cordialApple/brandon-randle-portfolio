@@ -183,7 +183,7 @@ export const BENCH = [
   },
 ];
 
-const CASE_ORIGIN = /^(localhost|127\.)/.test(location.hostname) && location.port !== "4321" ? "http://localhost:4321" : "";
+const CASE_ORIGIN = import.meta.env.DEV && location.port !== "4321" ? `http://${location.hostname}:4321` : "";
 export const caseUrl = (u) => (u.case ? `${CASE_ORIGIN}/work/${u.case}` : u.href);
 
 export const ALL = [...UNITS, ...BENCH];

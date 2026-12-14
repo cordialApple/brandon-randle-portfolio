@@ -95,7 +95,7 @@ addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
   if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
 });
-const toRace = () => { location.href = "./1-attract.html"; };
+const toRace = () => { location.href = import.meta.env.PROD ? "/play/racing/" : "./1-attract.html"; };
 cam.addEventListener("click", toRace);
 cam.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toRace(); } });
 $("prev").onclick = () => go(-1);

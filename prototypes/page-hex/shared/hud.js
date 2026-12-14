@@ -8,7 +8,7 @@ export function mountIdBar({ slot = "", level = 8 } = {}) {
   const bar = document.createElement("header");
   bar.className = "idbar";
   bar.innerHTML = `
-    <a class="back" href="./index.html" aria-label="Full Stack Tactics: back to game select">◂ FULL STACK TACTICS</a>
+    ${import.meta.env.PROD ? `<a class="back" href="/" aria-label="Back to the arcade">◂ ARCADE</a>` : `<a class="back" href="./index.html" aria-label="Full Stack Tactics: back to game select">◂ FULL STACK TACTICS</a>`}
     <div class="plate">
       <div class="portrait"><img src="${ME.headshot}" alt=""><span class="lvl" title="${level} projects on the board">Lv${level}</span></div>
       <div class="who"><b>${ME.name}</b><span><i class="school" style="font-style:normal">${ME.school} · Software Engineer / Data Scientist · </i><em>Open: ${ME.seeking.replace(" internship", "")}</em></span></div>
