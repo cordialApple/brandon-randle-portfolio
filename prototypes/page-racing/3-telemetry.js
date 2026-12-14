@@ -34,11 +34,11 @@ function sizeCam() {
 }
 
 const drawChart = () => exp.draw(st.x);
-const resumeOf = (x) => RESUMES[x.resume] || { label: "Résumé", href: ID.resume };
+const resumeOf = (x) => (x.linkedin ? { label: "LinkedIn", href: ID.linkedin } : RESUMES[x.resume] || { label: "Résumé", href: ID.resume });
 
 function eventLinks(ev, x) {
   if (ev.cta) return `<div class="cta"><a class="cv" href="${ID.resume}" target="_blank" rel="noopener">Résumé (PDF)</a><a class="li" href="${ID.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:${ID.email}">${ID.email}</a></div>`;
-  if (x) return `<div class="links-row"><a href="${resumeOf(x).href}" target="_blank" rel="noopener">Experience on résumé ↗</a></div>`;
+  if (x) return `<div class="links-row"><a href="${resumeOf(x).href}" target="_blank" rel="noopener">Experience on ${x.linkedin ? "LinkedIn" : "résumé"} ↗</a></div>`;
   return "";
 }
 
@@ -109,7 +109,7 @@ chcv.addEventListener("click", (e) => {
 chcv.addEventListener("pointermove", (e) => {
   const k = exp.laneAt(e);
   chcv.style.cursor = k >= 0 ? "pointer" : "default";
-  chcv.title = k >= 0 ? `${EXPERIENCE[k].title}, ${EXPERIENCE[k].org}: open on résumé` : "";
+  chcv.title = k >= 0 ? `${EXPERIENCE[k].title}, ${EXPERIENCE[k].org}: open on ${EXPERIENCE[k].linkedin ? "LinkedIn" : "résumé"}` : "";
   if (exp.setHover(k)) drawChart();
 });
 chcv.addEventListener("pointerleave", () => { if (exp.setHover(-1)) drawChart(); });
