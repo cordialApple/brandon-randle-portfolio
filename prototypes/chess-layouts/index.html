@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>chess scene · 8 info layouts</title>
+<link rel="stylesheet" href="shared/chess.css">
+<style>
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1 { font-size: 15px; font-weight: 500; letter-spacing: .04em; margin: 0 0 6px; }
+  .sub { color: var(--mute); font-size: 12px; margin: 0 0 40px; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; }
+  li { display: grid; grid-template-columns: 40px 1fr; }
+  .num { color: var(--pig); font-size: 12px; padding-top: 2px; }
+  a.t { color: var(--ink); text-decoration: none; font-size: 14px; border-bottom: 1px solid rgba(180, 169, 238, .35); }
+  a.t:hover { border-color: var(--pig-hi); }
+  p { margin: 8px 0 0; color: #A9A4BC; font-size: 12px; line-height: 1.6; }
+  p b { color: var(--ink); font-weight: 500; }
+  .foot { margin-top: 48px; color: var(--mute); font-size: 11px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<script src="shared/identity.js"></script>
+<main>
+  <h1>chess scene · 8 info layouts</h1>
+  <p class="sub">same board, pieces, badges and &lt;&gt; banners · only the way info is revealed changes · identity bar (LinkedIn / GitHub / résumé / contact) pinned on every page</p>
+  <ol>
+    <li><span class="num">01</span><div>
+      <a class="t" href="1-move-reveal.html">move = reveal</a>
+      <p><b>React to:</b> pieces as projects. Dotted pieces are live; playing one drops a badge and opens a &lt;&gt; with a verdict + one metric. Old banners fold back to tiny labels.</p>
+      <p><b>Trade-off:</b> most "game" feel, one thing at a time. But content hides behind finding the dotted pieces, and you never see all five side by side.</p>
+    </div></li>
+    <li><span class="num">02</span><div>
+      <a class="t" href="2-move-list.html">move list as résumé</a>
+      <p><b>React to:</b> a notation column where each black move is a milestone. Hover a move and the board replays it, then the banner opens.</p>
+      <p><b>Trade-off:</b> easiest to scan, and recruiters can skim it without touching the board. The board turns into illustration, and the column takes space (it stacks under the board on phones).</p>
+    </div></li>
+    <li><span class="num">03</span><div>
+      <a class="t" href="3-eval-arc.html">eval bar as story arc</a>
+      <p><b>React to:</b> the thin eval bar as the whole narrative. Bare &lt;&gt;s are pinned up the bar; dragging the edge up walks the board through the game and opens each beat.</p>
+      <p><b>Trade-off:</b> one strong arc in the smallest footprint. But the gesture isn't obvious without the hint, and the evals are story values, not engine output.</p>
+    </div></li>
+    <li><span class="num">04</span><div>
+      <a class="t" href="4-arrows.html">arrows as connections</a>
+      <p><b>React to:</b> amber = skill → project, cyan = problem → fix. Every link is visible at once; hover a &lt;&gt; or a square and the other arrows dim.</p>
+      <p><b>Trade-off:</b> shows how things relate at a glance, which the others can't. It's also the busiest at rest: five arrows and five labels.</p>
+    </div></li>
+    <li><span class="num">05</span><div>
+      <a class="t" href="5-puzzle.html">puzzle unlock</a>
+      <p><b>React to:</b> the Chekhov's gun. One outlined square with a bare &lt;&gt; on e1 from the start. Solve the 2-mover (back rank) and that bracket explains itself, then project banners unlock.</p>
+      <p><b>Trade-off:</b> the most memorable and the most on-theme. But it gates content behind chess skill, so it needs the skip link for non-players.</p>
+    </div></li>
+    <li><span class="num">06</span><div>
+      <a class="t" href="6-autoplay.html">autoplay game review</a>
+      <p><b>React to:</b> zero clicks. The page reviews itself: moves auto-advance, and each "who" and project move pops its badge and &lt;&gt;. Any key or click pauses it and hands over control; ⏮ ◀ ▶ ▶| and the tick bar are always there. It ends on a review summary (3 best · 1 excellent …).</p>
+      <p><b>Trade-off:</b> a recruiter gets the whole story passively in ~25 s. But it moves on its own schedule, so a fast reader waits and a slow one gets passed.</p>
+    </div></li>
+    <li><span class="num">07</span><div>
+      <a class="t" href="7-profile.html">player profile</a>
+      <p><b>React to:</b> "who is this" in 5 seconds, as a chess profile page: photo, thesis line, "Looking for: Summer 2027". Repertoire = 3 disciplines, recent games = projects, stats = real metrics. Every line opens with one hover, one click or one number key (1–8); L/G/R/C open the links.</p>
+      <p><b>Trade-off:</b> the most recruiter-efficient by far. It's also the least "game": the board shrinks to a side preview (hidden on phones).</p>
+    </div></li>
+    <li><span class="num">08</span><div>
+      <a class="t" href="8-album-scroll.html">move list, album flip</a>
+      <p><b>React to:</b> scroll through the move list like flipping records. The move you're on explodes into a glass card (cover art + win + link); the last one folds back to its one-line move. Each move's &lt;&gt; opens on the board as just the purple word, then unrolls. Opening moves are the intro (who, experience, internships, seeking), then projects, then 0–1 with links.</p>
+      <p><b>Trade-off:</b> reads top to bottom with no instructions and every card is one scroll away. It takes over the scroll, so the page is a fixed sequence rather than a free layout.</p>
+    </div></li>
+  </ol>
+  <p class="foot">Board = your gray / h290 texture. Pieces are drawn here (no chess.com/lichess art). Moves 160 ms cubic-bezier(.2,0,0,1); highlights, arrows and badges pop with no fade. Board flipped (you = Black) like your recording, so the eval bar is white on top. Banner copy is placeholder, taken from src/content/cases.</p>
+</main>
+</body>
+</html>
