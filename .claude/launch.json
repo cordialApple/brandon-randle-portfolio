@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "arcade",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "prototypes/arcade"],
+      "port": 5174
+    },
+    {
+      "name": "arcade-overworld",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "prototypes/arcade-overworld"],
+      "port": 5175
+    },
+    {
+      "name": "chess-pages",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5181", "--bind", "127.0.0.1"],
+      "port": 5181
+    },
+    {
+      "name": "racing-pages",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--config", "prototypes/page-racing/vite.config.js"],
+      "port": 5182
+    },
+    {
+      "name": "tactics-pages",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--config", "prototypes/page-hex/vite.config.js"],
+      "port": 5183
+    }
+  ]
+}

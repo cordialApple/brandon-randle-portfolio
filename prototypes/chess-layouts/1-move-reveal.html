@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · move = reveal</title>
+<link rel="stylesheet" href="shared/chess.css">
+</head>
+<body>
+<script src="shared/identity.js"></script>
+<header class="top"><a href="index.html">‹ layouts</a><b>01 · move = reveal</b></header>
+<main class="stage" id="stage"></main>
+<p class="hint"><span id="hint">dotted pieces are projects · tap one to play it</span><button id="reset">reset</button></p>
+<script src="shared/chess.js"></script>
+<script>
+  const P = Chess.PROJECTS;
+  const b = new Chess.Board(document.getElementById('stage'), { evalBar: true });
+  const POS = 'wKg1 wQd1 wRa1 wRf1 wBc1 wBe2 wNc3 wNb3 wPa2 wPb2 wPc2 wPe4 wPf2 wPg2 wPh2 ' +
+    'bKg8 bQd8 bRa8 bRf8 bBc8 bBe7 bNb8 bNf6 bPa6 bPb7 bPd6 bPe5 bPf7 bPg7 bPh7';
+  const PLAN = { f8: ['e8', 'race'], b7: ['b5', 'bms'], c8: ['e6', 'peek'], d8: ['c7', 'mcp'], b8: ['c6', 'prod'] };
+  const hint = document.getElementById('hint');
+  let live, last, hover, played, shown;
+
+  function paint() {
+    b.clear('hl');
+    if (last) last.forEach(s => b.mark(s, 'move'));
+    for (const sq in live) b.mark(sq, 'mark');
+    if (hover && live[hover]) b.mark(live[hover][0], 'dot');
+  }
+
+  function reset() {
+    b.load(POS);
+    b.clear('badges', 'banners');
+    live = { ...PLAN };
+    last = hover = null;
+    played = 0;
+    shown = {};
+    b.setEval(0.3);
+    hint.textContent = 'dotted pieces are projects · tap one to play it';
+    paint();
+  }
+
+  b.onHover = sq => {
+    hover = sq;
+    b.el.style.cursor = live[sq] ? 'pointer' : '';
+    for (const k in shown) if (!shown[k].pinned) k === sq ? shown[k].open() : shown[k].close();
+    paint();
+  };
+
+  b.onSquare = sq => {
+    const plan = live[sq];
+    if (!plan) return;
+    const [to, key] = plan;
+    delete live[sq];
+    b.play(sq, to);
+    last = [sq, to];
+    hover = null;
+    paint();
+    b.clear('badges');
+    b.badge(to, P[key].kind);
+    const bn = b.banner(to, { ...P[key], hover: false });
+    bn.style.pointerEvents = 'none';
+    b.pin(bn, true);
+    shown[to] = bn;
+    b.setEval(0.3 - ++played * 0.9);
+    hint.textContent = played < 5 ? `${5 - played} left · old banners fold to <> · hover the square to reopen` : 'all five played';
+  };
+
+  document.getElementById('reset').onclick = reset;
+  reset();
+</script>
+</body>
+</html>

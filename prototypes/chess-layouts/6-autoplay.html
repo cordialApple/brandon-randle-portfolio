@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 · autoplay game review</title>
+<link rel="stylesheet" href="shared/chess.css">
+<style>
+  .col { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+  .ctl { display: flex; align-items: center; gap: 6px; padding-left: 18px; }
+  .ctl button { all: unset; cursor: pointer; width: 30px; height: 28px; display: grid; place-items: center; border-radius: 4px; color: #CFC9E4; border: 1px solid #2C273A; }
+  .ctl button:hover { border-color: var(--pig); color: #fff; }
+  .ctl button svg { width: 12px; height: 12px; fill: currentColor; }
+  .ctl #play { width: 38px; }
+  .ticks { flex: 1; display: flex; align-items: flex-end; gap: 3px; height: 28px; margin-left: 8px; cursor: pointer; }
+  .ticks i { flex: 1; height: 6px; background: #2C273A; border-radius: 1px; }
+  .ticks i.beat { height: 14px; }
+  .ticks i.seen { background: #4A4460; }
+  .ticks i.seen.beat { background: var(--c); }
+  .ticks i.now { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+  .status { font-size: 11px; color: var(--mute); padding-left: 18px; min-height: 14px; }
+  .sum { display: flex; flex-wrap: wrap; gap: 14px; padding-left: 18px; font-size: 12px; color: var(--ink); }
+  .sum[hidden] { display: none; }
+  .sum span { display: inline-flex; align-items: center; gap: 6px; }
+  .sum .mini { width: 15px; height: 15px; border-radius: 50%; background: var(--c); display: inline-grid; place-items: center; }
+  .sum .mini svg { width: 74%; height: 74%; fill: #fff; }
+  .sum em { font-style: normal; color: var(--mute); }
+  @media (max-width: 600px) { .ctl, .status, .sum { padding-left: 0; } }
+</style>
+</head>
+<body>
+<script src="shared/identity.js"></script>
+<header class="top"><a href="index.html">‹ layouts</a><b>06 · autoplay game review</b></header>
+<main class="stage"><div class="col" id="col">
+  <div id="board"></div>
+  <div class="ctl">
+    <button id="first" aria-label="restart"><svg viewBox="0 0 12 12"><path d="M1 1h2v10H1zM11 1v10L4 6z"/></svg></button>
+    <button id="back" aria-label="step back"><svg viewBox="0 0 12 12"><path d="M10 1v10L2 6z"/></svg></button>
+    <button id="play" aria-label="play or pause"><svg viewBox="0 0 12 12"></svg></button>
+    <button id="fwd" aria-label="step forward"><svg viewBox="0 0 12 12"><path d="M2 1v10l8-5z"/></svg></button>
+    <div class="ticks" id="ticks"></div>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="sum" id="sum" hidden></div>
+</div></main>
+<script src="shared/chess.js"></script>
+<script>
+  const P = Chess.PROJECTS;
+  const b = new Chess.Board(document.getElementById('board'), { evalBar: true });
+  const MOVES = [['e2', 'e4'], ['c7', 'c5'], ['g1', 'f3'], ['d7', 'd6'], ['d2', 'd4'], ['c5', 'd4'], ['f3', 'd4'], ['g8', 'f6'],
+    ['b1', 'c3'], ['a7', 'a6'], ['f1', 'e2'], ['e7', 'e5'], ['d4', 'b3'], ['f8', 'e7'], ['c1', 'e3'], ['c8', 'e6']];
+  const BEATS = {
+    2: { label: 'who', text: 'CS + Math @ LSU, honors college', metric: 'May 2028', kind: 'book' },
+    4: { label: 'frc', text: 'FRC robotics', metric: 'reached Worlds', kind: 'book' },
+    6: { label: 'formula sae', text: 'DAQ lead · race telemetry', metric: '18 sessions', kind: 'good' },
+    8: P.bms,
+    10: P.peek,
+    12: P.mcp,
+    14: P.prod,
+    16: { label: 'next', text: 'looking for a Summer 2027 internship', metric: 'open', kind: 'best' },
+  };
+  const NAMES = { best: 'best', excellent: 'excellent', good: 'good', book: 'book' };
+  const N = MOVES.length;
+
+  b.load(Chess.START);
+  const snaps = [b.snapshot()];
+  b.instant(() => MOVES.forEach(([f, t]) => { b.play(f, t); snaps.push(b.snapshot()); }));
+  b.restore(snaps[0], false);
+  const evals = [0.3];
+  for (let i = 1; i <= N; i++) evals[i] = evals[i - 1] - (BEATS[i] ? (i === N ? 2.5 : 0.7) : 0);
+
+  const ticks = document.getElementById('ticks');
+  for (let i = 1; i <= N; i++) {
+    const t = document.createElement('i');
+    if (BEATS[i]) { t.className = 'beat'; t.style.setProperty('--c', `var(--${BEATS[i].kind})`); }
+    ticks.append(t);
+  }
+  const status = document.getElementById('status');
+  const playBtn = document.getElementById('play');
+  const ICON_PLAY = '<path d="M2 1v10l8-5z"/>', ICON_PAUSE = '<path d="M2 1h3v10H2zM7 1h3v10H7z"/>';
+  let cur = 0, playing = false, timer = null, seen = 0;
+
+  function show(ply) {
+    ply = Math.max(0, Math.min(N, ply));
+    cur = ply;
+    seen = Math.max(seen, ply);
+    b.restore(snaps[ply]);
+    b.clear('hl', 'badges', 'banners');
+    b.setEval(evals[ply]);
+    if (ply) {
+      const [f, t] = MOVES[ply - 1];
+      b.mark(f, 'move');
+      b.mark(t, 'move');
+      const bt = BEATS[ply];
+      if (bt) {
+        b.badge(t, bt.kind);
+        b.pin(b.banner(t, bt), true);
+      }
+    }
+    [...ticks.children].forEach((t, i) => {
+      t.classList.toggle('seen', i < seen);
+      t.classList.toggle('now', i === ply - 1);
+    });
+    document.getElementById('sum').hidden = ply !== N;
+  }
+
+  function setPlaying(on) {
+    playing = on;
+    clearTimeout(timer);
+    playBtn.querySelector('svg').innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+    status.textContent = on ? 'reviewing itself · any key or click takes over' : cur === N ? 'review done · ← → to step, ▶ to replay' : 'paused · ← → step · space plays';
+    if (on) timer = setTimeout(tick, cur === 0 ? 700 : BEATS[cur] ? 2600 : 650);
+  }
+  function tick() {
+    if (cur >= N) return setPlaying(false);
+    show(cur + 1);
+    setPlaying(cur < N);
+  }
+
+  const sum = document.getElementById('sum');
+  const counts = {};
+  Object.values(BEATS).forEach(bt => { counts[bt.kind] = (counts[bt.kind] || 0) + 1; });
+  sum.innerHTML = Object.keys(NAMES).filter(k => counts[k]).map(k =>
+    `<span><i class="mini" style="--c:var(--${k})"><svg viewBox="0 0 20 20">${Chess.GLYPHS[k]}</svg></i>${counts[k]} <em>${NAMES[k]}</em></span>`).join('');
+
+  const take = () => { if (playing) setPlaying(false); };
+  document.getElementById('first').onclick = () => { show(0); setPlaying(true); };
+  document.getElementById('back').onclick = () => { show(cur - 1); setPlaying(false); };
+  document.getElementById('fwd').onclick = () => { show(cur + 1); setPlaying(false); };
+  playBtn.onclick = () => { if (!playing && cur === N) show(0); setPlaying(!playing); };
+  ticks.onclick = e => {
+    const r = ticks.getBoundingClientRect();
+    show(Math.ceil((e.clientX - r.left) / r.width * N));
+    setPlaying(false);
+  };
+  b.el.addEventListener('pointerdown', take);
+  addEventListener('keydown', e => {
+    if (e.key === ' ') { e.preventDefault(); playBtn.click(); return; }
+    take();
+    if (e.key === 'ArrowRight') { show(cur + 1); setPlaying(false); }
+    if (e.key === 'ArrowLeft') { show(cur - 1); setPlaying(false); }
+  });
+
+  show(0);
+  setPlaying(true);
+</script>
+</body>
+</html>

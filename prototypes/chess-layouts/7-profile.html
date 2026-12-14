@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 · player profile</title>
+<link rel="stylesheet" href="shared/chess.css">
+<style>
+  .prof { max-width: 1040px; margin: 0 auto; padding: 18px 24px 60px; display: grid; grid-template-columns: 1fr 300px; gap: 40px; }
+  .hero { grid-column: 1 / -1; display: flex; gap: 18px; align-items: center; padding-bottom: 22px; border-bottom: 1px solid #24202E; }
+  .hero .av { flex: none; width: 76px; height: 76px; border-radius: 6px; overflow: hidden; background: var(--pig); }
+  .hero .av img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
+  .hero h1 { margin: 0; font: 600 22px/1.1 system-ui, "Segoe UI", sans-serif; }
+  .hero h1 i { font: 700 10px/1 system-ui, sans-serif; font-style: normal; background: var(--pig); color: #fff; padding: 3px 5px; border-radius: 2px; vertical-align: 4px; margin-left: 6px; }
+  .hero .meta { color: var(--mute); font-size: 11.5px; margin-top: 7px; }
+  .hero q { display: block; color: #CFC9E4; font-size: 12.5px; line-height: 1.5; margin-top: 8px; quotes: none; max-width: 640px; }
+  .look { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 12px; color: var(--ink); border: 1px solid #2E4A26; background: rgba(139, 195, 92, .1); padding: 5px 9px; border-radius: 4px; }
+  .look b { width: 7px; height: 7px; border-radius: 50%; background: var(--best); }
+  h2 { font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); margin: 26px 0 8px; }
+  h2:first-child { margin-top: 0; }
+  .row { position: relative; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 8px; margin: 0 -8px; border-radius: 4px; cursor: pointer; }
+  .row:hover, .row.on { background: rgba(138, 126, 200, .12); }
+  .row kbd { flex: none; width: 18px; height: 18px; display: grid; place-items: center; font: 500 10px/1 var(--mono); color: var(--mute); border: 1px solid #2C273A; border-radius: 3px; }
+  .row .nm { flex: none; color: var(--ink); }
+  .row .mini { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); display: grid; place-items: center; }
+  .row .mini svg { width: 74%; height: 74%; fill: #fff; }
+  .row .sub { color: #4F4A60; font-size: 11px; white-space: nowrap; }
+  .row .bn { position: relative; transform: none; flex: none; }
+  .row a.go { margin-left: auto; flex: none; color: var(--mute); text-decoration: none; font-size: 12px; padding: 4px 6px; }
+  .row a.go:hover { color: var(--pig-hi); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stat { border: 1px solid #24202E; border-radius: 4px; padding: 10px; }
+  .stat b { display: block; font: 600 17px/1 system-ui, sans-serif; color: var(--ink); }
+  .stat span { display: block; margin-top: 6px; font-size: 10.5px; color: var(--mute); }
+  .about li { list-style: none; color: #CFC9E4; font-size: 12px; line-height: 1.5; padding: 4px 0; }
+  .about { margin: 0; padding: 0; }
+  .side { position: sticky; top: 74px; align-self: start; }
+  .side .cb { --size: 300px; }
+  .side p { color: var(--mute); font-size: 11px; margin: 10px 0 0 18px; }
+  .keys { color: #4F4A60; font-size: 10.5px; margin-top: 30px; }
+  @media (max-width: 860px) {
+    .prof { grid-template-columns: 1fr; padding: 14px 14px 50px; gap: 0; }
+    .side { display: none; }
+    .hero { align-items: flex-start; }
+    .hero .av { width: 56px; height: 56px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .row .sub { display: none; }
+    .row.open .nm { display: none; }
+  }
+</style>
+</head>
+<body>
+<script src="shared/identity.js"></script>
+<header class="top"><a href="index.html">‹ layouts</a><b>07 · player profile</b></header>
+<main class="prof">
+  <section class="hero">
+    <span class="av"><img id="av" alt="Brandon Randle"></span>
+    <div>
+      <h1>Brandon Randle<i>LSU</i></h1>
+      <div class="meta">CS + Mathematics @ LSU · Baton Rouge, LA · data engineering / backend systems</div>
+      <q>Building end-to-end from raw data to actionable analysis, profiling down to the metal for better perf, and building on top of platforms: I solve pain points.</q>
+      <span class="look"><b></b>Looking for: Summer 2027 internship</span>
+    </div>
+  </section>
+  <div class="main">
+    <h2>opening repertoire</h2>
+    <div id="rep"></div>
+    <h2>recent games</h2>
+    <div id="games"></div>
+    <h2>stats</h2>
+    <div class="stats">
+      <div class="stat"><b>539→95 ms</b><span>peekbar median activation</span></div>
+      <div class="stat"><b>19</b><span>MCP tools · recall-seed</span></div>
+      <div class="stat"><b>84</b><span>battery cells analyzed</span></div>
+      <div class="stat"><b>18 + 26</b><span>race sessions + drive-day files</span></div>
+    </div>
+    <h2>about</h2>
+    <ul class="about">
+      <li>B.S. Computer Science (Data Science &amp; Analytics) + B.S. Mathematics · Honors College · May 2028</li>
+      <li>LSU Formula SAE · Data Acquisition Lead</li>
+      <li>FRC robotics · reached Worlds</li>
+      <li>AWS Certified Solutions Architect – Associate</li>
+    </ul>
+    <p class="keys">keys: 1–8 open a line · L LinkedIn · G GitHub · R résumé · C contact</p>
+  </div>
+  <aside class="side" id="side"><p id="cap">hover a line to see its move</p></aside>
+</main>
+<script src="shared/chess.js"></script>
+<script>
+  const P = Chess.PROJECTS;
+  document.getElementById('av').src = Identity.pub + 'assets/headshot.png';
+  const GH = 'https://github.com/cordialApple/';
+  const ROWS = [
+    { el: 'rep', name: 'systems optimization', sub: 'peekbar', move: ['c8', 'e6'], kind: 'best', text: 'profiled hot path, rewrote it', metric: '539→95 ms', href: GH + 'Peekbar' },
+    { el: 'rep', name: 'prescriptive analytics', sub: 'royomartin', move: ['b8', 'c6'], kind: 'best', text: 'alerts → downtime events', metric: '32.4M→868 synth', href: Identity.LINKS[0].href },
+    { el: 'rep', name: 'AI-integrated workflows', sub: 'recall-seed', move: ['d8', 'c7'], kind: 'excellent', text: 'MCP server models call', metric: '19 tools', href: GH + 'Recall-Seed' },
+    { el: 'games', name: 'Production Telemetry', sub: 'royomartin internship · 2026', move: ['b8', 'c6'], ...P.prod, href: Identity.LINKS[0].href },
+    { el: 'games', name: 'Peekbar', sub: 'C++23 · Win32 · ETW', move: ['c8', 'e6'], ...P.peek, href: GH + 'Peekbar' },
+    { el: 'games', name: 'Interview Platform', sub: 'C#/.NET · MCP · SQLite', move: ['d8', 'c7'], ...P.mcp, href: GH + 'Recall-Seed' },
+    { el: 'games', name: 'Battery Diagnostics', sub: 'Python · pandas', move: ['b7', 'b5'], ...P.bms, href: GH + 'tiger-racing-bms-analysis' },
+    { el: 'games', name: 'Race Telemetry', sub: 'TimescaleDB · FastAPI · Power BI', move: ['f8', 'e8'], ...P.race, href: GH + 'tiger-racing-telemetry-pipeline' },
+  ];
+
+  const b = new Chess.Board(document.getElementById('side'), { evalBar: false });
+  document.getElementById('side').append(document.getElementById('cap'));
+  b.load('wKg1 wQd1 wRa1 wRf1 wBc1 wBe2 wNc3 wNb3 wPa2 wPb2 wPc2 wPe4 wPf2 wPg2 wPh2 ' +
+    'bKg8 bQd8 bRa8 bRf8 bBc8 bBe7 bNb8 bNf6 bPa6 bPb7 bPd6 bPe5 bPf7 bPg7 bPh7');
+  const base = b.snapshot();
+  const cap = document.getElementById('cap');
+
+  let pinned = null;
+  const openRow = R => { R.row.classList.add('open'); R.bn.open(); };
+  const closeRow = R => { R.row.classList.remove('open'); R.bn.close(); };
+  function preview(R) {
+    b.restore(base, false);
+    b.clear('hl', 'badges');
+    if (!R) { cap.textContent = 'hover a line to see its move'; return; }
+    requestAnimationFrame(() => {
+      b.play(...R.move);
+      R.move.forEach(s => b.mark(s, 'move'));
+      b.badge(R.move[1], R.kind);
+    });
+    cap.textContent = R.name;
+  }
+  function select(R) {
+    if (pinned && pinned !== R) { pinned.row.classList.remove('on'); closeRow(pinned); }
+    pinned = pinned === R ? null : R;
+    R.row.classList.toggle('on', pinned === R);
+    pinned ? openRow(R) : closeRow(R);
+    preview(pinned);
+  }
+
+  ROWS.forEach((R, i) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<kbd>${i + 1}</kbd><i class="mini" style="--c:var(--${R.kind})"><svg viewBox="0 0 20 20">${Chess.GLYPHS[R.kind]}</svg></i><span class="nm"></span>`;
+    row.querySelector('.nm').textContent = R.name;
+    R.bn = Chess.banner({ text: R.text, metric: R.metric, kind: R.kind, bare: true });
+    const sub = document.createElement('span');
+    sub.className = 'sub';
+    sub.textContent = R.sub;
+    const go = document.createElement('a');
+    go.className = 'go';
+    go.href = R.href;
+    go.target = '_blank';
+    go.rel = 'noopener';
+    go.textContent = '↗';
+    go.title = 'source';
+    row.append(R.bn, sub, go);
+    R.row = row;
+    row.addEventListener('mouseenter', () => { openRow(R); sub.hidden = true; if (!pinned) preview(R); });
+    row.addEventListener('mouseleave', () => { if (pinned !== R) closeRow(R); sub.hidden = false; if (!pinned) preview(null); });
+    row.addEventListener('click', e => { if (!e.target.closest('a')) select(R); });
+    document.getElementById(R.el).append(row);
+  });
+
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const n = +e.key;
+    if (n >= 1 && n <= ROWS.length) return select(ROWS[n - 1]);
+    const L = Identity.LINKS.find(l => l.key === e.key.toLowerCase());
+    if (L) window.open(L.href, L.href.startsWith('http') ? '_blank' : '_self');
+  });
+</script>
+</body>
+</html>

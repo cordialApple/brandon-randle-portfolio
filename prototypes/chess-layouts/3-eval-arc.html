@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · eval bar as story arc</title>
+<link rel="stylesheet" href="shared/chess.css">
+<style>
+  .cb-eval .fill::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--pig); }
+  .scrub { position: absolute; left: -14px; top: 0; width: 38px; height: var(--size); cursor: ns-resize; z-index: 4; touch-action: none; }
+  .layer.banners .bn { left: -8px !important; }
+</style>
+</head>
+<body>
+<script src="shared/identity.js"></script>
+<header class="top"><a href="index.html">‹ layouts</a><b>03 · eval bar as story arc</b></header>
+<main class="stage" id="stage"></main>
+<p class="hint" id="hint">drag the bar's edge up ↑ · or tap a &lt;&gt; · or ↑ ↓ keys</p>
+<script src="shared/chess.js"></script>
+<script>
+  const P = Chess.PROJECTS;
+  const b = new Chess.Board(document.getElementById('stage'), { evalBar: true });
+  const MOVES = [['e2', 'e4'], ['c7', 'c5'], ['g1', 'f3'], ['d7', 'd6'], ['d2', 'd4'], ['c5', 'd4'], ['f3', 'd4'], ['g8', 'f6'],
+    ['b1', 'c3'], ['a7', 'a6'], ['f1', 'e2'], ['e7', 'e5'], ['d4', 'b3'], ['f8', 'e7'], ['c1', 'e3'], ['c8', 'e6']];
+  const BEATS = [
+    { ply: 0, ev: 0.3 },
+    { ply: 2, ev: 0, ...P.race },
+    { ply: 6, ev: -0.8, ...P.bms },
+    { ply: 10, ev: -1.8, ...P.peek },
+    { ply: 12, ev: -3.2, ...P.mcp },
+    { ply: 14, ev: -5, ...P.prod },
+    { ply: 16, ev: -9.9, label: 'next', text: 'summer 2027 internship', metric: 'open', kind: 'best' },
+  ];
+
+  b.load(Chess.START);
+  const snaps = [b.snapshot()];
+  b.instant(() => MOVES.forEach(([f, t]) => { b.play(f, t); snaps.push(b.snapshot()); }));
+  b.restore(snaps[0], false);
+
+  BEATS.forEach(bt => { bt.y = 50 + 50 * Math.tanh(bt.ev / 5); });
+  BEATS.slice(1).forEach(bt => {
+    bt.bn = Chess.banner({ ...bt, bare: true });
+    bt.bn.style.top = Math.max(bt.y, 3.5) + '%';
+    b.layer.banners.append(bt.bn);
+    b.wire(bt.bn);
+    bt.bn.addEventListener('click', () => go(BEATS.indexOf(bt)));
+  });
+
+  let cur = -1;
+  function go(k) {
+    k = Math.max(0, Math.min(BEATS.length - 1, k));
+    if (k === cur) return;
+    cur = k;
+    const bt = BEATS[k];
+    b.restore(snaps[bt.ply]);
+    b.clear('hl', 'badges');
+    b.setEval(bt.ev, k === BEATS.length - 1 ? '9.9' : undefined);
+    if (bt.ply) {
+      const [f, t] = MOVES[bt.ply - 1];
+      b.mark(f, 'move');
+      b.mark(t, 'move');
+      b.badge(t, bt.kind);
+      b.pin(bt.bn, true);
+    } else {
+      BEATS.slice(1).forEach(x => { x.bn.pinned = false; x.bn.close(); });
+    }
+  }
+
+  const scrub = document.createElement('div');
+  scrub.className = 'scrub';
+  b.root.append(scrub);
+  const fromPointer = e => {
+    const r = b.evalEl.getBoundingClientRect();
+    const y = (e.clientY - r.top) / r.height * 100;
+    let k = 0;
+    BEATS.forEach((bt, i) => { if (y <= Math.max(bt.y, 3.5) + 4) k = i; });
+    go(k);
+  };
+  scrub.addEventListener('pointerdown', e => { scrub.setPointerCapture(e.pointerId); fromPointer(e); });
+  scrub.addEventListener('pointermove', e => { if (scrub.hasPointerCapture(e.pointerId)) fromPointer(e); });
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp') { e.preventDefault(); go(cur + 1); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); go(cur - 1); }
+  });
+
+  go(0);
+</script>
+</body>
+</html>

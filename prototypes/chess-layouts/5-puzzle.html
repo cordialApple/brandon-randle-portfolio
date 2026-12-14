@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 · puzzle unlock</title>
+<link rel="stylesheet" href="shared/chess.css">
+</head>
+<body>
+<script src="shared/identity.js"></script>
+<header class="top"><a href="index.html">‹ layouts</a><b>05 · puzzle unlock</b></header>
+<main class="stage" id="stage"></main>
+<p class="hint"><span id="hint">black to move · find the best move</span><button id="skip">skip</button><button id="reset">reset</button></p>
+<script src="shared/chess.js"></script>
+<script>
+  const P = Chess.PROJECTS;
+  const b = new Chess.Board(document.getElementById('stage'), { evalBar: true });
+  const POS = 'wKg1 wQc2 wBd3 wPa2 wPb2 wPf2 wPg2 wPh2 bKg8 bRe8 bBc4 bPa7 bPb7 bPf7 bPg7 bPh7';
+  const LINE = [['e8', 'e1'], ['d3', 'f1'], ['e1', 'f1']];
+  const UNLOCK = { f1: 'prod', c4: 'peek', g8: 'mcp', f7: 'bms', a7: 'race' };
+  const hint = document.getElementById('hint');
+  let step, sel, dots, busy, solved, gun, last;
+
+  function paint() {
+    b.clear('hl');
+    if (!solved) b.mark('e1', 'odd');
+    if (last) last.forEach(s => b.mark(s, 'move'));
+    if (solved) b.mark('g1', 'threat');
+    if (sel) {
+      b.mark(sel, 'move');
+      dots.forEach(s => b.mark(s, b.pieceAt(s) ? 'cap' : 'dot'));
+    }
+  }
+
+  function reset() {
+    b.load(POS);
+    b.clear('badges', 'banners');
+    step = 0; sel = null; dots = []; busy = solved = false; last = null;
+    b.setEval(-Infinity, 'M2');
+    hint.textContent = 'black to move · find the best move';
+    gun = b.banner('e1', { text: 'locked · find the best move', bare: true, hover: false });
+    gun.addEventListener('mouseenter', () => gun.open());
+    gun.addEventListener('mouseleave', () => { if (!solved) gun.close(); });
+    gun.addEventListener('click', e => { if (!solved) { e.stopPropagation(); b.onSquare(b.sqAt(e)); } });
+    paint();
+  }
+
+  async function attempt(f, t) {
+    busy = true;
+    sel = null;
+    const snap = b.snapshot();
+    b.clear('badges');
+    b.play(f, t);
+    last = [f, t];
+    paint();
+    const [ef, et] = LINE[step];
+    if (f !== ef || t !== et) {
+      b.badge(t, 'mistake');
+      hint.textContent = 'not quite · try again';
+      await Chess.wait(700);
+      b.restore(snap);
+      b.clear('badges');
+      last = step ? LINE[1] : null;
+      paint();
+      busy = false;
+      return;
+    }
+    b.badge(t, 'best');
+    if (step === 0) {
+      hint.textContent = 'check · white has one reply';
+      await Chess.wait(500);
+      b.clear('badges');
+      b.play(...LINE[1]);
+      last = LINE[1];
+      b.setEval(-Infinity, 'M1');
+      paint();
+      step = 2;
+      hint.textContent = 'finish it';
+      busy = false;
+      return;
+    }
+    solved = true;
+    b.setEval(-Infinity, '0-1');
+    paint();
+    await Chess.wait(350);
+    unlock();
+  }
+
+  function unlock() {
+    hint.textContent = 'solved · the brackets are open now';
+    gun.set({ text: 'e1 was the key · hover the pieces' });
+    gun.open();
+    for (const sq in UNLOCK) b.banner(sq, P[UNLOCK[sq]]);
+    setTimeout(() => gun.close(), 2200);
+  }
+
+  b.onSquare = sq => {
+    if (busy || solved || !sq) return;
+    const p = b.pieceAt(sq);
+    if (p && p.color === 'b') {
+      sel = sq === sel ? null : sq;
+      dots = sel ? b.targets(sq) : [];
+    } else if (sel && dots.includes(sq)) {
+      return attempt(sel, sq);
+    } else {
+      sel = null;
+    }
+    paint();
+  };
+  b.onHover = sq => {
+    const p = sq && b.pieceAt(sq);
+    b.el.style.cursor = !solved && (p?.color === 'b' || dots.includes(sq)) ? 'pointer' : '';
+  };
+
+  document.getElementById('reset').onclick = reset;
+  document.getElementById('skip').onclick = async () => {
+    if (solved || busy) return;
+    reset();
+    await attempt(...LINE[0]);
+    await Chess.wait(300);
+    await attempt(...LINE[2]);
+  };
+  reset();
+</script>
+</body>
+</html>

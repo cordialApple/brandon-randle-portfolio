@@ -1,0 +1,417 @@
+import * as THREE from "three";
+import { createCabinet } from "./cabinet";
+import { createScreenSystem, GAME_TITLE, LAUNCH_MS } from "./screen";
+import { GAMES, type GameId } from "./contracts";
+import { createEnvironment } from "./environment";
+import { NES_H, NES_W } from "./contracts";
+
+type Shot = "establish" | "front" | "dive";
+type Phase = "establish" | "gliding" | "attract" | "select" | "launching" | "diving" | "inside" | "returning";
+
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const app = document.getElementById("app")!;
+const takeover = document.getElementById("takeover")!;
+const hint = document.getElementById("hint")!;
+
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", stencil: false, depth: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.02, 60);
+
+const cabinet = createCabinet();
+scene.add(cabinet.group);
+const screen = createScreenSystem();
+cabinet.screen.material = screen.material;
+const env = createEnvironment(renderer, scene, camera, cabinet);
+
+cabinet.group.updateMatrixWorld(true);
+const screenCenter = new THREE.Vector3();
+const screenNormal = new THREE.Vector3();
+const screenUp = new THREE.Vector3();
+cabinet.screen.getWorldPosition(screenCenter);
+const screenQuat = cabinet.screen.getWorldQuaternion(new THREE.Quaternion());
+screenNormal.set(0, 0, 1).applyQuaternion(screenQuat);
+screenUp.set(0, 1, 0).applyQuaternion(screenQuat);
+
+interface Pose { pos: THREE.Vector3; look: THREE.Vector3; up: THREE.Vector3 }
+
+function diveDistance(): number {
+  const vfov = THREE.MathUtils.degToRad(camera.fov);
+  const t = Math.tan(vfov / 2);
+  const { w, h } = cabinet.screenSize;
+  return Math.max(h / 2 / t, w / 2 / (t * camera.aspect)) * 0.86;
+}
+
+function pose(shot: Shot): Pose {
+  if (shot === "establish") {
+    return {
+      pos: new THREE.Vector3(1.55, 1.55, 3.9),
+      look: new THREE.Vector3(0, 0.95, 0),
+      up: new THREE.Vector3(0, 1, 0),
+    };
+  }
+  if (shot === "front") {
+    const look = screenCenter.clone().addScaledVector(screenUp, -0.17);
+    return {
+      pos: look.clone().addScaledVector(screenNormal, 1.55).add(new THREE.Vector3(0, 0.08, 0)),
+      look,
+      up: new THREE.Vector3(0, 1, 0),
+    };
+  }
+  return {
+    pos: screenCenter.clone().addScaledVector(screenNormal, diveDistance()),
+    look: screenCenter.clone(),
+    up: screenUp.clone(),
+  };
+}
+
+const cur: Pose = pose("establish");
+let from: Pose = pose("establish");
+let to: Pose = pose("establish");
+let tweenT = 1;
+let tweenDur = 1;
+let onArrive: (() => void) | null = null;
+
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeIn = (t: number) => t * t * t;
+
+let easing = ease;
+function goTo(shot: Shot, dur: number, done?: () => void, fn = ease) {
+  from = { pos: cur.pos.clone(), look: cur.look.clone(), up: cur.up.clone() };
+  to = pose(shot);
+  tweenT = 0;
+  tweenDur = reducedMotion ? 0.001 : dur;
+  easing = fn;
+  onArrive = done ?? null;
+}
+
+const parallax = new THREE.Vector2();
+let phase: Phase = "establish";
+let power = 0;
+let powerTarget = 0;
+
+const prompt = document.createElement("div");
+prompt.className = "begin";
+prompt.textContent = "CLICK ANYWHERE TO BEGIN";
+const pills = document.createElement("div");
+pills.className = "pills";
+pills.innerHTML = `<span>Brandon Randle</span><span>Welcome to the arcade</span><button type="button" data-act="coin">Insert coin ▸</button>`;
+document.body.append(prompt, pills);
+const style = document.createElement("style");
+style.textContent = `
+.begin{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);padding:6px 12px;background:#0b0c18;color:#c9cbe8;font:13px/1 ui-monospace,monospace;letter-spacing:.06em;transition:opacity .4s}
+.begin::after{content:"_";animation:blink 1.066s steps(1) infinite;margin-left:6px}
+@keyframes blink{50%{opacity:0}}
+.pills{position:fixed;left:28px;top:28px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s;pointer-events:none}
+.pills.on{opacity:1;transform:none;pointer-events:auto}
+.pills span,.pills button{padding:5px 10px;background:#15162a;color:#c9cbe8;border:1px solid #282a56;font:12px/1 ui-monospace,monospace;letter-spacing:.04em}
+.pills button{cursor:pointer;color:#12d3f4;border-color:#12d3f4}
+.pills button:hover{background:#12d3f4;color:#0b0c18}
+#takeover{opacity:0;transition:opacity .35s}
+#takeover.on{display:block;opacity:1}
+#takeover::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+#takeover canvas{transition:opacity .5s}
+#takeover.loaded canvas{opacity:0}
+#takeover .stage{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:#0a0b16;opacity:0;transition:opacity .5s;color:#c9cbe8;font:12px/1.4 ui-monospace,monospace;letter-spacing:.12em}
+#takeover.loaded .stage{opacity:1}
+#takeover .stage b{font-size:40px;letter-spacing:.06em;color:#fcfcfc}
+.games iframe{position:fixed;inset:0;z-index:20;width:100%;height:100%;border:0;background:#0a0b16;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s,visibility 0s .45s}
+.games iframe.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .45s}
+#takeover .esc{z-index:1;position:fixed;left:28px;top:28px;padding:5px 10px;background:#15162a;color:#12d3f4;border:1px solid #12d3f4;font:12px/1 ui-monospace,monospace;cursor:pointer}
+`;
+document.head.append(style);
+hint.style.display = "none";
+
+const takeoverCanvas = document.createElement("canvas");
+takeoverCanvas.width = NES_W;
+takeoverCanvas.height = NES_H;
+const back = document.createElement("button");
+back.className = "esc";
+back.textContent = "◂ Back to arcade (Esc)";
+const stage = document.createElement("div");
+stage.className = "stage";
+takeover.append(takeoverCanvas, stage, back);
+
+const host = location.hostname || "localhost";
+const GAME_URL: Record<GameId, string> = {
+  racing: `http://${host}:5182/1-attract.html`,
+  autobattler: `http://${host}:5183/c-traits.html`,
+  chess: "http://127.0.0.1:5181/prototypes/chess-layouts/8-album-scroll.html",
+};
+const frames = {} as Record<GameId, HTMLIFrameElement>;
+const games = document.createElement("div");
+games.className = "games";
+document.body.append(games);
+let shown: GameId | null = null;
+function reveal() {
+  if (!shown) return;
+  const f = frames[shown];
+  if (!f.classList.contains("ready") || !takeover.classList.contains("loaded")) return;
+  f.classList.add("show");
+  f.focus();
+  f.contentWindow?.focus();
+}
+function preloadGames() {
+  for (const g of GAMES) {
+    if (frames[g]) continue;
+    const f = document.createElement("iframe");
+    f.title = GAME_TITLE[g];
+    f.allow = "fullscreen";
+    f.addEventListener("load", () => { f.classList.add("ready"); reveal(); });
+    f.src = GAME_URL[g];
+    games.append(f);
+    frames[g] = f;
+  }
+}
+addEventListener("message", (e) => {
+  if (e.data === "arcade:back" && GAMES.some((g) => frames[g]?.contentWindow === e.source)) exitGame();
+});
+function setHud(on: boolean) {
+  pills.classList.toggle("on", on);
+  hint.style.display = on ? "" : "none";
+}
+
+let coinQueued = false;
+const RESUME_URL = "/resume.pdf";
+
+function openResume() {
+  window.open(RESUME_URL, "_blank", "noopener");
+}
+
+function begin() {
+  if (phase !== "establish") return;
+  phase = "gliding";
+  coinQueued = true;
+  prompt.style.opacity = "0";
+  goTo("front", 2.2, () => {
+    phase = "attract";
+    setHud(true);
+    if (coinQueued) insertCoin();
+  });
+}
+
+function insertCoin() {
+  if (phase === "gliding") {
+    coinQueued = true;
+    return;
+  }
+  if (phase !== "attract") return;
+  cabinet.setCoinLight(false);
+  screen.setState("select");
+  phase = "select";
+  preloadGames();
+  (pills.querySelector("[data-act=coin]") as HTMLButtonElement).textContent = "Click a game · ↓ résumé";
+}
+
+function move(dir: -1 | 1) {
+  if (phase !== "select") return;
+  cabinet.setJoystick(dir);
+  screen.moveSelection(dir);
+  setTimeout(() => cabinet.setJoystick(0), 140);
+}
+
+function start() {
+  if (phase === "attract" || phase === "gliding") return insertCoin();
+  if (phase !== "select") return;
+  if (screen.isResumeFocused()) return openResume();
+  cabinet.pressButton(0);
+  phase = "launching";
+  screen.setState("launch");
+  setHud(false);
+  setTimeout(() => {
+    phase = "diving";
+    goTo("dive", 1.35, enterGame, easeIn);
+  }, reducedMotion ? 0 : LAUNCH_MS + 50);
+}
+
+function enterGame() {
+  phase = "inside";
+  const ctx = takeoverCanvas.getContext("2d")!;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(screen.canvas, 0, 0);
+  const game = screen.getSelected();
+  takeover.dataset.game = game;
+  stage.innerHTML = `<span>NOW ENTERING</span><b>${GAME_TITLE[game]}</b><span>LOADING…</span>`;
+  preloadGames();
+  shown = game;
+  takeover.classList.add("on");
+  setTimeout(() => {
+    takeover.classList.add("loaded");
+    reveal();
+  }, 450);
+}
+
+function exitGame() {
+  if (phase !== "inside") return;
+  takeover.classList.remove("on", "loaded");
+  if (shown) {
+    const f = frames[shown];
+    const url = GAME_URL[shown];
+    f.classList.remove("show");
+    setTimeout(() => { f.classList.remove("ready"); f.src = url; }, 500);
+  }
+  shown = null;
+  window.focus();
+  phase = "returning";
+  screen.setState("select");
+  goTo("front", 1.4, () => {
+    phase = "select";
+    setHud(true);
+  });
+}
+
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") return exitGame();
+  if (phase === "establish") return begin();
+  if (e.key === "ArrowLeft") move(-1);
+  else if (e.key === "ArrowRight") move(1);
+  else if (e.key === "ArrowDown") screen.setResumeFocus(true);
+  else if (e.key === "ArrowUp") screen.setResumeFocus(false);
+  else if (e.key === "r" || e.key === "R") openResume();
+  else if (e.key === "Enter" || e.key === " ") start();
+});
+pills.addEventListener("click", (e) => {
+  if ((e.target as HTMLElement).dataset.act === "coin") start();
+});
+back.addEventListener("click", exitGame);
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const hitUv = new THREE.Vector2();
+function partAt(x: number, y: number): string | null {
+  pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects([cabinet.coinSlot, cabinet.joystick, ...cabinet.buttons, cabinet.screen], true);
+  for (const h of hits) {
+    let o: THREE.Object3D | null = h.object;
+    while (o) {
+      if (o === cabinet.coinSlot) return "coin";
+      if (o === cabinet.joystick) return "stick";
+      if (o === cabinet.screen) {
+        if (h.uv) hitUv.copy(h.uv);
+        return "screen";
+      }
+      const bi = cabinet.buttons.indexOf(o);
+      if (bi >= 0) return `button${bi}`;
+      o = o.parent;
+    }
+  }
+  return null;
+}
+
+renderer.domElement.addEventListener("pointermove", (e) => {
+  parallax.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+  if (phase === "attract" || phase === "select") {
+    const part = partAt(e.clientX, e.clientY);
+    const live = part !== null && (part !== "screen" || phase === "attract" || screen.pick(hitUv) !== null);
+    renderer.domElement.style.cursor = live ? "pointer" : "default";
+  }
+});
+function pickOnScreen() {
+  const hit = screen.pick(hitUv);
+  if (hit === "resume") return openResume();
+  if (hit === null) return;
+  screen.select(hit);
+  start();
+}
+
+renderer.domElement.addEventListener("click", (e) => {
+  if (phase === "establish") return begin();
+  const part = partAt(e.clientX, e.clientY);
+  if (part === "coin") insertCoin();
+  else if (part === "stick") move(e.clientX < innerWidth / 2 ? -1 : 1);
+  else if (part === "screen" && phase === "select") pickOnScreen();
+  else if (part?.startsWith("button") || part === "screen") start();
+});
+
+addEventListener("resize", () => {
+  renderer.setSize(innerWidth, innerHeight);
+  env.resize(innerWidth, innerHeight);
+  if (phase === "inside") cur.pos.copy(pose("dive").pos);
+});
+env.resize(innerWidth, innerHeight);
+
+screen.setState("attract");
+cabinet.setCoinLight(true);
+setTimeout(() => (powerTarget = 1), reducedMotion ? 0 : 700);
+
+const tmpColor = new THREE.Color();
+const parallaxOffset = new THREE.Vector3();
+const right = new THREE.Vector3();
+const forward = new THREE.Vector3();
+const clock = new THREE.Clock();
+
+function tick(dt: number) {
+
+  if (tweenT < 1) {
+    tweenT = Math.min(1, tweenT + dt / tweenDur);
+    const k = easing(tweenT);
+    cur.pos.lerpVectors(from.pos, to.pos, k);
+    cur.look.lerpVectors(from.look, to.look, k);
+    cur.up.lerpVectors(from.up, to.up, k).normalize();
+    if (tweenT === 1 && onArrive) {
+      const cb = onArrive;
+      onArrive = null;
+      cb();
+    }
+  }
+
+  let drift = 0;
+  if (phase === "establish") drift = 0.18;
+  else if (phase === "attract" || phase === "select") drift = 0.06;
+  right.crossVectors(cur.up, forward.subVectors(cur.look, cur.pos)).normalize();
+  parallaxOffset.lerp(right.multiplyScalar(-parallax.x * drift).addScaledVector(cur.up, -parallax.y * drift * 0.5), 1 - Math.exp(-dt * 3));
+  if (phase === "establish") {
+    const t = clock.elapsedTime * 0.12;
+    camera.position.set(cur.pos.x + Math.sin(t) * 0.25, cur.pos.y, cur.pos.z + Math.cos(t) * 0.1).add(parallaxOffset);
+  } else {
+    camera.position.copy(cur.pos).add(parallaxOffset);
+  }
+  camera.up.copy(cur.up);
+  camera.lookAt(cur.look);
+
+  power += (powerTarget - power) * (1 - Math.exp(-dt * 2.2));
+  screen.setPower(power);
+  screen.update(dt);
+  cabinet.update(dt);
+
+  screen.averageColor(tmpColor);
+  env.setScreenLight(tmpColor, 5.5 * power);
+  env.setMarqueeLight(4 * power);
+  env.render(dt);
+}
+
+function frame() {
+  tick(Math.min(clock.getDelta(), 1 / 20));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+const shot = import.meta.env.DEV ? new URLSearchParams(location.search).get("shot") : null;
+if (shot) {
+  power = powerTarget = 1;
+  prompt.style.display = "none";
+  if (shot !== "establish") {
+    const p = pose("front");
+    cur.pos.copy(p.pos);
+    cur.look.copy(p.look);
+    phase = "attract";
+    setHud(true);
+    if (shot !== "front") insertCoin();
+    if (shot === "resume") screen.setResumeFocus(true);
+  }
+}
+
+if (import.meta.env.DEV) {
+  Object.assign(window, {
+    __arcade: {
+      step(seconds: number) {
+        for (let t = 0; t < seconds; t += 1 / 30) tick(1 / 30);
+        clock.getDelta();
+      },
+    },
+  });
+}

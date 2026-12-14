@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 · arrows as connections</title>
+<link rel="stylesheet" href="shared/chess.css">
+<style>
+  .arrow.dim { opacity: .18; }
+  .key { display: inline-flex; align-items: center; gap: 6px; margin: 0 8px; }
+  .key i { width: 16px; height: 5px; display: inline-block; opacity: .8; }
+</style>
+</head>
+<body>
+<script src="shared/identity.js"></script>
+<header class="top"><a href="index.html">‹ layouts</a><b>04 · arrows as connections</b></header>
+<main class="stage" id="stage"></main>
+<p class="hint"><span class="key"><i style="background:var(--amber)"></i>skill → project</span><span class="key"><i style="background:var(--cyan)"></i>problem → fix</span> · hover a &lt;&gt;</p>
+<script src="shared/chess.js"></script>
+<script>
+  const b = new Chess.Board(document.getElementById('stage'), { evalBar: true });
+  b.load('wKg1 wQd1 wRa1 wRf1 wBc1 wBe2 wNc3 wNb3 wPa2 wPb2 wPc2 wPe4 wPf2 wPg2 wPh2 ' +
+    'bKg8 bQd8 bRa8 bRf8 bBc8 bBe7 bNb8 bNf6 bPa6 bPb7 bPd6 bPe5 bPf7 bPg7 bPh7');
+  b.setEval(-0.4);
+  const LINKS = [
+    { from: 'b8', to: 'c6', color: 'amber', label: 'c#/.net', text: 'RoyOMartin MQTT ingest', metric: 'in production', kind: 'best' },
+    { from: 'f6', to: 'e4', color: 'amber', label: 'python', text: 'race telemetry warehouse', metric: '18 sessions', kind: 'good' },
+    { from: 'd8', to: 'a5', color: 'amber', label: 'mcp', text: 'interview platform', metric: '19 tools', kind: 'excellent' },
+    { from: 'c3', to: 'd5', color: 'cyan', label: 'uia walk', text: 'ring-hop SendInput instead', metric: '539→95 ms', kind: 'best' },
+    { from: 'c1', to: 'g5', color: 'cyan', label: 'fault noise', text: 'excluded fault session', metric: 'cells 31 · 67', kind: 'good' },
+  ];
+
+  let pinned = null;
+  function focus(L) {
+    b.clear('hl', 'badges');
+    LINKS.forEach(x => x.g.classList.toggle('dim', !!L && x !== L));
+    if (!L) return;
+    b.mark(L.from, L.color === 'cyan' ? 'threat' : 'move');
+    b.badge(L.to, L.kind);
+  }
+
+  LINKS.forEach(L => {
+    L.g = b.arrow(L.from, L.to, L.color);
+    L.bn = b.banner(L.to, { ...L, tone: L.color });
+    L.bn.addEventListener('mouseenter', () => focus(L));
+    L.bn.addEventListener('mouseleave', () => focus(pinned));
+    L.bn.addEventListener('click', () => { pinned = L.bn.pinned ? L : null; focus(pinned); });
+  });
+
+  b.onHover = sq => {
+    const L = LINKS.find(x => x.from === sq || x.to === sq);
+    LINKS.forEach(x => { if (!x.bn.pinned) x.bn.close(); });
+    if (L) L.bn.open();
+    focus(L || pinned);
+  };
+  b.onSquare = sq => {
+    const L = LINKS.find(x => x.from === sq || x.to === sq);
+    if (L) { b.pin(L.bn, true); pinned = L; } else if (pinned) { b.pin(pinned.bn, false); pinned = null; }
+    focus(pinned);
+  };
+</script>
+</body>
+</html>

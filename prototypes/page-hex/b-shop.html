@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FULL STACK TACTICS · B · Shop as nav</title>
+<style>
+  body { overflow: hidden; }
+  .stage { position: fixed; inset: var(--bar-h) 0 0 0; display: grid; grid-template-columns: 200px minmax(0, 1fr) 400px; grid-template-rows: minmax(0, 1fr) auto; }
+  .traits { padding: 26px 0 0 20px; display: flex; flex-direction: column; gap: 8px; }
+  .traits h2, .detail .eyebrow { font: 600 10px/1 var(--mono); letter-spacing: .14em; color: var(--ink-3); margin: 0 0 6px; }
+  .trow { display: flex; align-items: center; gap: 8px; animation: tin .25s ease-out; }
+  .trow .n { font: 700 11px/1 var(--mono); background: var(--sh3); border-radius: 4px; padding: 4px 6px; }
+  .trow .nm { font: 600 13.5px/1.1 var(--display); }
+  .traits .empty { font: 500 11px/1.5 var(--mono); color: var(--ink-3); max-width: 16ch; }
+  @keyframes tin { from { transform: translateX(-8px); opacity: 0; } }
+  .arena { grid-column: 2; grid-row: 1; position: relative; min-height: 0; }
+  .arena .hint { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font: 600 12px/1.4 var(--mono); color: var(--ink-2); background: rgba(21,22,42,.7); padding: 10px 14px; border-radius: 8px; text-align: center; pointer-events: none; z-index: 1; }
+  .detail { scroll-margin-top: calc(var(--bar-h) + 8px); grid-row: 1 / 3; grid-column: 3; margin: 16px 16px 16px 0; padding: 22px; border-radius: 14px; background: rgba(21,22,42,.84); border: 1px solid rgba(104,99,207,.4); overflow: auto; }
+  .detail h1 { font: 700 34px/1.02 var(--display); margin: 4px 0 10px; letter-spacing: -.015em; }
+  .detail .lede { color: var(--ink-2); margin: 0 0 18px; }
+  .detail .who-meta { font: 500 11.5px/1.7 var(--mono); color: var(--ink-2); margin: 0 0 18px; }
+  .detail .who-meta b { color: var(--heal); font-weight: 600; }
+  .discs { display: grid; gap: 8px; margin-bottom: 18px; }
+  .discs div { display: flex; gap: 10px; align-items: center; font-size: 13.5px; }
+  .discs div b { display: block; font-size: 14px; }
+  .discs div span { color: var(--ink-3); font-size: 12px; }
+  .howto { font: 500 11px/1.8 var(--mono); color: var(--ink-3); border-top: 1px solid rgba(104,99,207,.3); padding-top: 14px; }
+  .uhead { display: flex; align-items: center; gap: 14px; padding: 12px; margin: -22px -22px 16px; border-radius: 14px 14px 0 0; background: linear-gradient(90deg, var(--cost), rgba(21,22,42,0)); border-bottom: 2px solid var(--cost-hi); }
+  .uhead img { width: 64px; image-rendering: pixelated; }
+  .uhead b { display: block; font: 700 22px/1.1 var(--display); }
+  .uhead .sub { display: flex; gap: 8px; align-items: center; font: 600 11px/1 var(--mono); color: var(--ink-2); margin-top: 6px; }
+  .detail h2 { font: 700 26px/1.1 var(--display); margin: 0 0 6px; letter-spacing: -.01em; }
+  .detail .metric { font: 500 13px/1.5 var(--mono); color: var(--magic); margin: 0 0 14px; }
+  .detail p.body { color: var(--ink-2); font-size: 14px; margin: 0 0 14px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .facts span { font: 600 11px/1 var(--mono); padding: 6px 8px; border-radius: 5px; background: rgba(240,240,255,.07); color: var(--true); border: 1px solid rgba(240,240,255,.14); }
+  .tlist { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; font: 600 11px/1 var(--mono); color: var(--ink-2); }
+  .tlist span { display: inline-flex; align-items: center; gap: 6px; }
+  .stack { font: 500 11px/1.5 var(--mono); color: var(--ink-3); margin-bottom: 16px; }
+  .cta { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 8px; background: var(--cream); color: #1b1630; font: 700 14px/1 var(--display); text-decoration: none; }
+
+  .shop { grid-column: 1 / 3; grid-row: 2; padding: 0 16px 16px; }
+  .shopin { max-width: 1060px; margin: 0 auto; background: rgba(12,13,30,.9); border: 1px solid rgba(104,99,207,.35); border-radius: 12px; padding: 8px 10px 10px; }
+  .strip { display: flex; align-items: center; gap: 14px; font: 600 10.5px/1 var(--mono); color: var(--ink-3); letter-spacing: .08em; padding: 2px 4px 8px; }
+  .strip .gold { color: #F2CF62; }
+  .strip .grow { flex: 1; }
+  .row { display: flex; gap: 10px; }
+  .btns { display: flex; flex-direction: column; gap: 8px; width: 112px; flex: none; }
+  .btns button { flex: 1; border-radius: 8px; border: 1px solid rgba(185,187,234,.3); background: linear-gradient(180deg, #2b2d63, #1d1f45); cursor: pointer; font: 700 13px/1.1 var(--display); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .btns button:hover { border-color: var(--cyan); }
+  .cards { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .scard { position: relative; height: 212px; border-radius: 8px; border: 2px solid var(--cost-hi); background: var(--sh3); cursor: pointer; padding: 0; overflow: hidden; display: flex; flex-direction: column; text-align: left; transition: transform .12s; }
+  .scard:hover, .scard:focus-visible { transform: translateY(-4px); outline: none; box-shadow: 0 0 0 2px var(--cream); }
+  .scard .gem { position: absolute; top: 6px; left: 50%; width: 12px; height: 12px; transform: translateX(-50%) rotate(45deg); background: var(--cost-hi); border: 2px solid var(--sh3); z-index: 1; }
+  .scard .key { position: absolute; top: 6px; left: 7px; z-index: 1; }
+  .scard .splash { flex: 1; display: grid; place-items: start center; padding-top: 20px; background: radial-gradient(70% 80% at 50% 55%, var(--cost-hi) -60%, var(--cost) 35%, #15162A 100%); position: relative; }
+  .scard .splash img { width: 64px; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(10,10,25,.6)); }
+  .scard .ctr { position: absolute; left: 7px; bottom: 6px; display: flex; flex-direction: column; gap: 3px; font: 600 9.5px/1 var(--mono); color: var(--ink); text-shadow: 0 1px 0 #000; }
+  .scard .ctr span { display: flex; align-items: center; gap: 4px; }
+  .scard .namebar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; background: var(--cost); border-top: 1px solid var(--cost-hi); }
+  .scard .namebar b { font: 700 13.5px/1.1 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scard .namebar span { font: 700 12px/1 var(--mono); color: #F2CF62; white-space: nowrap; }
+  .scard .win { padding: 6px 8px 8px; font: 500 11.5px/1.3 var(--display); color: var(--ink-2); background: #0f1024; min-height: 44px; }
+  .slot-empty { height: 212px; border-radius: 8px; background: #0C1C1A; border: 1px solid #1a2d2b; display: grid; place-items: center; }
+  .slot-empty svg { width: 36px; opacity: .25; }
+  @media (max-width: 1180px) { .stage { grid-template-columns: 0 minmax(0, 1fr) 360px; } .traits { display: none; } }
+  @media (max-width: 760px) {
+    body { overflow: auto; }
+    .stage { position: static; display: flex; flex-direction: column; padding-top: var(--bar-h); }
+    .arena { height: 36svh; min-height: 240px; }
+    .traits { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 4px 12px 8px; order: 2; min-height: 36px; }
+    .traits h2, .trow .nm { display: none; }
+    .traits .empty { max-width: none; }
+    .shop { order: 3; padding: 0 0 10px; }
+    .shopin { border-radius: 0; border-left: 0; border-right: 0; }
+    .row { flex-direction: column; }
+    .btns { flex-direction: row; width: auto; }
+    .strip .gold, .btns .kbd, .scard .key { display: none; }
+    .btns button { flex-direction: row; height: 38px; }
+    .cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+    .scard, .slot-empty { flex: 0 0 146px; scroll-snap-align: start; height: 200px; }
+    .detail { order: 4; margin: 0 10px 20px; overflow: visible; }
+    .detail h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <aside class="traits" id="traits" aria-label="Active traits"></aside>
+  <section class="arena" id="arena" aria-label="Board"><div class="hint" id="hint">Empty board.<br>Buy a project from the shop ↓</div></section>
+  <section class="shop" aria-label="Shop: projects">
+    <div class="shopin">
+      <div class="strip"><span>SHOP</span><span class="grow"></span><span id="count">BOARD 0 / 11</span><span class="gold">BUY: <span class="kbd">1–5</span> · REROLL: <span class="kbd">D</span> · ALL: <span class="kbd">A</span></span></div>
+      <div class="row">
+        <div class="btns">
+          <button id="reroll"><span>⟳ Reroll</span><span class="kbd">D</span></button>
+          <button id="all"><span>Fill board</span><span class="kbd">A</span></button>
+        </div>
+        <div class="cards" id="cards"></div>
+      </div>
+    </div>
+  </section>
+  <article class="detail" id="detail" aria-live="polite"></article>
+</main>
+<script type="module">
+  import { ME, UNITS, BENCH, ALL, TRAITS, activeTraits, byId } from "./shared/data.js";
+  import { mountIdBar, badge, stars, unitSprite, reducedMotion, wheelStepper, settle } from "./shared/hud.js";
+  import { createBoard } from "./shared/board.js";
+
+  mountIdBar();
+  const BENCH_HEX = { finance: [3, 1], spotify: [3, 5], flood: [2, 5] };
+  const units = [...UNITS, ...BENCH.map(u => ({ ...u, hex: BENCH_HEX[u.id] }))];
+  const board = createBoard(document.getElementById("arena"), { units, rows: 4, labels: "always", onPick: id => { board.select(id); detail(byId(id)); } });
+  board.show([]);
+
+  const cardsEl = document.getElementById("cards"), detailEl = document.getElementById("detail"), traitsEl = document.getElementById("traits");
+  const bought = new Set();
+  let shop = [], offset = 0;
+  const mobile = () => matchMedia("(max-width: 760px)").matches;
+
+  function roll() {
+    const pool = ALL.filter(u => !bought.has(u.id));
+    shop = pool.length <= 5 ? pool.map(u => u.id) : [...Array(5)].map((_, k) => pool[(offset + k) % pool.length].id);
+    offset = pool.length ? (offset + 5) % pool.length : 0;
+    renderShop();
+  }
+
+  const EMPTY = `<div class="slot-empty"><svg viewBox="0 0 100 115"><polygon points="50,3 96,29.5 96,85.5 50,112 4,85.5 4,29.5" fill="none" stroke="#8ccfc6" stroke-width="5"/></svg></div>`;
+  function renderShop() {
+    cardsEl.innerHTML = shop.map((id, n) => {
+      if (!id) return EMPTY;
+      const u = byId(id);
+      return `<button class="scard costbar-${u.cost}" data-n="${n}" aria-label="Buy ${u.name}: ${u.win}">
+        <span class="gem"></span><span class="key kbd">${n + 1}</span>
+        <span class="splash"><img src="${unitSprite(u)}" alt=""><span class="ctr">${u.traits.map(t => `<span>${badge(t, "silver", 12)}${TRAITS[t].name}</span>`).join("")}</span></span>
+        <span class="namebar"><b>${u.short || u.name}</b><span>● ${u.cost}</span></span>
+        <span class="win">${u.win}</span>
+      </button>`;
+    }).join("");
+    cardsEl.querySelectorAll(".scard").forEach(b => b.onclick = () => buy(+b.dataset.n));
+  }
+
+  async function buy(n) {
+    const id = shop[n];
+    if (!id) return;
+    const card = cardsEl.querySelector(`.scard[data-n="${n}"]`);
+    if (card && !reducedMotion) await settle(card.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-20%)", opacity: 0 }], { duration: 150, easing: "ease-out", fill: "forwards" }));
+    shop[n] = null;
+    place([id]);
+    renderShop();
+    const next = cardsEl.querySelector(".scard");
+    if (document.activeElement === document.body || !document.activeElement?.isConnected) next?.focus({ preventScroll: true });
+  }
+
+  function place(ids) {
+    ids.forEach(id => bought.add(id));
+    board.show([...bought]);
+    ids.forEach(id => board.burst(id));
+    const last = ids[ids.length - 1];
+    board.select(last);
+    detail(byId(last));
+    renderTraits();
+    document.getElementById("count").textContent = `BOARD ${bought.size} / ${ALL.length}`;
+    document.getElementById("hint").hidden = true;
+    if (mobile() && ids.length === 1) detailEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  }
+
+  function renderTraits() {
+    const list = activeTraits(units.filter(u => bought.has(u.id)));
+    traitsEl.innerHTML = `<h2>TRAITS</h2>` + list.map(t => `<div class="trow tier-${t.tier}" title="${t.blurb}">${badge(t.key, t.tier, 28)}<span class="n">${t.count}</span><span class="nm">${t.name}</span></div>`).join("");
+  }
+
+  function intro() {
+    traitsEl.innerHTML = `<h2>TRAITS</h2><div class="empty">Synergies light up as you buy.</div>`;
+    detailEl.innerHTML = `
+      <div class="eyebrow">SCOUT REPORT</div>
+      <h1>From noise<br>to signal.</h1>
+      <p class="lede">I build the pipelines that make data useful, and the systems that keep it moving.</p>
+      <p class="who-meta">${ME.school} · ${ME.role}<br><b>Open to a ${ME.seeking}</b></p>
+      <div class="discs">${Object.keys(TRAITS).map(k => `<div>${badge(k, "gold", 30)}<span><b>${TRAITS[k].name}</b><span>${TRAITS[k].blurb}</span></span></div>`).join("")}</div>
+      <div class="howto">Each card is a project. Buy one (<span class="kbd">1–5</span> or click) to put it on the board and read it here. <span class="kbd">D</span> rerolls, <span class="kbd">A</span> places everything. Traits stack into synergies as the board fills.</div>`;
+  }
+
+  function detail(u) {
+    detailEl.innerHTML = `
+      <div class="uhead costbar-${u.cost}"><img src="${unitSprite(u)}" alt=""><div><b>${u.name}</b><div class="sub">${stars(u.stars)} · ${u.cost} cost</div></div></div>
+      <h2>${u.win}</h2>
+      <p class="metric">${u.metric}</p>
+      ${u.detail ? `<p class="body">${u.detail}</p>` : ""}
+      ${u.facts ? `<div class="facts">${u.facts.map(f => `<span>${f}</span>`).join("")}</div>` : ""}
+      ${u.traits.length ? `<div class="tlist">${u.traits.map(t => `<span>${badge(t, "gold", 16)}${TRAITS[t].name}</span>`).join("")}</div>` : ""}
+      ${u.stack ? `<div class="stack">${u.stack}</div>` : ""}
+      <a class="cta" href="${u.href}" target="_blank" rel="noopener">${u.detail ? "Case study ↗" : "On GitHub ↗"}</a>`;
+  }
+
+  document.getElementById("reroll").onclick = roll;
+  document.getElementById("all").onclick = () => { const rest = ALL.filter(u => !bought.has(u.id)).map(u => u.id); if (rest.length) { place(rest); board.select("peekbar"); detail(byId("peekbar")); } roll(); };
+  addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (/^[1-5]$/.test(k)) buy(+k - 1);
+    else if (k === "d") roll();
+    else if (k === "a") document.getElementById("all").click();
+    else if (k === "arrowleft" || k === "arrowright") {
+      const list = [...cardsEl.querySelectorAll(".scard")];
+      if (!list.length) return;
+      const at = list.indexOf(document.activeElement);
+      list[(at + (k === "arrowright" ? 1 : -1) + list.length) % list.length].focus();
+      e.preventDefault();
+    }
+  });
+  if (!mobile()) wheelStepper(cardsEl, roll, 300);
+
+  intro();
+  roll();
+</script>
+</body>
+</html>
