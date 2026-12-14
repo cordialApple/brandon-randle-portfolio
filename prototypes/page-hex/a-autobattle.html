@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FULL STACK TACTICS · A · Auto-battle replay</title>
+<style>
+  body { overflow: hidden; }
+  .stage { position: fixed; inset: var(--bar-h) 0 0 0; display: grid; grid-template-columns: 230px 1fr 230px; grid-template-rows: 1fr auto; }
+  .traits { grid-row: 1; padding: 28px 0 0 22px; display: flex; flex-direction: column; gap: 6px; }
+  .traits h2 { font: 600 10px/1 var(--mono); letter-spacing: .14em; color: var(--ink-3); margin: 0 0 8px; }
+  .trow { display: flex; align-items: center; gap: 9px; padding: 4px 8px 4px 4px; border-radius: 8px; border: 0; background: none; text-align: left; cursor: pointer; }
+  .trow:hover, .trow:focus-visible { background: rgba(21,22,42,.45); }
+  .trow .n { font: 700 12px/1 var(--mono); background: var(--sh3); border-radius: 4px; padding: 4px 6px; }
+  .trow .nm { font: 600 14px/1.1 var(--display); display: block; }
+  .trow .bp { font: 500 9.5px/1.2 var(--mono); color: var(--ink-3); }
+  .trow .bp b { color: var(--ink); font-weight: 700; }
+  .arena { grid-column: 2; grid-row: 1; position: relative; min-height: 0; }
+  .card {
+    grid-column: 1 / -1; grid-row: 2; justify-self: center; width: min(920px, calc(100% - 32px)); margin-bottom: 22px;
+    display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center;
+    padding: 16px 20px; border-radius: 14px; background: rgba(21,22,42,.82); border: 1px solid rgba(104,99,207,.4);
+    box-shadow: 0 18px 40px rgba(10,10,30,.45);
+  }
+  .card .port { width: 84px; height: 84px; display: grid; place-items: center; border-radius: 10px; background: var(--cost); border: 2px solid var(--cost-hi); position: relative; }
+  .card .port img { width: 64px; image-rendering: pixelated; }
+  .card .port .stars { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--sh3); padding: 2px 4px; border-radius: 4px; }
+  .card .meta { display: flex; align-items: center; gap: 8px; font: 600 10.5px/1 var(--mono); color: var(--ink-3); letter-spacing: .06em; }
+  .card .meta .badge { width: 18px; height: 21px; }
+  .card h1 { margin: 6px 0 2px; font: 700 clamp(22px, 2.4vw, 32px)/1.08 var(--display); letter-spacing: -.01em; }
+  .card .metric { font: 500 13px/1.4 var(--mono); color: var(--magic); }
+  .card .side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .card .cta { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 8px; background: var(--cream); color: #1b1630; font: 700 13px/1 var(--display); text-decoration: none; white-space: nowrap; }
+  .ctrl { display: flex; align-items: center; gap: 6px; }
+  .ctrl button { width: 32px; height: 30px; border-radius: 6px; border: 1px solid rgba(185,187,234,.3); background: rgba(40,42,86,.7); cursor: pointer; font-size: 12px; }
+  .ctrl button:hover { background: var(--floor); }
+  .pips { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; }
+  .pips button { flex: 1; height: 6px; border: 0; border-radius: 3px; background: rgba(185,187,234,.2); cursor: pointer; padding: 0; position: relative; overflow: hidden; }
+  .pips button.done { background: rgba(18,211,244,.55); }
+  .pips button.on { background: rgba(185,187,234,.25); }
+  .pips button.on::after { content: ""; position: absolute; inset: 0; background: var(--cyan); transform-origin: left; animation: fill var(--dur, 3.6s) linear forwards; }
+  .paused .pips button.on::after { animation-play-state: paused; }
+  .pips .hint { flex: none; font: 500 10px/1 var(--mono); color: var(--ink-3); margin-left: 8px; white-space: nowrap; }
+  @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .stagetrk { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 260px; }
+  .stagetrk span { font: 600 11px/1 var(--mono); letter-spacing: .1em; color: var(--ink-2); }
+  .stagetrk span b { color: var(--ink); }
+  .stagetrk i { display: block; height: 3px; width: 100%; background: rgba(18,211,244,.18); border-radius: 2px; overflow: hidden; }
+  .stagetrk i b { display: block; height: 100%; background: var(--cyan); transition: width .3s; }
+  .state { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font: 600 10px/1 var(--mono); letter-spacing: .14em; color: var(--ink-3); background: rgba(21,22,42,.6); padding: 6px 10px; border-radius: 20px; }
+  .state.live { color: var(--heal); }
+  .victory { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font: 800 44px/1 var(--display); color: var(--cream); text-shadow: 0 3px 0 #0b0c18, 0 0 24px rgba(255,243,214,.5); opacity: 0; pointer-events: none; transition: opacity .3s; letter-spacing: .04em; }
+  .victory.show { opacity: 1; }
+  @media (max-width: 1100px) { .stage { grid-template-columns: 200px 1fr 40px; } }
+  @media (max-width: 760px) {
+    body { overflow: auto; }
+    .stage { position: static; padding-top: var(--bar-h); display: flex; flex-direction: column; min-height: 100svh; }
+    .arena { height: 52svh; min-height: 300px; order: 1; }
+    .traits { order: 2; flex-direction: row; flex-wrap: nowrap; justify-content: space-between; padding: 0 12px 10px; gap: 4px; }
+    .traits h2 { display: none; }
+    .trow { padding: 2px; gap: 4px; }
+    .trow .nm, .trow .bp { display: none; }
+    .trow .n { font-size: 10px; padding: 3px 4px; }
+    .card { order: 3; grid-template-columns: auto 1fr; gap: 12px; margin: 0 auto 16px; width: calc(100% - 20px); padding: 14px; }
+    .card .port { width: 64px; height: 64px; }
+    .card .port img { width: 48px; }
+    .card .side { grid-column: 1 / -1; flex-direction: row-reverse; justify-content: space-between; align-items: center; }
+    .card h1 { font-size: 21px; }
+    .pips .hint { display: none; }
+    .state { font-size: 8.5px; white-space: nowrap; top: 6px; }
+    .trow .badge { width: 24px !important; height: 27.6px !important; }
+  }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <aside class="traits" id="traits" aria-label="Active traits"><h2>TRAITS</h2></aside>
+  <section class="arena" id="arena" aria-label="Board: projects as units">
+    <div class="state live" id="state">AUTO-BATTLE · ANY KEY PAUSES</div>
+    <div class="victory" id="victory">ROUND WON</div>
+  </section>
+  <article class="card" id="card" aria-live="polite"></article>
+</main>
+<script type="module">
+  import { UNITS, TRAITS, activeTraits, byId } from "./shared/data.js";
+  import { mountIdBar, badge, breakpoints, stars, unitSprite, reducedMotion, wheelStepper } from "./shared/hud.js";
+  import { createBoard } from "./shared/board.js";
+
+  mountIdBar({ slot: `<div class="stagetrk"><span>STAGE 1 · <b id="stname">—</b></span><i><b id="stprog" style="width:0"></b></i></div>` });
+
+  const ORDER = ["peekbar", "bms", "recall", "prodtel", "racetel", "scroll", "starfolio", "voba"];
+  const seq = ORDER.map(byId);
+  const units = UNITS.map(u => ({ ...u, hex: [u.hex[0] + 4, u.hex[1]] }));
+  const foes = UNITS.map(u => ({ id: "f-" + u.id, label: u.foe, hex: [3 - u.hex[0], u.hex[1]] }));
+  const DUR = 3600;
+
+  const traitsEl = document.getElementById("traits");
+  for (const t of activeTraits()) {
+    const b = document.createElement("button");
+    b.className = `trow tier-${t.tier}`;
+    b.innerHTML = `${badge(t.key, t.tier, 30)}<span class="n">${t.count}</span><span><span class="nm">${t.name}</span><span class="bp">${breakpoints(t)}</span></span>`;
+    b.title = t.blurb;
+    b.onmouseenter = b.onfocus = () => board.highlight(t.units.map(u => u.id));
+    b.onmouseleave = b.onblur = () => board.highlight(null);
+    b.onclick = () => { pause(); board.highlight(t.units.map(u => u.id)); };
+    traitsEl.appendChild(b);
+  }
+
+  const board = createBoard(document.getElementById("arena"), {
+    units, foes, rows: 8, labels: "hover",
+    onPick: id => jump(ORDER.indexOf(id)),
+    onHover: id => { if (paused && i >= 0) show(id ? byId(id) : seq[i]); },
+  });
+
+  const card = document.getElementById("card");
+  const stage = document.getElementById("stage");
+  const stateEl = document.getElementById("state");
+  const stname = document.getElementById("stname");
+  const stprog = document.getElementById("stprog");
+  const victory = document.getElementById("victory");
+  let i = -1, paused = reducedMotion, timer = 0;
+
+  function show(u) {
+    card.innerHTML = `
+      <div class="port costbar-${u.cost}">${stars(u.stars)}<img src="${unitSprite(u)}" alt=""></div>
+      <div>
+        <div class="meta">${u.traits.map(t => badge(t, "gold", 18) + TRAITS[t].name.toUpperCase()).join(" · ")} · ${u.cost}g</div>
+        <h1>${u.win}</h1>
+        <div class="metric">${u.name} — ${u.metric}</div>
+      </div>
+      <div class="side">
+        <a class="cta" href="${u.href}" target="_blank" rel="noopener">Case study ↗</a>
+        <div class="ctrl"><button id="prev" aria-label="Previous cast">◀</button><button id="play" aria-label="${paused ? "Play" : "Pause"}">${paused ? "▶" : "❚❚"}</button><button id="next" aria-label="Next cast">▶</button></div>
+      </div>
+      <div class="pips">${seq.map((s, n) => `<button class="${n === i ? "on" : n < i ? "done" : ""}" aria-label="${s.name}" data-n="${n}" style="--dur:${DUR}ms"></button>`).join("")}<span class="hint"><span class="kbd">space</span> pause · <span class="kbd">← →</span> or scroll to step · <span class="kbd">1–8</span> jump</span></div>`;
+    card.querySelector("#prev").onclick = () => jump(i - 1);
+    card.querySelector("#next").onclick = () => jump(i + 1);
+    card.querySelector("#play").onclick = () => paused ? play() : pause();
+    card.querySelectorAll(".pips button").forEach(b => b.onclick = () => jump(+b.dataset.n));
+    board.select(u.id);
+    stname.textContent = u.name.toUpperCase();
+  }
+
+  function go(n, manual) {
+    n = (n + seq.length) % seq.length;
+    if (n <= i || manual) { board.resetFoes(); seq.slice(0, n).forEach(s => board.kill("f-" + s.id)); }
+    i = n;
+    const u = seq[i];
+    show(u);
+    board.cast(u.id, "f-" + u.id, u.dmg, { big: u.id === "peekbar" });
+    stprog.style.width = `${((i + 1) / seq.length) * 100}%`;
+    schedule();
+  }
+
+  function jump(n) { pause(); go(n, true); }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (paused) return;
+    timer = setTimeout(() => {
+      if (i === seq.length - 1) {
+        victory.classList.add("show");
+        timer = setTimeout(() => { victory.classList.remove("show"); go(0); }, 1600);
+      } else go(i + 1);
+    }, DUR);
+  }
+
+  function setState() {
+    stage.classList.toggle("paused", paused);
+    stateEl.classList.toggle("live", !paused);
+    stateEl.textContent = paused ? (reducedMotion ? "REPLAY OFF (REDUCED MOTION) · ← → TO STEP" : "PAUSED · INSPECTING · SPACE TO RESUME") : "AUTO-BATTLE · ANY KEY PAUSES";
+    const p = card.querySelector("#play");
+    if (p) { p.textContent = paused ? "▶" : "❚❚"; p.setAttribute("aria-label", paused ? "Play" : "Pause"); }
+  }
+  function pause() { if (!paused) { paused = true; clearTimeout(timer); setState(); } }
+  function play() { paused = false; setState(); go(i + 1); }
+
+  addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === " ") { e.preventDefault(); paused ? play() : pause(); return; }
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); jump(i + 1); return; }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); jump(i - 1); return; }
+    if (/^[1-8]$/.test(e.key)) { jump(+e.key - 1); return; }
+    if (e.key !== "Tab" && e.key !== "Shift" && e.key !== "Enter") pause();
+  });
+  addEventListener("pointerdown", e => { if (!e.target.closest(".ctrl")) pause(); });
+  wheelStepper(document.getElementById("arena"), d => jump(i + d));
+  if (matchMedia("(min-width: 761px)").matches) wheelStepper(card, d => jump(i + d));
+
+  setState();
+  go(0);
+</script>
+</body>
+</html>

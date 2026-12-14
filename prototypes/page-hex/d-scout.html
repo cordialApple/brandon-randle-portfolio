@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FULL STACK TACTICS · D · Scouting view</title>
+<style>
+  html { scroll-snap-type: y mandatory; scroll-padding-top: var(--bar-h); }
+  .eyebrow { font: 600 10.5px/1 var(--mono); letter-spacing: .16em; color: var(--ink-3); margin: 0; }
+  .sec-top { min-height: 100svh; padding: calc(var(--bar-h) + 6vh) 6vw 5vh; display: flex; flex-direction: column; scroll-snap-align: start; }
+  .sec-top h1 { font: 750 clamp(40px, 5.4vw, 78px)/.98 var(--display); letter-spacing: -.025em; margin: 14px 0 14px; }
+  .sec-top .lede { max-width: 58ch; font-size: clamp(15px, 1.25vw, 18px); color: var(--ink-2); margin: 0; }
+  .sec-top .lede b { color: var(--heal); font-weight: 600; }
+  .comp { margin-top: auto; padding-top: 5vh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4vw; align-items: end; }
+  .carry { position: relative; display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: end; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  .ped { position: relative; height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .ped svg { position: absolute; bottom: 0; width: 150px; height: 64px; overflow: visible; }
+  .ped img, .ped .stars { z-index: 1; }
+  .ped img { position: relative; width: 96px; image-rendering: pixelated; margin-bottom: 26px; filter: drop-shadow(0 6px 0 rgba(21,22,42,.55)); transition: transform .2s; }
+  .ped .stars { position: relative; margin-bottom: 6px; background: rgba(21,22,42,.75); padding: 3px 5px; border-radius: 4px; }
+  .ped .stars i { width: 10px; height: 10px; }
+  .carry:hover .ped img, .carry.open .ped img { transform: translateY(-6px); }
+  .carry .disc { display: flex; align-items: center; gap: 8px; font: 700 11px/1 var(--mono); letter-spacing: .12em; color: #E9D98F; }
+  .carry .nm { font: 600 12px/1 var(--mono); color: var(--ink-3); margin: 10px 0 6px; display: flex; gap: 8px; align-items: center; }
+  .carry .win { font: 700 clamp(19px, 1.65vw, 25px)/1.1 var(--display); letter-spacing: -.01em; margin: 0 0 6px; color: var(--ink); }
+  .carry .metric { font: 500 12px/1.4 var(--mono); color: var(--magic); }
+  .carry .more { position: absolute; left: 0; right: 0; bottom: calc(100% + 12px); z-index: 3; display: none; padding: 14px 16px; box-shadow: 0 16px 40px rgba(10,10,30,.5); border-radius: 10px; background: rgba(21,22,42,.82); border: 1px solid rgba(104,99,207,.4); font-size: 13.5px; color: var(--ink-2); }
+  .carry.open .more { display: block; }
+  .carry .more .facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+  .carry .more .facts span { font: 600 10.5px/1 var(--mono); padding: 5px 7px; border-radius: 5px; background: rgba(240,240,255,.07); color: var(--true); }
+  .carry .more a { display: inline-block; font: 700 13px/1 var(--display); color: #1b1630; background: var(--cream); padding: 9px 13px; border-radius: 7px; text-decoration: none; }
+  .carry .k { position: absolute; top: 0; left: 0; }
+  .rest { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-top: 4.5vh; padding-top: 16px; border-top: 1px solid rgba(104,99,207,.3); font: 500 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .rest b { color: var(--ink-2); font-weight: 600; }
+  .rest .go { margin-left: auto; color: var(--ink-2); background: none; border: 0; cursor: pointer; font: inherit; display: inline-flex; gap: 6px; align-items: center; }
+  .sec-full { min-height: 100svh; padding: calc(var(--bar-h) + 22px) 4vw 28px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr); grid-template-rows: auto 1fr; gap: 12px 28px; scroll-snap-align: start; }
+  .sec-full header { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .sec-full header h2 { font: 700 26px/1 var(--display); margin: 0; }
+  .tstrip { display: flex; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+  .tstrip span { display: inline-flex; align-items: center; gap: 6px; font: 600 11px/1 var(--mono); color: var(--ink-2); }
+  .arena { position: relative; min-height: 380px; }
+  .list { display: flex; flex-direction: column; gap: 6px; align-self: center; }
+  .li { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; padding: 6px 12px; border-radius: 9px; background: rgba(21,22,42,.6); border: 1px solid transparent; text-decoration: none; }
+  .li:hover, .li.on { border-color: var(--cream); }
+  .li img { width: 30px; image-rendering: pixelated; }
+  .li b { font: 700 14px/1.2 var(--display); display: block; }
+  .li > span { min-width: 0; }
+  .li span.m { display: block; font: 500 11px/1.3 var(--mono); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .li .c { font: 700 11px/1 var(--mono); color: #F2CF62; }
+  .li.bench { opacity: .75; }
+  .li.bench .c::before { content: "BENCH · "; color: var(--ink-3); }
+  @media (max-width: 1100px) { .comp { grid-template-columns: 1fr; gap: 14px; } .carry .more { position: static; grid-column: 1 / -1; } .carry { grid-template-columns: 110px 1fr; } .ped { height: 120px; } .ped img { width: 64px; margin-bottom: 18px; } .ped svg { width: 110px; height: 46px; } }
+  @media (max-width: 860px) {
+    html { scroll-snap-type: none; }
+    .sec-top { min-height: 0; padding: calc(var(--bar-h) + 22px) 18px 24px; }
+    .comp { padding-top: 22px; }
+    .carry .k, .rest .keys { display: none; }
+    .carry .more { position: static; grid-column: 1 / -1; box-shadow: none; }
+    .sec-full { display: flex; flex-direction: column; padding: 20px 12px 28px; min-height: 0; }
+    .tstrip { margin-left: 0; }
+    .arena { height: 240px; min-height: 0; }
+    .li span.m { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="sec-top" aria-labelledby="who">
+    <p class="eyebrow">SCOUTING · BRANDON RANDLE · FULL STACK: RAW DATA → ANALYSIS → PLATFORM</p>
+    <h1 id="who">From noise to signal.</h1>
+    <p class="lede" id="lede"></p>
+    <div class="comp" id="comp" aria-label="Carries: three disciplines"></div>
+    <div class="rest" id="rest"></div>
+  </section>
+  <section class="sec-full" id="full" aria-label="Full board">
+    <header><h2>Full board</h2><span class="eyebrow" id="cnt"></span><div class="tstrip" id="tstrip"></div></header>
+    <div class="arena" id="arena"></div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+<script type="module">
+  import { ME, UNITS, BENCH, TRAITS, activeTraits, byId } from "./shared/data.js";
+  import { mountIdBar, badge, stars, unitSprite, reducedMotion } from "./shared/hud.js";
+  import { createBoard } from "./shared/board.js";
+
+  mountIdBar();
+  document.getElementById("lede").innerHTML = `${ME.school}. I build the pipelines that make data useful, and the systems that keep it moving. <b>Open to a ${ME.seeking}.</b>`;
+
+  const CARRIES = [["peekbar", "systems"], ["bms", "datasci"], ["recall", "ai"]];
+  const PED = `<svg viewBox="0 0 150 64"><polygon points="75,2 146,18 146,46 75,62 4,46 4,18" fill="#32366D" stroke="#15162A" stroke-width="3"/><polygon points="75,8 136,21 136,43 75,56 14,43 14,21" fill="#4142A6" stroke="#FFF3D6" stroke-width="2" style="filter:drop-shadow(0 0 6px rgba(255,243,214,.7))"/></svg>`;
+  const comp = document.getElementById("comp");
+  comp.innerHTML = CARRIES.map(([id, t], n) => {
+    const u = byId(id);
+    return `<button class="carry" data-n="${n}" aria-expanded="false" aria-label="${TRAITS[t].name}: ${u.name}, ${u.win}">
+      <span class="kbd k">${n + 1}</span>
+      <span class="ped">${stars(u.stars)}<img src="${unitSprite(u)}" alt="">${PED}</span>
+      <span>
+        <span class="disc">${badge(t, "gold", 22)}${TRAITS[t].name.toUpperCase()}</span>
+        <span class="nm">${u.name}</span>
+        <p class="win">${u.win}</p>
+        <span class="metric">${u.metric}</span>
+      </span>
+      <span class="more">${u.detail}<span class="facts">${(u.facts || []).map(f => `<span>${f}</span>`).join("")}</span><a href="${u.href}" target="_blank" rel="noopener">Case study ↗</a></span>
+    </button>`;
+  }).join("");
+  const carries = [...comp.querySelectorAll(".carry")];
+  function toggle(n) {
+    carries.forEach((c, i) => { const on = i === n && !c.classList.contains("open"); c.classList.toggle("open", on); c.setAttribute("aria-expanded", on); });
+  }
+  carries.forEach((c, n) => c.addEventListener("click", e => { if (!e.target.closest("a")) toggle(n); }));
+
+  document.getElementById("rest").innerHTML = `
+    <span><b>+${UNITS.length - 3}</b> more on board · <b>+${BENCH.length}</b> on bench</span>
+    <span>${ME.role}</span>
+    <span>Origin: ${ME.origin}</span>
+    <button class="go" id="go"><span class="keys"><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> open a carry ·</span> <span class="kbd">space</span> full board ↓</button>`;
+
+  const topSec = document.querySelector(".sec-top"), full = document.getElementById("full");
+  const scrollTo = el => el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  document.getElementById("go").onclick = () => scrollTo(full);
+
+  const traits = activeTraits();
+  document.getElementById("cnt").textContent = `${UNITS.length} UNITS · ${BENCH.length} BENCH`;
+  document.getElementById("tstrip").innerHTML = traits.map(t => `<span class="tier-${t.tier}" data-k="${t.key}">${badge(t.key, t.tier, 20)}${t.count} ${t.name}</span>`).join("");
+
+  const board = createBoard(document.getElementById("arena"), { units: UNITS, rows: 4, labels: "hover", onPick: mark });
+  const list = document.getElementById("list");
+  list.innerHTML = [...UNITS].sort((a, b) => b.cost - a.cost || b.stars - a.stars).concat(BENCH).map(u => `
+    <a class="li${BENCH.includes(u) ? " bench" : ""}" data-id="${u.id}" href="${u.href}" target="_blank" rel="noopener">
+      <img src="${unitSprite(u)}" alt=""><span><b>${u.name}</b><span class="m">${u.win === u.name ? u.metric : `${u.win} · ${u.metric}`}</span></span><span class="c">● ${u.cost}</span></a>`).join("");
+  function mark(id) {
+    board.select(id);
+    list.querySelectorAll(".li").forEach(l => l.classList.toggle("on", l.dataset.id === id));
+  }
+  list.querySelectorAll(".li").forEach(l => {
+    l.onmouseenter = l.onfocus = () => { if (UNITS.some(u => u.id === l.dataset.id)) mark(l.dataset.id); };
+  });
+
+  addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^[1-3]$/.test(e.key)) { toggle(+e.key - 1); scrollTo(topSec); }
+    else if (e.key === " " && !e.target.closest("button, a")) { e.preventDefault(); scrollTo(e.shiftKey || scrollY > innerHeight / 2 ? topSec : full); }
+  });
+</script>
+</body>
+</html>

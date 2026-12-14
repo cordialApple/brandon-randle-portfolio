@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FULL STACK TACTICS · C · Disciplines drive the board</title>
+<style>
+  body { overflow: hidden; }
+  .stage { position: fixed; inset: var(--bar-h) 0 0 0; display: grid; grid-template-columns: 400px minmax(0, 1fr) 380px; }
+  .eyebrow { font: 600 10px/1 var(--mono); letter-spacing: .14em; color: var(--ink-3); }
+  .tp { padding: 20px 12px 16px 20px; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+  .dhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .fight {
+    display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 12px; border-radius: 8px; cursor: pointer;
+    font: 800 13px/1 var(--display); letter-spacing: .08em; color: #2a0c06;
+    background: linear-gradient(180deg, #FFD27A, #F2913D 55%, #C9561F); border: 1px solid #FFE3A6;
+    box-shadow: 0 0 0 2px var(--sh3), 0 0 16px rgba(242,145,61,.45);
+  }
+  .fight:hover { filter: brightness(1.08); }
+  .fight svg { width: 16px; height: 16px; }
+  .fight.on { color: var(--ink); background: linear-gradient(180deg, #5a2a6e, #3a1650); border-color: #b58cff; box-shadow: 0 0 0 2px var(--sh3), 0 0 16px rgba(181,140,255,.4); }
+  .trait { width: 100%; display: grid; grid-template-columns: auto auto 1fr; gap: 11px; align-items: center; text-align: left; padding: 7px 10px 7px 8px; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+  .trait:hover { background: rgba(21,22,42,.35); }
+  .trait.on { background: rgba(21,22,42,.72); box-shadow: inset 3px 0 0 var(--dc); }
+  .trait .n { font: 700 14px/1 var(--mono); background: var(--sh3); border-radius: 5px; padding: 5px 7px; border: 1px solid rgba(185,187,234,.18); }
+  .trait .nm { display: flex; align-items: baseline; gap: 8px; font: 700 16px/1.1 var(--display); white-space: nowrap; }
+  .trait .nm::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--dc); flex: none; align-self: center; }
+  .trait .bp { font: 500 10.5px/1 var(--mono); color: var(--ink-3); margin-left: auto; }
+  .trait .bp b { color: var(--ink); }
+  .trait .bl { display: none; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); margin-top: 4px; }
+  .trait.on .bl { display: block; }
+  .skh { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 6px; }
+  .skh span:last-child { font: 500 10px/1 var(--mono); color: var(--ink-3); }
+  .sg { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; align-items: start; padding: 4px 0; border-top: 1px solid rgba(104,99,207,.18); }
+  .sg .gl { font: 600 8.5px/1.35 var(--mono); letter-spacing: .1em; color: var(--ink-3); padding-top: 6px; }
+  .sg .cl { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 4px 0 8px; border-radius: 5px; cursor: pointer; font: 600 12px/1 var(--display); background: rgba(21,22,42,.4); border: 1px solid rgba(185,187,234,.14); color: var(--ink-3); transition: color .15s, background .15s, border-color .15s; }
+  .chip i { font: 700 9.5px/1 var(--mono); font-style: normal; padding: 3px 4px; border-radius: 3px; background: rgba(185,187,234,.1); }
+  .chip.lit { color: var(--ink); background: rgba(72,74,169,.45); border-color: color-mix(in srgb, var(--dc, #ECEDFF) 55%, transparent); }
+  .chip.lit i { background: var(--dc); color: #10111f; }
+  .chip.on { color: #1b1630; background: var(--cream); border-color: var(--cream); }
+  .chip.on i { background: #1b1630; color: var(--cream); }
+  .chip:hover { border-color: var(--ink-2); }
+  .tp .foot { margin-top: auto; padding-top: 12px; font: 500 10px/1.8 var(--mono); color: var(--ink-3); }
+  .arena { position: relative; min-height: 0; }
+  .banner { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 3; font: 600 10px/1 var(--mono); letter-spacing: .14em; color: var(--heal); background: rgba(21,22,42,.7); padding: 7px 12px; border-radius: 20px; white-space: nowrap; }
+  .banner[hidden] { display: none; }
+  .victory { position: absolute; left: 50%; top: 42%; z-index: 3; transform: translate(-50%, -50%); font: 800 44px/1 var(--display); color: var(--cream); text-shadow: 0 3px 0 #0b0c18, 0 0 24px rgba(255,243,214,.5); opacity: 0; pointer-events: none; transition: opacity .3s; letter-spacing: .04em; white-space: nowrap; }
+  .victory.show { opacity: 1; }
+  .victory.final { font-size: 64px; color: #F2CF62; text-shadow: 0 4px 0 #0b0c18, 0 0 40px rgba(242,207,98,.6); }
+  .arena .unit.foe { animation: foeIn .7s steps(7) both; }
+  .arena .unit.foe:nth-child(odd) { animation-delay: .15s; }
+  @keyframes foeIn { 0% { transform: translate(-50%, -160%) scale(.2); opacity: 0; } 60% { opacity: 1; } 100% { transform: translate(-50%, -100%) scale(1); opacity: 1; } }
+  .won .wl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 16px 0; }
+  .won .wl a { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 7px; background: rgba(72,74,169,.16); text-decoration: none; font-size: 12.5px; }
+  .won .wl a:hover { background: rgba(72,74,169,.32); }
+  .won .wl img { width: 28px; image-rendering: pixelated; }
+  .won .wl b { font: 700 10.5px/1 var(--mono); color: #F2CF62; }
+  .won .wcta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cta.alt { background: transparent; color: var(--ink); border: 1px solid rgba(185,187,234,.4); cursor: pointer; }
+  .roster { margin: 16px 16px 16px 0; padding: 20px; border-radius: 14px; background: rgba(21,22,42,.84); border: 1px solid rgba(104,99,207,.4); overflow: auto; }
+  .rhead { display: flex; align-items: center; gap: 12px; }
+  .rhead h1 { font: 700 25px/1.05 var(--display); margin: 0; }
+  .rhead .tier { font: 600 10px/1 var(--mono); letter-spacing: .12em; color: var(--ink-3); display: block; margin-bottom: 5px; }
+  .rhead .skbig { font: 800 18px/1 var(--mono); padding: 10px 12px; border-radius: 8px; background: var(--cream); color: #1b1630; }
+  .rsub { color: var(--ink-2); font-size: 13.5px; margin: 10px 0 12px; }
+  .inplay { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
+  .sk { font: 600 10.5px/1 var(--mono); padding: 4px 6px; border-radius: 4px; background: rgba(185,187,234,.1); color: var(--ink-2); }
+  .sk.on { background: var(--cream); color: #1b1630; }
+  .uitem { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding: 12px; border-radius: 10px; background: rgba(72,74,169,.12); border: 1px solid rgba(104,99,207,.2); margin-bottom: 8px; cursor: pointer; text-align: left; width: 100%; }
+  .uitem:hover, .uitem.on { border-color: var(--cream); background: rgba(72,74,169,.22); }
+  .uitem img { width: 52px; image-rendering: pixelated; border-radius: 6px; background: var(--cost); box-shadow: inset 0 0 0 2px var(--cost-hi); }
+  .uitem .top { display: flex; align-items: center; gap: 8px; font: 600 12px/1 var(--mono); color: var(--ink-2); }
+  .uitem .top em { font-style: normal; margin-left: auto; color: var(--ink-3); }
+  .uitem b { display: block; font: 700 16px/1.2 var(--display); margin: 5px 0 3px; color: var(--ink); }
+  .uitem .m { display: block; font: 500 11.5px/1.4 var(--mono); color: var(--magic); }
+  .uitem .sks { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 7px; }
+  .uitem .more { display: none; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+  .uitem.on .more { display: block; }
+  .cta { display: inline-block; margin-top: 10px; font: 700 13px/1 var(--display); color: #1b1630; background: var(--cream); padding: 9px 13px; border-radius: 7px; text-decoration: none; }
+  .bc .bport { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 12px; background: var(--cost); border: 2px solid var(--cost-hi); position: relative; margin: 16px 0 12px; }
+  .bc .bport img { width: 80px; image-rendering: pixelated; }
+  .bc .bport .stars { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--sh3); padding: 2px 4px; border-radius: 4px; }
+  .bc h1 { font: 700 28px/1.08 var(--display); margin: 0 0 6px; }
+  .bc .m { font: 500 12.5px/1.4 var(--mono); color: var(--magic); margin-bottom: 10px; }
+  .bc .det { color: var(--ink-2); font-size: 13.5px; margin: 12px 0 0; }
+  .pips { display: flex; gap: 5px; margin-top: 18px; }
+  .pips i { flex: 1; height: 5px; border-radius: 3px; background: rgba(185,187,234,.2); }
+  .pips i.done { background: var(--dc); }
+  .pips i.now { background: var(--cream); }
+  .bc .hint { margin-top: 10px; font: 500 10px/1.6 var(--mono); color: var(--ink-3); }
+  @media (max-width: 1180px) { .stage { grid-template-columns: 340px minmax(0, 1fr) 330px; } .trait .nm { font-size: 15px; } .trait .bp { display: none; } .sg { grid-template-columns: minmax(0, 1fr); gap: 3px; } .sg .gl { padding-top: 2px; } }
+  @media (max-width: 860px) {
+    body { overflow: auto; }
+    .stage { position: static; display: flex; flex-direction: column; padding-top: var(--bar-h); }
+    .tp { padding: 12px 10px 6px; overflow: visible; }
+    .trait { grid-template-columns: auto auto 1fr; padding: 5px 8px; }
+    .trait .badge { width: 30px !important; height: 34.5px !important; }
+    .trait .nm { font-size: 15px; }
+    .trait .bl { display: none !important; }
+    .stage > * { min-width: 0; }
+    .sg { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+    .sg .gl { padding-top: 2px; }
+    .skh span:last-child { display: none; }
+    .tp .foot { display: none; }
+    .arena { height: 40svh; min-height: 260px; order: -1; }
+    .roster { margin: 0 10px 20px; overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <aside class="tp" id="tp" aria-label="Disciplines and technical skills"></aside>
+  <section class="arena" id="arena" aria-label="Board: projects as units">
+    <div class="banner" id="banner" hidden></div>
+    <div class="victory" id="victory">ROUND WON</div>
+  </section>
+  <article class="roster" id="roster" aria-live="polite"></article>
+</main>
+<script type="module">
+  import { ME, ALL, DISCIPLINES, DISC_ORDER, SKILL_GROUPS, SKILLS, activeTraits, skillCounts } from "./shared/data.js";
+  import { mountIdBar, badge, breakpoints, stars, unitSprite, wheelStepper, reducedMotion } from "./shared/hud.js";
+  import { createBoard } from "./shared/board.js";
+
+  mountIdBar({ level: ALL.length });
+  const traits = activeTraits();
+  const order = DISC_ORDER.map(k => traits.find(t => t.key === k)).filter(Boolean);
+  const counts = skillCounts();
+  const $ = id => document.getElementById(id);
+  const tp = $("tp"), roster = $("roster"), arena = $("arena"), banner = $("banner"), victory = $("victory");
+  const STEP = reducedMotion ? 4200 : 2800;
+  const SWORD = `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M13 1h2v2l-7 7-2-2zM3 9l4 4-1 1-1-1-2 2-1-1 2-2-1-1z"/></svg>`;
+  let cur = 0, openUnit = null, skill = null, board = null, fight = null;
+
+  tp.innerHTML = `
+    <div class="dhead"><span class="eyebrow">DISCIPLINES</span><button class="fight" id="fight" aria-pressed="false">${SWORD}<span>FIGHT</span></button></div>
+    ${order.map((t, n) => `<button class="trait tier-${t.tier}" data-n="${n}" style="--dc:${t.color}" aria-label="${t.name}, ${t.count} projects">
+      ${badge(t.key, t.tier, 36)}<span class="n">${t.count}</span>
+      <span><span class="nm">${t.name}<span class="bp">${breakpoints(t)}</span></span><span class="bl">${t.blurb}</span></span></button>`).join("")}
+    <div class="skh"><span class="eyebrow">TECHNICAL SKILLS</span><span>lit = in play · n = projects</span></div>
+    ${SKILL_GROUPS.map(([g, s]) => `<div class="sg"><span class="gl">${g}</span><span class="cl">${Object.keys(s).map(k => `<button class="chip" data-s="${k}">${SKILLS[k]}<i>${counts[k] || 0}</i></button>`).join("")}</span></div>`).join("")}
+    <div class="foot"><span class="kbd">↑ ↓</span> disciplines · <span class="kbd">← →</span> projects · <span class="kbd">F</span> fight · <span class="kbd">esc</span> stop</div>`;
+  const rows = [...tp.querySelectorAll(".trait")], chips = [...tp.querySelectorAll(".chip")], fightBtn = $("fight");
+
+  const skillsOf = units => new Set(units.flatMap(u => u.skills));
+  const sks = u => u.skills.map(k => `<span class="sk${k === skill ? " on" : ""}">${SKILLS[k]}</span>`).join("");
+
+  function paintPanel(lit) {
+    rows.forEach(b => b.classList.toggle("on", !skill && +b.dataset.n === cur));
+    tp.style.setProperty("--dc", order[cur].color);
+    chips.forEach(c => { c.classList.toggle("lit", lit.has(c.dataset.s)); c.classList.toggle("on", c.dataset.s === skill); });
+  }
+
+  function unitList(units) {
+    return units.map(u => `<button class="uitem costbar-${u.cost}${u.id === openUnit ? " on" : ""}" data-id="${u.id}">
+      <img src="${unitSprite(u)}" alt="">
+      <span><span class="top">${u.name} ${stars(u.stars)}<em>${u.cost}g</em></span><b>${u.win}</b><span class="m">${u.metric}</span>
+      <span class="sks">${sks(u)}</span>
+      <span class="more">${u.detail}<br><a class="cta" href="${u.href}" target="_blank" rel="noopener">Case study ↗</a></span></span></button>`).join("");
+  }
+
+  function bindList(again) {
+    roster.querySelectorAll(".uitem").forEach(b => b.onclick = e => {
+      if (e.target.closest("a")) return;
+      openUnit = b.dataset.id === openUnit ? null : b.dataset.id;
+      board.select(openUnit);
+      again();
+    });
+  }
+
+  function normalBoard() {
+    board?.destroy();
+    board = createBoard(arena, {
+      units: ALL, rows: 4, labels: "hover",
+      onPick: id => {
+        const has = t => t.units.some(u => u.id === id);
+        if (skill && ALL.find(u => u.id === id).skills.includes(skill)) return setSkill(skill, id);
+        setTrait(has(order[cur]) ? cur : order.findIndex(has), id);
+      },
+    });
+  }
+
+  function renderDisc() {
+    const t = order[cur];
+    roster.style.setProperty("--dc", t.color);
+    roster.innerHTML = `
+      <div class="rhead">${badge(t.key, t.tier, 46)}<div><span class="tier">${t.tier.toUpperCase()} · ${t.count} PROJECTS ON BOARD</span><h1>${t.name}</h1></div></div>
+      <p class="rsub">${t.blurb}</p>
+      <div class="inplay">${[...skillsOf(t.units)].map(k => `<span class="sk">${SKILLS[k]}</span>`).join("")}</div>
+      ${unitList(t.units)}`;
+    bindList(renderDisc);
+  }
+
+  function setTrait(n, unitId = null) {
+    if (fight) stopFight(false);
+    cur = (n + order.length) % order.length;
+    skill = null;
+    openUnit = unitId;
+    const t = order[cur];
+    board.highlight(t.units.map(u => u.id));
+    board.select(unitId);
+    paintPanel(skillsOf(t.units));
+    renderDisc();
+  }
+
+  function renderSkill() {
+    const us = ALL.filter(u => u.skills.includes(skill));
+    roster.innerHTML = `
+      <div class="rhead"><span class="skbig">${us.length}</span><div><span class="tier">TECHNICAL SKILL · ${us.length} PROJECT${us.length > 1 ? "S" : ""}</span><h1>${SKILLS[skill]}</h1></div></div>
+      <p class="rsub">Every project on the board that ships with ${SKILLS[skill]}.</p>
+      ${unitList(us)}`;
+    bindList(renderSkill);
+  }
+
+  function setSkill(k, unitId = null) {
+    if (fight) stopFight(false);
+    skill = k;
+    openUnit = unitId;
+    const us = ALL.filter(u => u.skills.includes(k));
+    board.highlight(us.map(u => u.id));
+    board.select(unitId);
+    paintPanel(skillsOf(us));
+    renderSkill();
+  }
+
+  const spread = n => Array.from({ length: n }, (_, i) => Math.round((i + 0.5) * 7 / n - 0.5));
+
+  function battleBoard(t) {
+    board?.destroy();
+    const cols = spread(t.units.length);
+    board = createBoard(arena, {
+      units: t.units.map((u, i) => ({ ...u, hex: [5, cols[i]] })),
+      foes: t.units.map((u, i) => ({ id: "f-" + u.id, label: u.foe, hex: [2, cols[i]] })),
+      rows: 8, labels: "hover",
+      onPick: id => { const n = cur; stopFight(false); setTrait(n, id); },
+    });
+  }
+
+  const ROUNDS = [
+    { name: "ROUND 1 · SIDE PROJECTS", units: ALL.filter(u => u.cost <= 2) },
+    { name: "ROUND 2 · BUILDS", units: ALL.filter(u => u.cost === 3) },
+    { name: "ROUND 3 · CARRIES", units: ALL.filter(u => u.cost >= 4).sort((a, b) => a.cost - b.cost) },
+  ];
+
+  function battleCard(rd, u, round, at) {
+    const t = DISCIPLINES[u.disc[0]];
+    roster.style.setProperty("--dc", t.color);
+    roster.innerHTML = `<div class="bc">
+      <div class="rhead">${badge(u.disc[0], "gold", 30)}<div><span class="tier">ROUND ${round + 1} / ${ROUNDS.length} · CAST ${at + 1} / ${rd.units.length}</span><h1 style="font-size:19px">${t.name}</h1></div></div>
+      <div class="bport costbar-${u.cost}">${stars(u.stars)}<img src="${unitSprite(u)}" alt=""></div>
+      <h1>${u.win}</h1>
+      <div class="m">${u.name} vs ${u.foe} — ${u.metric}</div>
+      <div class="inplay">${sks(u)}</div>
+      <a class="cta" href="${u.href}" target="_blank" rel="noopener">Case study ↗</a>
+      <div class="pips">${ROUNDS.map((_, n) => `<i class="${n < round ? "done" : n === round ? "now" : ""}"></i>`).join("")}</div>
+      <div class="hint">click a unit or press <span class="kbd">esc</span> to stop and inspect</div></div>`;
+  }
+
+  function wonCard() {
+    roster.style.setProperty("--dc", "#F2CF62");
+    roster.innerHTML = `<div class="bc won">
+      <span class="tier" style="font:600 10px/1 var(--mono);letter-spacing:.12em;color:var(--ink-3)">3 ROUNDS · ${ALL.length} PROJECTS · 0 LOSSES</span>
+      <h1 style="margin-top:10px">Battle won</h1>
+      <div class="m">Every project on the board landed its hit.</div>
+      <div class="wl">${ALL.slice().sort((a, b) => b.cost - a.cost).map(u => `<a href="${u.href}" target="_blank" rel="noopener"><img src="${unitSprite(u)}" alt=""><span>${u.name}</span><b>${u.dmg}</b></a>`).join("")}</div>
+      <div class="wcta"><a class="cta" href="${ME.links.resume}" target="_blank" rel="noopener">Résumé ↗</a><a class="cta alt" href="${ME.links.linkedin}" target="_blank" rel="noopener">LinkedIn ↗</a><button class="cta alt" id="again">Fight again</button></div></div>`;
+    $("again").onclick = () => runFight();
+  }
+
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  async function runFight() {
+    const token = fight = {};
+    skill = null;
+    fightBtn.classList.add("on");
+    fightBtn.setAttribute("aria-pressed", "true");
+    fightBtn.lastElementChild.textContent = "STOP";
+    for (let r = 0; r < ROUNDS.length; r++) {
+      const rd = ROUNDS[r];
+      paintPanel(skillsOf(rd.units));
+      rows.forEach(b => b.classList.remove("on"));
+      battleBoard(rd);
+      banner.hidden = false;
+      banner.textContent = `${rd.name} · ENEMIES INCOMING`;
+      await wait(reducedMotion ? 300 : 1100);
+      if (fight !== token) return;
+      banner.textContent = `${rd.name} · AUTO-BATTLE`;
+      for (let i = 0; i < rd.units.length; i++) {
+        if (fight !== token) return;
+        const u = rd.units[i];
+        battleCard(rd, u, r, i);
+        board.select(u.id);
+        board.cast(u.id, "f-" + u.id, u.dmg, { big: u.stars === 3 });
+        await wait(STEP);
+      }
+      if (fight !== token) return;
+      victory.textContent = r === ROUNDS.length - 1 ? "BATTLE WON" : "ROUND WON";
+      victory.classList.toggle("final", r === ROUNDS.length - 1);
+      victory.classList.add("show");
+      await wait(r === ROUNDS.length - 1 ? 2200 : 1300);
+      victory.classList.remove("show");
+    }
+    if (fight !== token) return;
+    stopFight(false);
+    board.highlight(null);
+    paintPanel(skillsOf(ALL));
+    wonCard();
+  }
+
+  function stopFight(reselect) {
+    fight = null;
+    victory.classList.remove("show");
+    banner.hidden = true;
+    fightBtn.classList.remove("on");
+    fightBtn.setAttribute("aria-pressed", "false");
+    fightBtn.lastElementChild.textContent = "FIGHT";
+    normalBoard();
+    if (reselect) setTrait(cur);
+  }
+
+  fightBtn.onclick = () => fight ? stopFight(true) : runFight();
+  rows.forEach(b => {
+    b.onmouseenter = () => { if (!fight) board.highlight(order[+b.dataset.n].units.map(u => u.id)); };
+    b.onmouseleave = () => { if (!fight) skill ? setSkill(skill, openUnit) : board.highlight(order[cur].units.map(u => u.id)); };
+    b.onclick = () => setTrait(+b.dataset.n);
+  });
+  chips.forEach(c => {
+    const k = c.dataset.s;
+    c.onmouseenter = () => { if (!fight) board.highlight(ALL.filter(u => u.skills.includes(k)).map(u => u.id)); };
+    c.onmouseleave = () => { if (!fight) board.highlight((skill ? ALL.filter(u => u.skills.includes(skill)) : order[cur].units).map(u => u.id)); };
+    c.onclick = () => skill === k ? setTrait(cur) : setSkill(k);
+  });
+
+  addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === "Escape" && fight) { stopFight(true); return; }
+    if (k === "f" || k === "F") { fightBtn.click(); return; }
+    if (k === "ArrowDown" || k === "ArrowUp") { e.preventDefault(); setTrait(cur + (k === "ArrowDown" ? 1 : -1)); rows[cur].focus(); }
+    if (k === "ArrowRight" || k === "ArrowLeft") {
+      e.preventDefault();
+      const us = skill ? ALL.filter(u => u.skills.includes(skill)) : order[cur].units;
+      const at = us.findIndex(u => u.id === openUnit), d = k === "ArrowRight" ? 1 : -1;
+      const next = us[at < 0 ? (d > 0 ? 0 : us.length - 1) : (at + d + us.length) % us.length].id;
+      skill ? setSkill(skill, next) : setTrait(cur, next);
+    }
+  });
+  if (matchMedia("(min-width: 861px)").matches) wheelStepper(arena, d => { if (!fight) setTrait(cur + d); }, 300);
+
+  normalBoard();
+  const q = new URLSearchParams(location.search);
+  setTrait(0);
+  if (q.has("fight")) runFight();
+</script>
+</body>
+</html>

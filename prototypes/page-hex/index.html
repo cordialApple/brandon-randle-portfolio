@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FULL STACK TACTICS · page layouts</title>
+<style>
+  main { max-width: 1060px; margin: 0 auto; padding: calc(var(--bar-h) + 40px) 24px 60px; }
+  .eyebrow { font: 600 10.5px/1 var(--mono); letter-spacing: .16em; color: var(--ink-3); margin: 0; }
+  h1 { font: 750 44px/1 var(--display); margin: 12px 0 10px; letter-spacing: -.02em; }
+  .intro { color: var(--ink-2); max-width: 70ch; margin: 0 0 30px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  a.opt { display: block; text-decoration: none; padding: 20px; border-radius: 14px; background: rgba(21,22,42,.78); border: 1px solid rgba(104,99,207,.4); transition: border-color .15s, transform .15s; }
+  a.opt:hover, a.opt:focus-visible { border-color: var(--cream); transform: translateY(-2px); }
+  .opt .tag { font: 700 11px/1 var(--mono); color: var(--cyan); letter-spacing: .1em; }
+  .opt h2 { font: 700 24px/1.1 var(--display); margin: 8px 0 8px; }
+  .opt p { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); }
+  .opt p b { color: var(--ink); font-weight: 650; }
+  .opt .lead { font: 500 11px/1.5 var(--mono); color: var(--gold); margin-top: 12px; }
+  .notes { margin-top: 28px; font: 500 12px/1.8 var(--mono); color: var(--ink-3); }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 34px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">FULL STACK TACTICS · GAME PAGE · 4 LAYOUTS</p>
+  <h1>Pick a traversal.</h1>
+  <p class="intro">Same content in every layout. Projects are units that stack to ★★★ by weight; skills are traits that stack into synergies (bronze / silver / gold by how many units share them). The comp itself is the full stack: raw data → analysis → platform. Identity bar with LinkedIn, GitHub, Résumé and Contact stays pinned on every one.</p>
+  <div class="grid">
+    <a class="opt" href="./a-autobattle.html">
+      <span class="tag">A · AUTO-BATTLE REPLAY</span>
+      <h2>The board fights on its own</h2>
+      <p><b>React to:</b> zero-click tour. Each project casts at the problem it solved; the cast reveals the win and the metric. Any key or click pauses to inspect.</p>
+      <p><b>Trade-off:</b> most "game", most motion; a visitor who leaves after 4 s sees one project, not three disciplines.</p>
+      <p class="lead">Signifier: full 8-row hex board in combat · keys: space, ← →, 1–8, scroll</p>
+    </a>
+    <a class="opt" href="./b-shop.html">
+      <span class="tag">B · SHOP AS NAV</span>
+      <h2>The 5-card shop is the menu</h2>
+      <p><b>React to:</b> buying a card drops the project on the board and opens it; traits light up as your comp grows. Each card already shows its win, so the shop alone is a scannable menu.</p>
+      <p><b>Trade-off:</b> starts on an empty board; reroll hides 6 of 11 projects behind one press (or "Fill board").</p>
+      <p class="lead">Signifier: shop row with cost-colored cards · keys: 1–5 buy, D reroll, A all</p>
+    </a>
+    <a class="opt" href="./c-traits.html">
+      <span class="tag">C · TRAIT PANEL FIRST</span>
+      <h2>Disciplines drive the board</h2>
+      <p><b>React to:</b> the left trait tracker is the nav. Hover a trait and its projects light up on the board; the right panel lists their wins. Answers "what kinds of work" before "which projects".</p>
+      <p><b>Trade-off:</b> three panels; densest screen of the four, and the board is a supporting picture, not the hero.</p>
+      <p class="lead">Signifier: bronze / silver / gold hex badges · keys: ↑ ↓ traits, ← → projects, scroll</p>
+    </a>
+    <a class="opt" href="./d-scout.html">
+      <span class="tag">D · SCOUTING VIEW</span>
+      <h2>Who and what in 5 seconds</h2>
+      <p><b>React to:</b> one headline, then three carries on hex pedestals, one per discipline, each with its win. 1/2/3 opens a carry; space drops to the full board + every project.</p>
+      <p><b>Trade-off:</b> calmest and most recruiter-safe, least "auto-battler"; the game reads mostly from the pedestals and stars.</p>
+      <p class="lead">Signifier: 3 starred units on hex pedestals · keys: 1–3, space, scroll</p>
+    </a>
+  </div>
+  <p class="notes">All four honor prefers-reduced-motion (A stops auto-playing; casts, drops and pops become instant). Art is original pixel work: one 16×18 body, recolored by cost tier, with a 5×5 project emblem.</p>
+</main>
+<script type="module">
+  import { mountIdBar } from "./shared/hud.js";
+  mountIdBar();
+</script>
+</body>
+</html>
