@@ -13,3 +13,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 .vscode/
+references/photos/
+references/intro/_frames/
+prototypes/*/shots/
+prototypes/arcade/tft-covers.png
