@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arcade overworld — prototype</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #app { position: fixed; inset: 0; }
+  #app canvas { display: block; width: 100%; height: 100%; }
+  canvas.px { image-rendering: pixelated; image-rendering: crisp-edges; }
+  #overlay { position: fixed; pointer-events: none; transition: opacity .25s; }
+  #hint { position: fixed; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; transition: opacity .6s; }
+  #pills { position: fixed; left: 28px; top: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+  #pills canvas { display: block; }
+  #pills .btn { pointer-events: auto; cursor: pointer; }
+  #pills .btn:hover { filter: brightness(1.15); }
+  #takeover { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .35s ease; display: grid; place-items: center; overflow: hidden; }
+  #takeover.on { pointer-events: auto; }
+  #takeover canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transition: width .6s cubic-bezier(.2,0,0,1), height .6s cubic-bezier(.2,0,0,1); }
+  #takeover::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+  #identity { position: fixed; z-index: 5; box-sizing: border-box; padding: 10px; background: rgba(0,0,0,.78); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #identity[data-mode="overlay"] { align-items: flex-start; gap: 5px; }
+  #identity .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  #identity.compact > canvas { display: none; }
+  #identity.compact { padding: 6px; }
+  #identity[data-mode="side"] .links { flex-direction: column; align-items: center; }
+  #identity a, #skip { display: block; line-height: 0; border: 0; padding: 0; background: none; cursor: pointer; }
+  #identity a:hover, #skip:hover { filter: brightness(1.2); }
+  #identity a:focus-visible, #skip:focus-visible { outline: 2px solid #12D3F4; outline-offset: 2px; }
+  #skip { position: fixed; z-index: 5; }
+  #app canvas.walkable { cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) {
+    #takeover, #takeover canvas, #overlay, #hint { transition-duration: .15s; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="overlay" class="px" width="320" height="240"></canvas>
+<div id="hint"></div>
+<div id="pills"></div>
+<div id="takeover"><canvas class="px" width="256" height="192"></canvas></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
