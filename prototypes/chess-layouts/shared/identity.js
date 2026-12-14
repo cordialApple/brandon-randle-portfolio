@@ -10,7 +10,7 @@
   const LINKS = [
     { key: 'l', label: 'LinkedIn', icon: 'in', href: 'https://www.linkedin.com/in/brandon-randle-link/' },
     { key: 'g', label: 'GitHub', icon: 'gh', href: 'https://github.com/cordialApple' },
-    { key: 'r', label: 'Résumé', icon: 'cv', href: pub + 'resume.pdf' },
+    { key: 'r', label: 'Résumé', icon: 'cv', href: pub + 'resume/brandon-randle-resume.pdf' },
     { key: 'c', label: 'Contact', icon: 'at', href: 'mailto:brandon.randle1@lsu.edu' },
   ];
 
