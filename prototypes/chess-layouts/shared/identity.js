@@ -20,8 +20,8 @@
     <div class="id-plate">
       <span class="id-av"><img src="${pub}assets/headshot.png" alt="" onerror="this.remove()">BR</span>
       <span class="id-txt">
-        <span class="id-name">Brandon Randle <i class="id-title">LSU</i> <span class="id-rate"><b></b>open · summer 2027</span></span>
-        <span class="id-sub">CS + Math · data engineering / backend systems</span>
+        <span class="id-name">Brandon Randle <i class="id-title">LSU</i> <span class="id-rate">Open · Summer 2027</span></span>
+        <span class="id-sub">CS + Math @ LSU · Software Engineer / Data Scientist</span>
       </span>
     </div>
     <nav class="id-links">${LINKS.map(l =>

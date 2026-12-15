@@ -9,7 +9,7 @@ export function mountIdBar(counterHtml = "") {
       <a class="id-back" href="./" title="All racing layouts" aria-label="All racing layouts">&lt;</a>
       <span class="id-p1" aria-hidden="true">P1</span>
       <span><span class="id-name"><span class="full">BRANDON RANDLE</span><span class="short">${ID.short}</span></span>
-      <span class="id-sub">CS + Math @ LSU · Summer 2027 internship</span></span>
+      <span class="id-sub">CS + Math @ LSU · Software Engineer / Data Scientist · Open: Summer 2027</span></span>
     </div>
     <div class="id-counter" aria-live="polite">${counterHtml}</div>
     <nav class="id-links" aria-label="Profile">
