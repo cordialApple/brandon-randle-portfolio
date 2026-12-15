@@ -10,9 +10,10 @@
   .track { position: relative; }
   .snaps { position: absolute; inset: 0; pointer-events: none; }
   .snaps i { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; }
-  .sticky { position: sticky; top: 60px; height: calc(100vh - 60px); display: grid; grid-template-columns: minmax(360px, 470px) auto; justify-content: center; align-items: center; gap: 56px; padding: 0 24px; overflow: hidden; }
-  .sticky::before { content: ''; position: absolute; left: 6%; top: 12%; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, rgba(110, 186, 213, .16), rgba(138, 126, 200, .08) 55%, transparent); pointer-events: none; }
+  .sticky { position: sticky; top: 60px; height: calc(100vh - 60px); display: grid; grid-template-columns: auto minmax(360px, 470px); justify-content: center; align-items: center; gap: 56px; padding: 0 24px; overflow: hidden; }
+  .sticky::before { content: ''; position: absolute; right: 6%; top: 12%; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, rgba(110, 186, 213, .16), rgba(138, 126, 200, .08) 55%, transparent); pointer-events: none; }
   .sticky .cb { --size: min(calc(100vh - 150px), calc(100vw - 640px), 620px); }
+  #board { order: -1; }
   .lv { position: relative; height: 100%; overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 7%, #000 88%, transparent); mask: linear-gradient(transparent, #000 7%, #000 88%, transparent); }
   .ml { list-style: none; margin: 0; padding: 0; position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
   .row { --c: var(--book); }
@@ -70,7 +71,7 @@
   .cue { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 40; font-size: 11px; color: var(--mute); letter-spacing: .04em; transition: opacity .3s; pointer-events: none; }
   .cue b { color: var(--pig-hi); font-weight: 500; }
   @media (max-width: 1060px) {
-    .sticky { grid-template-columns: minmax(300px, 400px) auto; gap: 32px; }
+    .sticky { grid-template-columns: auto minmax(300px, 400px); gap: 32px; }
     .sticky .cb { --size: min(calc(100vh - 150px), calc(100vw - 500px), 560px); }
   }
   @media (max-width: 800px) {
