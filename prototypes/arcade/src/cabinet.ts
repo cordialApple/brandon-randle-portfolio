@@ -240,6 +240,59 @@ function createKickArt(): THREE.CanvasTexture {
   return colorTexture(c);
 }
 
+const PLATE_W = 0.5;
+const PLATE_H = 0.17;
+const PLATE_Y = 0.735;
+
+function createPlateArt(): THREE.CanvasTexture {
+  const W = 1024;
+  const H = Math.round((W * PLATE_H) / PLATE_W);
+  const [c, g] = makeCanvas(W, H);
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#1d1236");
+  bg.addColorStop(1, "#0c0a1c");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+  g.fillStyle = "rgba(255,255,255,0.025)";
+  for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1);
+  g.strokeStyle = "#FF5CB1";
+  g.lineWidth = 4;
+  g.strokeRect(10, 10, W - 20, H - 20);
+  g.strokeStyle = "rgba(18,211,244,0.55)";
+  g.lineWidth = 2;
+  g.strokeRect(22, 22, W - 44, H - 44);
+
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = "#F7EEDD";
+  g.font = "bold 74px ui-monospace, Menlo, Consolas, monospace";
+  g.fillText("BRANDON RANDLE", W / 2, H * 0.3);
+  g.fillStyle = "#FF5CB1";
+  g.font = "bold 30px ui-monospace, Menlo, Consolas, monospace";
+  g.fillText("CS + MATH @ LSU  ·  DATA ENGINEERING / BACKEND", W / 2, H * 0.53);
+
+  const keys: [string, string][] = [["◀ ▶", "SELECT"], ["ENTER", "START"], ["↓", "RÉSUMÉ"], ["ESC", "BACK"]];
+  g.font = "bold 24px ui-monospace, Menlo, Consolas, monospace";
+  const slot = (W - 120) / keys.length;
+  keys.forEach(([k, label], i) => {
+    const cx = 60 + slot * (i + 0.5);
+    const y = H * 0.78;
+    const kw = g.measureText(k).width + 22;
+    const lw = g.measureText(label).width;
+    const x0 = cx - (kw + 12 + lw) / 2;
+    g.strokeStyle = "#12D3F4";
+    g.lineWidth = 2;
+    g.strokeRect(x0, y - 17, kw, 34);
+    g.fillStyle = "#12D3F4";
+    g.textAlign = "center";
+    g.fillText(k, x0 + kw / 2, y + 1);
+    g.fillStyle = "#c9cbe8";
+    g.textAlign = "left";
+    g.fillText(label, x0 + kw + 12, y + 1);
+  });
+  return colorTexture(c);
+}
+
 function cpCanvasPoint(p: V2, W: number, H: number): V2 {
   return [(p[0] / OVERLAY_W + 0.5) * W, (0.5 + p[1] / OVERLAY_H) * H];
 }
@@ -597,7 +650,7 @@ export function createCabinet(): Cabinet {
 
   const coinSlot = new THREE.Group();
   coinSlot.name = "coinSlot";
-  const doorY = 0.56;
+  const doorY = 0.42;
   const mechX = [-0.055, 0.055];
   const lockGeo = new THREE.CylinderGeometry(0.009, 0.009, 0.006, 20);
   lockGeo.rotateX(Math.PI / 2);
@@ -617,6 +670,17 @@ export function createCabinet(): Cabinet {
   returns.name = "coinReturns";
   coinSlot.add(door, slots, returns);
   group.add(coinSlot);
+
+  const plateFrame = new THREE.Mesh(boxAt(PLATE_W + 0.02, PLATE_H + 0.02, 0.008, 0, PLATE_Y, 0.244), bezelMat);
+  plateFrame.name = "namePlateFrame";
+  const plateArt = createPlateArt();
+  const plate = new THREE.Mesh(
+    new THREE.PlaneGeometry(PLATE_W, PLATE_H),
+    new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: plateArt, emissiveIntensity: 1, roughness: 0.3 }),
+  );
+  plate.name = "namePlate";
+  plate.position.set(0, PLATE_Y, 0.2485);
+  group.add(plateFrame, plate);
 
   const bezelFrame = new THREE.Object3D();
   bezelFrame.name = "bezelFrame";
