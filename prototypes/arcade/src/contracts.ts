@@ -4,6 +4,8 @@ export const NES_W = 256;
 export const NES_H = 240;
 export const SCREEN_ASPECT = (NES_W * 8) / 7 / NES_H;
 
+export const TOUCH = matchMedia("(hover: none) and (pointer: coarse)").matches;
+
 export type GameId = "racing" | "autobattler" | "chess";
 export const GAMES: GameId[] = ["chess", "autobattler", "racing"];
 

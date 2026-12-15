@@ -10,7 +10,7 @@ import {
   ToneMappingMode,
   VignetteEffect,
 } from "postprocessing";
-import type { Cabinet, Environment } from "./contracts";
+import { TOUCH, type Cabinet, type Environment } from "./contracts";
 import { mulberry32 } from "./random";
 
 const EXPOSURE = 0.7;
@@ -23,12 +23,12 @@ const LIGHT_RESPONSE = 8;
 const COIN_INTENSITY = 0.03;
 const DUST_COUNT = 300;
 const DUST_LENGTH = 1.8;
-const MAX_PIXEL_RATIO = 2;
+const MAX_PIXEL_RATIO = TOUCH ? 1.5 : 2;
 const FLOOR_SIZE = 24;
 const FLOOR_TILE_METERS = 2.5;
 
 const targetPixelRatio = () => Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
-const msaaSamples = (pixelRatio: number) => (pixelRatio >= 2 ? 0 : 4);
+const msaaSamples = (pixelRatio: number) => (pixelRatio >= 2 ? 0 : TOUCH ? 2 : 4);
 
 function makeCanvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement("canvas");
@@ -369,7 +369,7 @@ export function createEnvironment(
     luminanceSmoothing: 0.2,
     intensity: 1.0,
     radius: 0.85,
-    levels: 8,
+    levels: TOUCH ? 6 : 8,
   });
   const vignette = new VignetteEffect({ offset: 0.32, darkness: 0.5 });
   const noise = new NoiseEffect({ premultiply: true });

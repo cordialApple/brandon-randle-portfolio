@@ -17,6 +17,9 @@ export interface BrickWall {
   hit(object: THREE.Object3D | null): LinkBrick | null;
   setHover(brick: LinkBrick | null): void;
   setPulse(bricks: LinkBrick[]): void;
+  setLayout(tall: boolean): void;
+  setCompact(on: boolean): void;
+  setBreath(on: boolean): void;
   update(dt: number): void;
 }
 
@@ -29,18 +32,19 @@ const PX_X = 196;
 const PX_Y = 68;
 const WALL_W = 24;
 const WALL_H = 6;
-const WALL_Z = -2.4;
+export const WALL_Z = -2.4;
+const TALL_SHIFT = 0.03;
 const WALL_LEFT = -WALL_W / 2;
 
-const LINKS: { id: string; label: string; sub: string; action: BrickAction; x: number; row: number; accent: string }[] = [
-  { id: "seeking", label: "SEEKING", sub: "SUMMER 2027 OPPORTUNITIES", action: { kind: "url", href: "mailto:brandon.randle1@lsu.edu?subject=Summer%202027%20opportunity" }, x: -1.5, row: 3, accent: "#F8B800" },
-  { id: "experience", label: "EXPERIENCE", sub: "GRAND PRIX 68", action: { kind: "game", game: "racing" }, x: -1.5, row: 5, accent: "#2E9BFF" },
-  { id: "projects", label: "PROJECTS", sub: "FULL STACK TACTICS", action: { kind: "game", game: "autobattler" }, x: -1.5, row: 7, accent: "#2E9BFF" },
-  { id: "overview", label: "OVERVIEW", sub: "CHECKMATE", action: { kind: "game", game: "chess" }, x: -1.5, row: 9, accent: "#2E9BFF" },
-  { id: "resume", label: "RÉSUMÉ", sub: "PDF", action: { kind: "url", href: "/resume/brandon-randle-resume.pdf" }, x: 1.45, row: 3, accent: "#FF5CB1" },
-  { id: "linkedin", label: "LINKEDIN", sub: "brandon-randle-link", action: { kind: "url", href: "https://www.linkedin.com/in/brandon-randle-link/" }, x: 1.45, row: 5, accent: "#FF5CB1" },
-  { id: "github", label: "GITHUB", sub: "cordialApple", action: { kind: "url", href: "https://github.com/cordialApple" }, x: 1.45, row: 7, accent: "#FF5CB1" },
-  { id: "email", label: "EMAIL", sub: "brandon.randle1@lsu.edu", action: { kind: "url", href: "mailto:brandon.randle1@lsu.edu" }, x: 1.45, row: 9, accent: "#FF5CB1" },
+const LINKS: { id: string; label: string; sub: string; action: BrickAction; x: number; row: number; tall: [number, number]; accent: string }[] = [
+  { id: "seeking", label: "SEEKING", sub: "SUMMER 2027 OPPORTUNITIES", action: { kind: "url", href: "mailto:brandon.randle1@lsu.edu?subject=Summer%202027%20opportunity" }, x: -1.5, row: 3, tall: [-0.24, 14], accent: "#F8B800" },
+  { id: "experience", label: "EXPERIENCE", sub: "GRAND PRIX 68", action: { kind: "game", game: "racing" }, x: -1.5, row: 5, tall: [-0.24, 16], accent: "#2E9BFF" },
+  { id: "projects", label: "PROJECTS", sub: "FULL STACK TACTICS", action: { kind: "game", game: "autobattler" }, x: -1.5, row: 7, tall: [-0.24, 18], accent: "#2E9BFF" },
+  { id: "overview", label: "OVERVIEW", sub: "CHECKMATE", action: { kind: "game", game: "chess" }, x: -1.5, row: 9, tall: [-0.24, 20], accent: "#2E9BFF" },
+  { id: "resume", label: "RÉSUMÉ", sub: "PDF", action: { kind: "url", href: "/resume/brandon-randle-resume.pdf" }, x: 1.45, row: 3, tall: [0.18, 14], accent: "#FF5CB1" },
+  { id: "linkedin", label: "LINKEDIN", sub: "brandon-randle-link", action: { kind: "url", href: "https://www.linkedin.com/in/brandon-randle-link/" }, x: 1.45, row: 5, tall: [0.18, 16], accent: "#FF5CB1" },
+  { id: "github", label: "GITHUB", sub: "cordialApple", action: { kind: "url", href: "https://github.com/cordialApple" }, x: 1.45, row: 7, tall: [0.18, 18], accent: "#FF5CB1" },
+  { id: "email", label: "EMAIL", sub: "brandon.randle1@lsu.edu", action: { kind: "url", href: "mailto:brandon.randle1@lsu.edu" }, x: 1.45, row: 9, tall: [0.18, 20], accent: "#FF5CB1" },
 ];
 
 function brickColor(rand: () => number): THREE.Color {
@@ -162,9 +166,20 @@ function makeHalo(): THREE.CanvasTexture {
   return new THREE.CanvasTexture(c);
 }
 
-function makeLinkFace(label: string, sub: string, accent: string, anisotropy: number) {
-  const W = 512;
-  const H = Math.round((W * (PITCH_Y - MORTAR)) / (PITCH_X - MORTAR));
+const FACE_W = 512;
+const FACE_H = Math.round((FACE_W * (PITCH_Y - MORTAR)) / (PITCH_X - MORTAR));
+const FACE_FONT = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
+
+function compactLabelPx(labels: string[]): number {
+  const g = document.createElement("canvas").getContext("2d")!;
+  g.font = `800 100px ${FACE_FONT}`;
+  const widest = Math.max(...labels.map((l) => g.measureText(l).width));
+  return Math.floor(Math.min(FACE_H * 0.6, ((FACE_W - 56) * 100) / widest));
+}
+
+function makeLinkFace(label: string, sub: string, accent: string, anisotropy: number, compactPx = 0) {
+  const W = FACE_W;
+  const H = FACE_H;
   const face = document.createElement("canvas");
   const glow = document.createElement("canvas");
   face.width = glow.width = W;
@@ -189,10 +204,15 @@ function makeLinkFace(label: string, sub: string, accent: string, anisotropy: nu
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#F7EEDD";
-    ctx.font = `800 ${Math.round(H * 0.4)}px ui-monospace, "Cascadia Mono", Consolas, monospace`;
+    if (compactPx) {
+      ctx.font = `800 ${compactPx}px ${FACE_FONT}`;
+      ctx.fillText(label, W / 2, H * 0.53);
+      continue;
+    }
+    ctx.font = `800 ${Math.round(H * 0.4)}px ${FACE_FONT}`;
     ctx.fillText(label, W / 2, H * 0.44);
     ctx.fillStyle = accent;
-    ctx.font = `600 ${Math.round(H * 0.17)}px ui-monospace, "Cascadia Mono", Consolas, monospace`;
+    ctx.font = `600 ${Math.round(H * 0.17)}px ${FACE_FONT}`;
     ctx.fillText(sub, W / 2, H * 0.78);
   }
 
@@ -207,6 +227,7 @@ function makeLinkFace(label: string, sub: string, accent: string, anisotropy: nu
 
 const IDLE_GLOW = 0.8;
 const HOVER_GLOW = 2;
+const BREATH_GLOW = 0.45;
 const IDLE_Z = 0.012;
 const HOVER_Z = 0.045;
 
@@ -240,9 +261,20 @@ export function createBrickWall(renderer: THREE.WebGLRenderer): BrickWall {
   const side = new THREE.MeshStandardMaterial({ color: "#1d1432", roughness: 0.85 });
   const haloMap = makeHalo();
   const haloGeo = new THREE.PlaneGeometry(PITCH_X * 1.7, PITCH_Y * 2.6);
-  const halos = new Map<THREE.Object3D, THREE.MeshBasicMaterial>();
+  type Face = ReturnType<typeof makeLinkFace>;
+  const parts: {
+    def: (typeof LINKS)[number];
+    face: THREE.MeshStandardMaterial;
+    wide: Face;
+    compact?: Face;
+    halo: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+    spots: [THREE.Vector2, THREE.Vector2];
+  }[] = [];
+  let compact = false;
+  let compactPx = 0;
   const links: LinkBrick[] = LINKS.map((l) => {
-    const { map, emissiveMap } = makeLinkFace(l.label, l.sub, l.accent, anisotropy);
+    const wide = makeLinkFace(l.label, l.sub, l.accent, anisotropy);
+    const { map, emissiveMap } = wide;
     const face = new THREE.MeshStandardMaterial({
       map,
       emissive: "#ffffff",
@@ -266,12 +298,14 @@ export function createBrickWall(renderer: THREE.WebGLRenderer): BrickWall {
     halo.position.set(c.x, c.y, WALL_Z + 0.004);
     halo.raycast = () => {};
     group.add(mesh, halo);
-    halos.set(mesh, halo.material);
+    parts.push({ def: l, face, wide, halo, spots: [c, brickCenter(...l.tall)] });
     return { id: l.id, label: l.label, action: l.action, mesh };
   });
 
   let hover: LinkBrick | null = null;
   let pulse: LinkBrick[] = [];
+  let breath = false;
+  let time = 0;
   return {
     group,
     links,
@@ -289,16 +323,41 @@ export function createBrickWall(renderer: THREE.WebGLRenderer): BrickWall {
     setPulse(bricks) {
       pulse = bricks;
     },
+    setLayout(tall) {
+      group.position.x = tall ? TALL_SHIFT : 0;
+      for (const [i, l] of links.entries()) {
+        const { halo, spots } = parts[i];
+        const c = spots[tall ? 1 : 0];
+        l.mesh.position.x = c.x;
+        l.mesh.position.y = c.y;
+        halo.position.x = c.x;
+        halo.position.y = c.y;
+      }
+    },
+    setCompact(on) {
+      if (on === compact) return;
+      compact = on;
+      if (on) compactPx ||= compactLabelPx(LINKS.map((k) => k.label));
+      for (const p of parts) {
+        const next = on ? (p.compact ??= makeLinkFace(p.def.label, p.def.sub, p.def.accent, anisotropy, compactPx)) : p.wide;
+        p.face.map = next.map;
+        p.face.emissiveMap = next.emissiveMap;
+      }
+    },
+    setBreath(on) {
+      breath = on;
+    },
     update(dt) {
+      time += dt;
       const k = 1 - Math.exp(-dt * 14);
-      for (const l of links) {
+      for (const [i, l] of links.entries()) {
         const on = l === hover || pulse.includes(l);
-        const mat = (l.mesh.material as THREE.MeshStandardMaterial[])[4];
-        mat.emissiveIntensity += ((on ? HOVER_GLOW : IDLE_GLOW) - mat.emissiveIntensity) * k;
+        const { face: mat, halo } = parts[i];
+        const idle = breath ? IDLE_GLOW + BREATH_GLOW * (0.5 + 0.5 * Math.sin(time * 1.8 - i * 0.7)) : IDLE_GLOW;
+        mat.emissiveIntensity += ((on ? HOVER_GLOW : idle) - mat.emissiveIntensity) * k;
         const z = WALL_Z + (on ? HOVER_Z : IDLE_Z);
         l.mesh.position.z += (z - l.mesh.position.z) * k;
-        const halo = halos.get(l.mesh)!;
-        halo.opacity += ((on ? 1 : 0) - halo.opacity) * k;
+        halo.material.opacity += ((on ? 1 : 0) - halo.material.opacity) * k;
       }
     },
   };

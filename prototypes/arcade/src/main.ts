@@ -1,11 +1,10 @@
 import * as THREE from "three";
 import { createCabinet } from "./cabinet";
 import { createScreenSystem, GAME_TITLE, LAUNCH_MS } from "./screen";
-import { GAMES, type GameId } from "./contracts";
+import { GAMES, NES_H, NES_W, TOUCH, type GameId } from "./contracts";
 import { createEnvironment } from "./environment";
-import { createBrickWall, type LinkBrick } from "./brickwall";
+import { createBrickWall, WALL_Z, type LinkBrick } from "./brickwall";
 import { createCoinShower } from "./coins";
-import { NES_H, NES_W } from "./contracts";
 
 type Shot = "establish" | "front" | "dive" | "jackpot";
 type Phase = "establish" | "gliding" | "attract" | "select" | "launching" | "diving" | "inside" | "returning" | "jackpot";
@@ -42,6 +41,21 @@ screenUp.set(0, 1, 0).applyQuaternion(screenQuat);
 
 interface Pose { pos: THREE.Vector3; look: THREE.Vector3; up: THREE.Vector3 }
 
+const TALL_ASPECT = 1;
+const COMPACT_BELOW = 500;
+const WALL_HALF_SPAN = 2.05;
+const isTall = () => camera.aspect < TALL_ASPECT;
+const wantsCompactWall = (tall: boolean) => tall || innerHeight < COMPACT_BELOW;
+
+function frontDistance(look: THREE.Vector3): number {
+  const a = camera.aspect;
+  const legacy = THREE.MathUtils.clamp(1.75 / a, 1, 2);
+  if (a >= 1.5) return legacy;
+  const wallDist = WALL_HALF_SPAN / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * a);
+  const fit = (wallDist - (look.z - WALL_Z)) / (1.55 * screenNormal.z);
+  return Math.max(legacy, THREE.MathUtils.lerp(fit, legacy, THREE.MathUtils.smoothstep(a, 1.3, 1.5)));
+}
+
 function diveDistance(): number {
   const vfov = THREE.MathUtils.degToRad(camera.fov);
   const t = Math.tan(vfov / 2);
@@ -49,28 +63,25 @@ function diveDistance(): number {
   return Math.max(h / 2 / t, w / 2 / (t * camera.aspect)) * 0.86;
 }
 
+function upright(pos: THREE.Vector3, look: THREE.Vector3): Pose {
+  return { pos, look, up: new THREE.Vector3(0, 1, 0) };
+}
+
+function tallPose(shot: Shot): Pose | null {
+  if (shot === "establish") return upright(new THREE.Vector3(0.8, 1.9, 4.6), new THREE.Vector3(0.15, 1.4, 0));
+  if (shot === "front") return upright(new THREE.Vector3(0, 1.85, 3.5), new THREE.Vector3(0, 1.55, 0));
+  if (shot === "jackpot") return upright(new THREE.Vector3(0.45, 1.05, 3.1), new THREE.Vector3(0, 0.6, 0.4));
+  return null;
+}
+
 function pose(shot: Shot): Pose {
-  if (shot === "establish") {
-    return {
-      pos: new THREE.Vector3(1.55, 1.55, 3.9),
-      look: new THREE.Vector3(0, 0.95, 0),
-      up: new THREE.Vector3(0, 1, 0),
-    };
-  }
-  if (shot === "jackpot") {
-    return {
-      pos: new THREE.Vector3(0.55, 0.95, 2.35),
-      look: new THREE.Vector3(0, 0.55, 0.4),
-      up: new THREE.Vector3(0, 1, 0),
-    };
-  }
+  const tall = isTall() ? tallPose(shot) : null;
+  if (tall) return tall;
+  if (shot === "establish") return upright(new THREE.Vector3(1.55, 1.55, 3.9), new THREE.Vector3(0, 0.95, 0));
+  if (shot === "jackpot") return upright(new THREE.Vector3(0.55, 0.95, 2.35), new THREE.Vector3(0, 0.55, 0.4));
   if (shot === "front") {
     const look = screenCenter.clone().addScaledVector(screenUp, -0.17);
-    return {
-      pos: look.clone().addScaledVector(screenNormal, 1.55 * THREE.MathUtils.clamp(1.75 / camera.aspect, 1, 2)).add(new THREE.Vector3(0, 0.08, 0)),
-      look,
-      up: new THREE.Vector3(0, 1, 0),
-    };
+    return upright(look.clone().addScaledVector(screenNormal, 1.55 * frontDistance(look)).add(new THREE.Vector3(0, 0.08, 0)), look);
   }
   return {
     pos: screenCenter.clone().addScaledVector(screenNormal, diveDistance()),
@@ -117,6 +128,7 @@ style.textContent = `
 .games iframe{position:fixed;inset:0;z-index:20;width:100%;height:100%;border:0;background:#0a0b16;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s,visibility 0s .45s}
 .games iframe.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .45s}
 #takeover .esc{z-index:1;position:fixed;left:28px;top:28px;padding:5px 10px;background:#15162a;color:#12d3f4;border:1px solid #12d3f4;font:12px/1 ui-monospace,monospace;cursor:pointer}
+@media (hover:none) and (pointer:coarse){#takeover .esc{left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 12px);min-height:44px;padding:0 16px;font-size:14px}#takeover .stage b{font-size:28px}}
 `;
 document.head.append(style);
 
@@ -125,7 +137,7 @@ takeoverCanvas.width = NES_W;
 takeoverCanvas.height = NES_H;
 const back = document.createElement("button");
 back.className = "esc";
-back.textContent = "◂ Back to arcade (Esc)";
+back.textContent = TOUCH ? "◂ Back to arcade" : "◂ Back to arcade (Esc)";
 const stage = document.createElement("div");
 stage.className = "stage";
 takeover.append(takeoverCanvas, stage, back);
@@ -142,7 +154,7 @@ const GAME_URL: Record<GameId, string> = import.meta.env.PROD
       chess: "http://127.0.0.1:5181/prototypes/chess-layouts/8-album-scroll.html",
     };
 for (const a of document.querySelectorAll<HTMLAnchorElement>(".sr a[data-game]")) a.href = GAME_URL[a.dataset.game as GameId];
-const frames = {} as Record<GameId, HTMLIFrameElement>;
+const frames: Partial<Record<GameId, HTMLIFrameElement>> = {};
 const games = document.createElement("div");
 games.className = "games";
 document.body.append(games);
@@ -150,13 +162,13 @@ let shown: GameId | null = null;
 function reveal() {
   if (!shown) return;
   const f = frames[shown];
-  if (!f.classList.contains("ready") || !takeover.classList.contains("loaded")) return;
+  if (!f || !f.classList.contains("ready") || !takeover.classList.contains("loaded")) return;
   f.classList.add("show");
   f.focus();
   f.contentWindow?.focus();
 }
-function preloadGames() {
-  for (const g of GAMES) {
+function preloadGames(only?: GameId) {
+  for (const g of only ? [only] : GAMES) {
     if (frames[g]) continue;
     const f = document.createElement("iframe");
     f.title = GAME_TITLE[g];
@@ -196,7 +208,7 @@ function insertCoin() {
   if (phase !== "attract") return;
   screen.setState("select");
   phase = "select";
-  preloadGames();
+  if (!TOUCH) preloadGames();
   if (pendingGame) {
     screen.select(GAMES.indexOf(pendingGame));
     pendingGame = null;
@@ -307,8 +319,12 @@ function enterGame() {
   const game = screen.getSelected();
   takeover.dataset.game = game;
   stage.innerHTML = `<span>NOW ENTERING</span><b>${GAME_TITLE[game]}</b><span>LOADING…</span>`;
-  preloadGames();
+  preloadGames(TOUCH ? game : undefined);
   shown = game;
+  if (TOUCH) {
+    history.pushState({ arcade: game }, "");
+    pushed = true;
+  }
   takeover.classList.add("on");
   setTimeout(() => {
     takeover.classList.add("loaded");
@@ -316,14 +332,32 @@ function enterGame() {
   }, 450);
 }
 
+let pushed = false;
+addEventListener("popstate", () => {
+  pushed = false;
+  exitGame();
+});
+
 function exitGame() {
   if (phase !== "inside") return;
+  if (pushed) {
+    pushed = false;
+    history.back();
+  }
   takeover.classList.remove("on", "loaded");
-  if (shown) {
-    const f = frames[shown];
-    const url = GAME_URL[shown];
+  const g = shown;
+  const f = g && frames[g];
+  if (g && f) {
     f.classList.remove("show");
-    setTimeout(() => { f.classList.remove("ready"); f.src = url; }, 500);
+    setTimeout(() => {
+      if (TOUCH) {
+        f.remove();
+        delete frames[g];
+        return;
+      }
+      f.classList.remove("ready");
+      f.src = GAME_URL[g];
+    }, 500);
   }
   shown = null;
   window.focus();
@@ -402,6 +436,7 @@ function partAt(x: number, y: number): string | null {
 }
 
 renderer.domElement.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") return;
   parallax.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
   const brick = phase === "inside" ? null : brickAt(e.clientX, e.clientY);
   wall.setHover(brick);
@@ -417,33 +452,59 @@ renderer.domElement.addEventListener("pointermove", (e) => {
     const part = partAt(e.clientX, e.clientY);
     const pick = part === "screen" && phase === "select" ? screen.pick(hitUv) : null;
     if (typeof pick === "number") wall.setHover(wall.links.find((l) => l.action.kind === "game" && l.action.game === GAMES[pick]) ?? null);
+    else if (pick === "resume") wall.setHover(wall.links.find((l) => l.id === "resume") ?? null);
     const live = part !== null && (part !== "screen" || phase === "attract" || pick !== null);
     renderer.domElement.style.cursor = live ? "pointer" : "default";
   }
 });
-function pickOnScreen() {
-  const hit = screen.pick(hitUv);
+const TAP_RING: [number, number][] = TOUCH
+  ? [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14], [10, 10], [-10, 10], [10, -10], [-10, -10]]
+  : [[0, 0]];
+function nearest<T>(x: number, y: number, find: (x: number, y: number) => T | null): T | null {
+  for (const [dx, dy] of TAP_RING) {
+    const found = find(x + dx, y + dy);
+    if (found !== null) return found;
+  }
+  return null;
+}
+const screenPickAt = (x: number, y: number) => (partAt(x, y) === "screen" ? screen.pick(hitUv) : null);
+
+function pickOnScreen(hit: ReturnType<typeof screen.pick>) {
   if (hit === "resume") return openResume();
   if (typeof hit !== "number") return;
   screen.select(hit);
   start();
 }
 
+let flashTimer = 0;
+function flash(brick: LinkBrick) {
+  if (!TOUCH) return;
+  wall.setHover(brick);
+  clearTimeout(flashTimer);
+  flashTimer = window.setTimeout(() => wall.setHover(null), 400);
+}
+
 renderer.domElement.addEventListener("click", (e) => {
-  const brick = phase === "inside" ? null : brickAt(e.clientX, e.clientY);
-  if (brick) return useBrick(brick);
+  const { clientX: x, clientY: y } = e;
+  const brick = phase === "inside" ? null : nearest(x, y, brickAt);
+  if (brick) {
+    flash(brick);
+    return useBrick(brick);
+  }
   if (phase === "establish") return begin();
-  const part = partAt(e.clientX, e.clientY);
   if (phase === "jackpot") {
-    if (part === "screen" && screen.pick(hitUv) === "ok") dismissError();
+    if (nearest(x, y, screenPickAt) === "ok") dismissError();
     return;
   }
+  const pick = phase === "select" ? nearest(x, y, screenPickAt) : null;
+  if (pick !== null) return pickOnScreen(pick);
+  const part = nearest(x, y, partAt);
   if (part === "coin") {
     if (phase === "attract") insertCoin();
     mash();
   }
-  else if (part === "stick") move(e.clientX < innerWidth / 2 ? -1 : 1);
-  else if (part === "screen" && phase === "select") pickOnScreen();
+  else if (part === "stick") move(x < innerWidth / 2 ? -1 : 1);
+  else if (part === "screen" && phase === "select") return;
   else if (part === "button1" || part === "button2") mash(Number(part.slice(6)));
   else if (part?.startsWith("button") || part === "screen") start();
 });
@@ -452,8 +513,24 @@ addEventListener("resize", () => {
   renderer.setSize(innerWidth, innerHeight);
   env.resize(innerWidth, innerHeight);
   if (phase === "inside") cur.pos.copy(pose("dive").pos);
+  const tall = isTall();
+  wall.setCompact(wantsCompactWall(tall));
+  if (tall === tallLayout) return;
+  tallLayout = tall;
+  wall.setLayout(tall);
+  if (phase === "establish" || phase === "attract" || phase === "select") {
+    const p = pose(phase === "establish" ? "establish" : "front");
+    cur.pos.copy(p.pos);
+    cur.look.copy(p.look);
+  } else if (phase === "gliding" || phase === "returning") {
+    to = pose("front");
+  }
 });
 env.resize(innerWidth, innerHeight);
+let tallLayout = isTall();
+wall.setLayout(tallLayout);
+wall.setCompact(wantsCompactWall(tallLayout));
+wall.setBreath(TOUCH);
 
 screen.setState("attract");
 setTimeout(() => (powerTarget = 1), reducedMotion ? 0 : 700);
