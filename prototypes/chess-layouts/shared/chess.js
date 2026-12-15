@@ -54,7 +54,7 @@
     };
     e.fit = (w = 0) => {
       const r = e.getBoundingClientRect(), cur = body.getBoundingClientRect().width;
-      const over = r.left - e._shift + r.width - cur + w - (document.documentElement.clientWidth - 8);
+      const over = r.left - e._shift + r.width - cur + w - (e.limit ?? document.documentElement.clientWidth - 8);
       e._shift = over > 0 ? -Math.min(over, r.left - e._shift - 8) : 0;
       e.style.translate = `${e._shift}px 0`;
     };
