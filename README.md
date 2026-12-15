@@ -23,7 +23,7 @@ npm run preview
 - `src/content/cases/*.md`: typed case metadata and engineering narratives.
 - `src/pages/work/[slug].astro`: shared case template.
 - `src/styles/global.css`: palette, layout, responsive rules, focus styles.
-- `public/Brandon_Randle_SWE.docx`: current attached résumé; linked from navigation, Contact, and footer.
+- `public/resume/`: the three résumé PDFs (main, data science, emergency management); main is linked from navigation, Contact, and footer.
 - `scripts/gen-og.mjs`: regenerate matching social preview with `node scripts/gen-og.mjs`.
 
 Existing `/work/telemetry`, `/work/interview`, `/work/peekbar`, `/work/bms`, and `/contact` routes remain. New `/work/production-telemetry` covers internship ingestion work.

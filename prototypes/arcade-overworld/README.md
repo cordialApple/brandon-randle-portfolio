@@ -35,7 +35,7 @@ Sparkle and second rock = flavor only, not on tour.
 ## Identity strip + skip
 
 Always visible, sits in letterbox margin: left bar on wide screens, top bar on portrait, top-left overlay if no margin.
-LinkedIn · GitHub · Résumé (`/resume.pdf`, served from repo `public/` via `vite.config.ts` `publicDir`).
+LinkedIn · GitHub · Résumé (`/resume/brandon-randle-resume.pdf`, served from repo `public/` via `vite.config.ts` `publicDir`).
 "Skip to games ▸" (right bar / under frame) → fast 1.3 s reveal straight to cabinet medium shot.
 
 ## Controls
