@@ -266,13 +266,15 @@ function createPlateArt(): THREE.CanvasTexture {
   g.textBaseline = "middle";
   g.fillStyle = "#F7EEDD";
   g.font = "bold 84px ui-monospace, Menlo, Consolas, monospace";
-  g.fillText("BRANDON RANDLE", W / 2, H * 0.4);
-  g.fillStyle = "#FF5CB1";
-  const line = "CS + MATH @ LSU · SOFTWARE ENGINEER / DATA SCIENTIST";
-  let size = 38;
+  g.fillText("BRANDON RANDLE", W / 2, H * 0.29);
+  const role = "SOFTWARE ENGINEER / DATA SCIENTIST";
+  let size = 56;
   do g.font = `bold ${size--}px ui-monospace, Menlo, Consolas, monospace`;
-  while (g.measureText(line).width > W - 90);
-  g.fillText(line, W / 2, H * 0.7);
+  while (g.measureText(role).width > W - 120);
+  g.fillStyle = "#12D3F4";
+  g.fillText("CS + MATH @ LSU", W / 2, H * 0.55);
+  g.fillStyle = "#FF5CB1";
+  g.fillText(role, W / 2, H * 0.77);
   return colorTexture(c);
 }
 
