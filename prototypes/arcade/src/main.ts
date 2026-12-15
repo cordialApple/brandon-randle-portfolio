@@ -265,12 +265,13 @@ function stepJackpot(dt: number) {
   if (jackpotT >= JACKPOT_END) jackpotT = -1;
 }
 
-const SWEEP_STEP = 0.5;
-const sweepRows = (() => {
-  const left = wall.links.filter((l) => l.mesh.position.x < 0).sort((a, b) => b.mesh.position.y - a.mesh.position.y);
-  const right = wall.links.filter((l) => l.mesh.position.x > 0).sort((a, b) => b.mesh.position.y - a.mesh.position.y);
-  return left.map((l, i) => [l, right[i]].filter(Boolean) as LinkBrick[]);
-})();
+const SWEEP: [string[], number][] = [
+  [["overview"], 0.85],
+  [["projects"], 0.85],
+  [["experience"], 0.85],
+  [["seeking", "resume"], 1.3],
+];
+const sweepSteps: [LinkBrick[], number][] = SWEEP.map(([ids, dur]) => [ids.map((id) => wall.links.find((l) => l.id === id)!), dur]);
 let sweepT: number | null = null;
 let swept = false;
 
@@ -278,14 +279,15 @@ function stepSweep(dt: number) {
   if (sweepT === null) return;
   sweepT += dt;
   if (sweepT < 0) return;
-  const row = Math.floor(sweepT / SWEEP_STEP);
-  if (phase !== "select" || row >= sweepRows.length) {
+  let t = sweepT;
+  const step = sweepSteps.find(([, dur]) => (t -= dur) < 0);
+  if (phase !== "select" || !step) {
     sweepT = null;
     wall.setPulse([]);
     if (phase === "select") screen.select(0);
     return;
   }
-  const bricks = sweepRows[row];
+  const bricks = step[0];
   wall.setPulse(bricks);
   const game = bricks.find((b) => b.action.kind === "game")?.action;
   if (game?.kind === "game" && screen.getSelected() !== game.game) screen.select(GAMES.indexOf(game.game));
