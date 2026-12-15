@@ -18,7 +18,7 @@ export function mountIdBar(counterHtml = "") {
       <a class="cv" href="${ID.resume}" target="_blank" rel="noopener"><i aria-hidden="true">CV</i>Résumé</a>
       <a href="mailto:${ID.email}"><i aria-hidden="true">@</i>Contact</a>
     </nav>`;
-  arcadeBridge(bar.querySelector(".id-back"), "◂");
+  arcadeBridge(bar.querySelector(".id-back"), "◂ ARCADE");
   const counter = bar.querySelector(".id-counter");
   return (html) => { counter.innerHTML = html; };
 }

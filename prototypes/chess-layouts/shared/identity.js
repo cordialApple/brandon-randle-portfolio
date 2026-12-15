@@ -32,10 +32,14 @@
 
   if (window.top !== window) {
     const back = () => parent.postMessage('arcade:back', '*');
-    addEventListener('DOMContentLoaded', () => {
-      const a = document.querySelector('.top a[href="index.html"]');
-      if (a) { a.textContent = '‹ arcade'; a.addEventListener('click', e => { e.preventDefault(); back(); }); }
-    });
+    const a = document.createElement('a');
+    a.className = 'id-back';
+    a.href = '#';
+    a.textContent = '◂ ARCADE';
+    a.title = a.ariaLabel = 'Back to the arcade';
+    a.addEventListener('click', e => { e.preventDefault(); back(); });
+    bar.querySelector('.id-plate').prepend(a);
+    document.documentElement.classList.add('in-arcade');
     addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
   }
 })();
