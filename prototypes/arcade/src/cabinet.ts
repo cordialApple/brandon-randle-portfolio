@@ -240,12 +240,12 @@ function createKickArt(): THREE.CanvasTexture {
   return colorTexture(c);
 }
 
-const PLATE_W = 0.5;
+const PLATE_W = 0.58;
 const PLATE_H = 0.17;
 const PLATE_Y = 0.735;
 
 function createPlateArt(): THREE.CanvasTexture {
-  const W = 1024;
+  const W = Math.round((1024 * PLATE_W) / 0.5);
   const H = Math.round((W * PLATE_H) / PLATE_W);
   const [c, g] = makeCanvas(W, H);
   const bg = g.createLinearGradient(0, 0, 0, H);
@@ -265,31 +265,12 @@ function createPlateArt(): THREE.CanvasTexture {
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.fillStyle = "#F7EEDD";
-  g.font = "bold 74px ui-monospace, Menlo, Consolas, monospace";
-  g.fillText("BRANDON RANDLE", W / 2, H * 0.3);
+  g.font = "bold 84px ui-monospace, Menlo, Consolas, monospace";
+  g.fillText("BRANDON RANDLE", W / 2, H * 0.4);
   g.fillStyle = "#FF5CB1";
+  const line = "CS + MATH @ LSU · SOFTWARE ENGINEER / DATA SCIENTIST";
   g.font = "bold 30px ui-monospace, Menlo, Consolas, monospace";
-  g.fillText("CS + MATH @ LSU  ·  DATA ENGINEERING / BACKEND", W / 2, H * 0.53);
-
-  const keys: [string, string][] = [["◀ ▶", "SELECT"], ["ENTER", "START"], ["↓", "RÉSUMÉ"]];
-  g.font = "bold 26px ui-monospace, Menlo, Consolas, monospace";
-  const slot = (W - 240) / keys.length;
-  keys.forEach(([k, label], i) => {
-    const cx = 120 + slot * (i + 0.5);
-    const y = H * 0.78;
-    const kw = g.measureText(k).width + 22;
-    const lw = g.measureText(label).width;
-    const x0 = cx - (kw + 12 + lw) / 2;
-    g.strokeStyle = "#12D3F4";
-    g.lineWidth = 2;
-    g.strokeRect(x0, y - 17, kw, 34);
-    g.fillStyle = "#12D3F4";
-    g.textAlign = "center";
-    g.fillText(k, x0 + kw / 2, y + 1);
-    g.fillStyle = "#c9cbe8";
-    g.textAlign = "left";
-    g.fillText(label, x0 + kw + 12, y + 1);
-  });
+  g.fillText(line, W / 2, H * 0.7);
   return colorTexture(c);
 }
 

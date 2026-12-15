@@ -95,17 +95,8 @@ let phase: Phase = "establish";
 let power = 0;
 let powerTarget = 0;
 
-const pills = document.createElement("div");
-pills.className = "pills";
-pills.innerHTML = `<span>Brandon Randle</span><span>Welcome to the arcade</span><button type="button" data-act="coin">Insert coin ▸</button>`;
-document.body.append(pills);
 const style = document.createElement("style");
 style.textContent = `
-.pills{position:fixed;left:28px;top:28px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s;pointer-events:none}
-.pills.on{opacity:1;transform:none;pointer-events:auto}
-.pills span,.pills button{padding:5px 10px;background:#15162a;color:#c9cbe8;border:1px solid #282a56;font:12px/1 ui-monospace,monospace;letter-spacing:.04em}
-.pills button{cursor:pointer;color:#12d3f4;border-color:#12d3f4}
-.pills button:hover{background:#12d3f4;color:#0b0c18}
 #takeover{opacity:0;transition:opacity .35s}
 #takeover.on{display:block;opacity:1}
 #takeover::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
@@ -167,9 +158,6 @@ function preloadGames() {
 addEventListener("message", (e) => {
   if (e.data === "arcade:back" && GAMES.some((g) => frames[g]?.contentWindow === e.source)) exitGame();
 });
-function setHud(on: boolean) {
-  pills.classList.toggle("on", on);
-}
 
 let coinQueued = false;
 const RESUME_URL = "/resume/brandon-randle-resume.pdf";
@@ -184,7 +172,6 @@ function begin() {
   coinQueued = true;
   goTo("front", 2.2, () => {
     phase = "attract";
-    setHud(true);
     if (coinQueued) insertCoin();
   });
 }
@@ -199,7 +186,6 @@ function insertCoin() {
   screen.setState("select");
   phase = "select";
   preloadGames();
-  (pills.querySelector("[data-act=coin]") as HTMLButtonElement).textContent = "Click a game · ↓ résumé";
   if (pendingGame) {
     screen.select(GAMES.indexOf(pendingGame));
     pendingGame = null;
@@ -221,7 +207,6 @@ function start() {
   cabinet.pressButton(0);
   phase = "launching";
   screen.setState("launch");
-  setHud(false);
   setTimeout(() => {
     phase = "diving";
     goTo("dive", 1.35, enterGame, easeIn);
@@ -260,7 +245,6 @@ function exitGame() {
   screen.setState("select");
   goTo("front", 1.4, () => {
     phase = "select";
-    setHud(true);
   });
 }
 
@@ -273,9 +257,6 @@ addEventListener("keydown", (e) => {
   else if (e.key === "ArrowUp") screen.setResumeFocus(false);
   else if (e.key === "r" || e.key === "R") openResume();
   else if (e.key === "Enter" || e.key === " ") start();
-});
-pills.addEventListener("click", (e) => {
-  if ((e.target as HTMLElement).dataset.act === "coin") start();
 });
 back.addEventListener("click", exitGame);
 
@@ -437,7 +418,6 @@ if (shot) {
     cur.pos.copy(p.pos);
     cur.look.copy(p.look);
     phase = "attract";
-    setHud(true);
     if (shot !== "front") insertCoin();
     if (shot === "resume") screen.setResumeFocus(true);
   }
