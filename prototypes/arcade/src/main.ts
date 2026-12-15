@@ -12,7 +12,6 @@ type Phase = "establish" | "gliding" | "attract" | "select" | "launching" | "div
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const app = document.getElementById("app")!;
 const takeover = document.getElementById("takeover")!;
-const hint = document.getElementById("hint")!;
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", stencil: false, depth: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -96,18 +95,12 @@ let phase: Phase = "establish";
 let power = 0;
 let powerTarget = 0;
 
-const prompt = document.createElement("div");
-prompt.className = "begin";
-prompt.textContent = "CLICK ANYWHERE TO BEGIN";
 const pills = document.createElement("div");
 pills.className = "pills";
 pills.innerHTML = `<span>Brandon Randle</span><span>Welcome to the arcade</span><button type="button" data-act="coin">Insert coin ▸</button>`;
-document.body.append(prompt, pills);
+document.body.append(pills);
 const style = document.createElement("style");
 style.textContent = `
-.begin{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);padding:6px 12px;background:#0b0c18;color:#c9cbe8;font:13px/1 ui-monospace,monospace;letter-spacing:.06em;transition:opacity .4s}
-.begin::after{content:"_";animation:blink 1.066s steps(1) infinite;margin-left:6px}
-@keyframes blink{50%{opacity:0}}
 .pills{position:fixed;left:28px;top:28px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s;pointer-events:none}
 .pills.on{opacity:1;transform:none;pointer-events:auto}
 .pills span,.pills button{padding:5px 10px;background:#15162a;color:#c9cbe8;border:1px solid #282a56;font:12px/1 ui-monospace,monospace;letter-spacing:.04em}
@@ -126,7 +119,6 @@ style.textContent = `
 #takeover .esc{z-index:1;position:fixed;left:28px;top:28px;padding:5px 10px;background:#15162a;color:#12d3f4;border:1px solid #12d3f4;font:12px/1 ui-monospace,monospace;cursor:pointer}
 `;
 document.head.append(style);
-hint.style.display = "none";
 
 const takeoverCanvas = document.createElement("canvas");
 takeoverCanvas.width = NES_W;
@@ -177,7 +169,6 @@ addEventListener("message", (e) => {
 });
 function setHud(on: boolean) {
   pills.classList.toggle("on", on);
-  hint.style.display = on ? "" : "none";
 }
 
 let coinQueued = false;
@@ -191,7 +182,6 @@ function begin() {
   if (phase !== "establish") return;
   phase = "gliding";
   coinQueued = true;
-  prompt.style.opacity = "0";
   goTo("front", 2.2, () => {
     phase = "attract";
     setHud(true);
@@ -442,7 +432,6 @@ requestAnimationFrame(frame);
 const shot = import.meta.env.DEV ? new URLSearchParams(location.search).get("shot") : null;
 if (shot) {
   power = powerTarget = 1;
-  prompt.style.display = "none";
   if (shot !== "establish") {
     const p = pose("front");
     cur.pos.copy(p.pos);
@@ -452,6 +441,8 @@ if (shot) {
     if (shot !== "front") insertCoin();
     if (shot === "resume") screen.setResumeFocus(true);
   }
+} else {
+  setTimeout(begin, reducedMotion ? 0 : 1600);
 }
 
 if (import.meta.env.DEV) {
