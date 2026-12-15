@@ -49,7 +49,7 @@ function readout(k) {
   expread.hidden = k < 0;
   if (k < 0) return;
   const x = EXPERIENCE[k];
-  expread.innerHTML = `<b>${x.title}</b> · ${x.org} · ${x.dates}<br>${x.lines[0]}<br><span style="color:var(--sky)">click to open the dash</span>`;
+  expread.innerHTML = `<b>${x.title}</b> · ${x.org} · ${x.dates}<br>${x.lines[0]}<br><span style="color:var(--sky)">Click to open the dash</span>`;
 }
 expcv.addEventListener("pointermove", (e) => {
   const k = exp.laneAt(e);

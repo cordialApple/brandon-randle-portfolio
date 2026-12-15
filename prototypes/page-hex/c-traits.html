@@ -137,7 +137,7 @@
     ${order.map((t, n) => `<button class="trait tier-${t.tier}" data-n="${n}" style="--dc:${t.color}" aria-label="${t.name}, ${t.count} projects">
       ${badge(t.key, t.tier, 36)}<span class="n">${t.count}</span>
       <span><span class="nm">${t.name}<span class="bp">${breakpoints(t)}</span></span><span class="bl">${t.blurb}</span></span></button>`).join("")}
-    <div class="skh"><span class="eyebrow">TECHNICAL SKILLS</span><span>lit = in play · n = projects</span></div>
+    <div class="skh"><span class="eyebrow">TECHNICAL SKILLS</span><span>Lit = in play · n = projects</span></div>
     ${SKILL_GROUPS.map(([g, s]) => `<div class="sg"><span class="gl">${g}</span><span class="cl">${Object.keys(s).map(k => `<button class="chip" data-s="${k}">${SKILLS[k]}<i>${counts[k] || 0}</i></button>`).join("")}</span></div>`).join("")}
     <div class="foot"><span class="kbd">↑ ↓</span> disciplines · <span class="kbd">← →</span> projects · <span class="kbd">F</span> fight · <span class="kbd">esc</span> stop</div>`;
   const rows = [...tp.querySelectorAll(".trait")], chips = [...tp.querySelectorAll(".chip")], fightBtn = $("fight");
@@ -253,7 +253,7 @@
       <div class="inplay">${sks(u)}</div>
       <a class="cta" href="${caseUrl(u)}" target="_blank" rel="noopener">${u.case ? "Case study" : "Repo"} ↗</a>${u.case && u.href.includes("github") ? ` <a class="cta alt" href="${u.href}" target="_blank" rel="noopener">Repo ↗</a>` : ""}
       <div class="pips">${ROUNDS.map((_, n) => `<i class="${n < round ? "done" : n === round ? "now" : ""}"></i>`).join("")}</div>
-      <div class="hint">click a unit or press <span class="kbd">esc</span> to stop and inspect</div></div>`;
+      <div class="hint">Click a unit or press <span class="kbd">esc</span> to stop and inspect</div></div>`;
   }
 
   function wonCard() {
