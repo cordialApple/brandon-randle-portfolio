@@ -34,7 +34,7 @@ cpSync(at("prototypes/chess-layouts/shared"), join(chess, "shared"), { recursive
 cpSync(at("prototypes/chess-layouts/8-album-scroll.html"), join(chess, "index.html"));
 
 const META = {
-  "index.html": ["Brandon Randle — Arcade", "Brandon Randle's portfolio as an arcade: pick a cabinet and play through his data engineering and backend work."],
+  "index.html": ["Brandon Randle — Arcade", "Brandon Randle's portfolio as an arcade: pick a game and play through his software engineering and data science work."],
   "play/racing/index.html": ["Grand Prix 68 · Brandon Randle", "An 8-bit race through Brandon Randle's experience, sector by sector."],
   "play/racing/dash/index.html": ["Grand Prix 68 Telemetry · Brandon Randle", "Telemetry dash of Brandon Randle's roles, projects and timeline."],
   "play/tactics/index.html": ["Full Stack Tactics · Brandon Randle", "An auto-battler board of Brandon Randle's projects, grouped by discipline."],

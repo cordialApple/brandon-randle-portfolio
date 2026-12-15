@@ -33,7 +33,7 @@
   if (window.top === window && location.pathname.startsWith('/play/')) {
     addEventListener('DOMContentLoaded', () => {
       const a = document.querySelector('.top a[href="index.html"]');
-      if (a) { a.href = '/'; a.textContent = '‹ arcade'; }
+      if (a) { a.href = '/'; a.textContent = '‹ Arcade'; }
     });
   }
 

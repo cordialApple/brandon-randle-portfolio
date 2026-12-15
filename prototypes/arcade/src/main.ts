@@ -141,6 +141,7 @@ const GAME_URL: Record<GameId, string> = import.meta.env.PROD
       autobattler: `http://${host}:5183/c-traits.html`,
       chess: "http://127.0.0.1:5181/prototypes/chess-layouts/8-album-scroll.html",
     };
+for (const a of document.querySelectorAll<HTMLAnchorElement>(".sr a[data-game]")) a.href = GAME_URL[a.dataset.game as GameId];
 const frames = {} as Record<GameId, HTMLIFrameElement>;
 const games = document.createElement("div");
 games.className = "games";
