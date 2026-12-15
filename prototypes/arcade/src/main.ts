@@ -201,6 +201,9 @@ function insertCoin() {
     screen.select(GAMES.indexOf(pendingGame));
     pendingGame = null;
     start();
+  } else if (!swept && !reducedMotion) {
+    swept = true;
+    sweepT = -0.4;
   }
 }
 
@@ -248,6 +251,32 @@ function stepJackpot(dt: number) {
   jackpotT += reducedMotion ? 10 : dt;
   for (const [t, cue] of JACKPOT_CUES) if (prev < t && jackpotT >= t) cue();
   if (jackpotT >= JACKPOT_END) jackpotT = -1;
+}
+
+const SWEEP_STEP = 0.5;
+const sweepRows = (() => {
+  const left = wall.links.filter((l) => l.mesh.position.x < 0).sort((a, b) => b.mesh.position.y - a.mesh.position.y);
+  const right = wall.links.filter((l) => l.mesh.position.x > 0).sort((a, b) => b.mesh.position.y - a.mesh.position.y);
+  return left.map((l, i) => [l, right[i]].filter(Boolean) as LinkBrick[]);
+})();
+let sweepT: number | null = null;
+let swept = false;
+
+function stepSweep(dt: number) {
+  if (sweepT === null) return;
+  sweepT += dt;
+  if (sweepT < 0) return;
+  const row = Math.floor(sweepT / SWEEP_STEP);
+  if (phase !== "select" || row >= sweepRows.length) {
+    sweepT = null;
+    wall.setPulse([]);
+    if (phase === "select") screen.select(0);
+    return;
+  }
+  const bricks = sweepRows[row];
+  wall.setPulse(bricks);
+  const game = bricks.find((b) => b.action.kind === "game")?.action;
+  if (game?.kind === "game" && screen.getSelected() !== game.game) screen.select(GAMES.indexOf(game.game));
 }
 
 function move(dir: -1 | 1) {
@@ -470,6 +499,7 @@ function tick(dt: number) {
   cabinet.update(dt);
   wall.update(dt);
   stepJackpot(dt);
+  stepSweep(dt);
   coins.update(dt);
   if (phase !== "jackpot") heat = Math.max(0, heat - dt * 0.8);
   screen.setGlitch(phase === "jackpot" ? (awaitingOk ? 0.15 : 0.6) : heat / OVERLOAD);
@@ -480,8 +510,10 @@ function tick(dt: number) {
   env.render(dt);
 }
 
+let paused = false;
 function frame() {
-  tick(Math.min(clock.getDelta(), 1 / 20));
+  const dt = Math.min(clock.getDelta(), 1 / 20);
+  if (!paused) tick(dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -509,6 +541,12 @@ if (import.meta.env.DEV) {
         clock.getDelta();
       },
       mash,
+      pause(on: boolean) {
+        paused = on;
+      },
+      sweep() {
+        sweepT = 0;
+      },
     },
   });
 }

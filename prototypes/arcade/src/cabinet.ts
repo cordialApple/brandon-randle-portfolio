@@ -269,7 +269,9 @@ function createPlateArt(): THREE.CanvasTexture {
   g.fillText("BRANDON RANDLE", W / 2, H * 0.4);
   g.fillStyle = "#FF5CB1";
   const line = "CS + MATH @ LSU · SOFTWARE ENGINEER / DATA SCIENTIST";
-  g.font = "bold 30px ui-monospace, Menlo, Consolas, monospace";
+  let size = 38;
+  do g.font = `bold ${size--}px ui-monospace, Menlo, Consolas, monospace`;
+  while (g.measureText(line).width > W - 90);
   g.fillText(line, W / 2, H * 0.7);
   return colorTexture(c);
 }
