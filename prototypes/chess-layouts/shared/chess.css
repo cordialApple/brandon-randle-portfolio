@@ -14,6 +14,7 @@
   --mistake: #F6A15B;
   --book: #D8A084;
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --hdr: 60px;
 }
 
 * { box-sizing: border-box; }
@@ -99,7 +100,7 @@ svg.layer { width: 100%; height: 100%; overflow: visible; }
   .bn-l { font-size: 9.5px; }
 }
 
-.id-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; padding: 0 18px; background: rgba(18, 16, 22, .94); border-bottom: 1px solid #24202E; backdrop-filter: blur(6px); }
+.id-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: var(--hdr); padding: 0 18px; background: rgba(18, 16, 22, .94); border-bottom: 1px solid #24202E; backdrop-filter: blur(6px); }
 .id-plate { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .id-back { font: 600 11px/1 var(--mono); letter-spacing: .08em; color: var(--mute); text-decoration: none; padding: 8px 6px; white-space: nowrap; }
 .id-back:hover { color: var(--ink); }
@@ -116,14 +117,34 @@ svg.layer { width: 100%; height: 100%; overflow: visible; }
 .id-links a:hover { color: #fff; border-color: var(--pig); background: rgba(138, 126, 200, .14); }
 .id-links svg { width: 14px; height: 14px; flex: none; }
 
+@media (max-width: 1023px) {
+  .id-txt { overflow: hidden; }
+  .id-name { overflow: hidden; text-overflow: ellipsis; }
+  .in-arcade .id-links a { padding: 0 11px; }
+  .in-arcade .id-links a span { display: none; }
+}
 @media (max-width: 760px) {
-  .id-bar { padding: 0 10px; gap: 8px; }
-  .id-back { font-size: 0; padding: 8px 2px; }
-  .id-back::before { content: "◂"; font-size: 14px; }
-  .id-sub { display: none; }
-  .id-links a { padding: 0 8px; }
+  :root { --hdr: 56px; }
+  .id-bar { padding: 0 8px 0 4px; gap: 6px; }
+  .id-plate { gap: 8px; flex: 1 1 auto; }
+  .id-back { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin-right: -6px; padding: 0; font-size: 0; }
+  .id-back::before { content: "◂"; font-size: 16px; }
+  .id-av { width: 32px; height: 32px; line-height: 32px; }
+  .id-txt { flex: 1 1 auto; }
+  .id-name { font-size: 14px; }
+  .id-title, .id-sub { display: none; }
+  .id-rate { display: block; margin: 4px 0 0; font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; }
+  .id-links a { justify-content: center; width: 40px; height: 40px; padding: 0; }
   .id-links a span { display: none; }
 }
-@media (max-width: 400px) {
-  .id-rate { display: block; margin: 4px 0 0; }
+@media (max-width: 379px) {
+  .in-arcade .id-av { display: none; }
+}
+@media (max-width: 339px) {
+  .id-av { display: none; }
+  .id-back { margin-right: -10px; }
+  .id-name { font-size: 13px; }
+  .id-rate { font-size: 10px; }
+  .id-links { gap: 2px; }
+  .id-links a { width: 36px; height: 36px; }
 }
