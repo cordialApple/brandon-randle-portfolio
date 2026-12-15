@@ -124,7 +124,7 @@ export function createExpChart(canvas, { compact = false, mini = false } = {}) {
       const on = cursor >= x.from - 0.05 && cursor <= end(x) + 0.05;
       if (mini) return;
       ctx.fillStyle = on ? CSS.orange : "#9a4a1c";
-      ctx.font = `${compact ? 7 : narrow ? 7 : 9}px ${PX}`;
+      ctx.font = compact ? `7px ${PX}` : narrow ? `700 10px ${MONO}` : `9px ${PX}`;
       const one = lh < (compact ? 30 : 40);
       ctx.fillText(x.name, compact ? 8 : 10, one ? y0 + lh / 2 + 4 : y0 + lh / 2 - 3, L - 16);
       if (!one) {
@@ -141,12 +141,19 @@ export function createExpChart(canvas, { compact = false, mini = false } = {}) {
 
     if (!mini) {
     ctx.font = `${compact ? 6 : narrow ? 7 : 8}px ${PX}`;
-    TIMELINE.forEach((ev, i) => {
-      if (narrow && i !== nearest && i !== 0 && i !== E - 1) return;
-      ctx.fillStyle = i === nearest ? CSS.gold : CSS.lite;
+    const placed = [];
+    TIMELINE.map((ev, i) => {
       const tw = ctx.measureText(ev.short).width;
-      ctx.fillText(ev.short, Math.min(w - tw - 4, Math.max(L, X(i) - tw / 2)), h - (compact ? 7 : 10));
-    });
+      return { i, s: ev.short, tw, x: Math.min(w - tw - 4, Math.max(L, X(i) - tw / 2)) };
+    })
+      .filter((t) => !narrow || t.i === nearest || t.i === 0 || t.i === E - 1)
+      .sort((a, b) => (b.i === nearest) - (a.i === nearest))
+      .forEach((t) => {
+        if (placed.some((p) => t.x < p.x + p.tw + 4 && p.x < t.x + t.tw + 4)) return;
+        placed.push(t);
+        ctx.fillStyle = t.i === nearest ? CSS.gold : CSS.lite;
+        ctx.fillText(t.s, t.x, h - (compact ? 7 : 10));
+      });
     if (nearest !== NOW_X) {
       ctx.fillStyle = CSS.sky;
       ctx.fillText("NOW", X(NOW_X) - 10, top - 4);

@@ -79,25 +79,66 @@
   }
   .results .cta .cv { background: var(--gold); color: var(--black); border-color: var(--gold); }
   .results .cta .li { background: var(--blue68); }
-  @media (max-width: 760px) {
+  @media (max-width: 1023px) {
     body { overflow: auto; }
     .stage { position: static; padding-top: var(--bar-h); }
     .view { position: relative; inset: auto; height: 44vh; min-height: 260px; }
-    .mini { width: 112px; padding: 5px; right: 8px; bottom: 8px; }
-    .exp { width: 112px; padding: 4px 5px 5px; top: 8px; right: 8px; }
-    .exp .eh { font-size: 5px; margin-bottom: 3px; }
-    .exp canvas { height: 58px; }
-    .exp .rd { width: min(240px, calc(100vw - 30px)); font-size: 10px; }
-    .gear { padding: 7px 8px; font-size: 8px; }
     .banner { display: none; }
-    .radio { position: static; transform: none; width: auto; margin: 12px 10px 86px; max-height: none; padding: 16px; }
+    .radio { position: static; width: auto; margin: 12px 10px 86px; max-height: none; padding: 16px; }
+    .controls { position: fixed; z-index: 30; height: calc(64px + env(safe-area-inset-bottom)); padding: 0 10px env(safe-area-inset-bottom); }
+    .controls button { min-height: 44px; }
+    .controls kbd { display: none; }
+    .gear { flex-direction: row; gap: 0; padding: 0 4px; }
+    .gear button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; }
+  }
+  @media (max-width: 760px), (max-width: 1023px) and (max-height: 500px) {
+    .exp .eh { font-size: 9px; margin-bottom: 5px; }
+    .exp .eh span { display: none; }
+    .exp .eh::before { content: "EXP DASH >"; }
+  }
+  @media (min-width: 761px) and (max-width: 1023px) {
+    .view { height: 52vh; }
+    .exp .eh { font-size: 9px; }
+  }
+  @media (max-width: 760px) {
+    .hud { top: 8px; left: 8px; right: 8px; }
+    .mini { width: 112px; padding: 5px; right: 8px; bottom: 8px; }
+    .exp { width: 124px; padding: 5px 6px 6px; top: 8px; right: 8px; }
+    .exp canvas { height: 58px; }
+    .exp .rd { width: min(240px, calc(100vw - 30px)); font-size: 11px; }
     .radio h2 { font-size: 13px; }
     .radio .metric { font-size: 16px; }
-    .controls { position: fixed; z-index: 30; gap: 6px; }
-    .controls button { padding: 8px 8px; font-size: 11px; }
-    .controls kbd { display: none; }
-    .results td.stackcol, .results th.stackcol { display: none; }
+    .controls { gap: 6px; padding-left: 8px; padding-right: 8px; }
+    .controls button { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 4px; }
+    #b-auto { display: none; }
+    .results thead, .results td.stackcol { display: none; }
+    .results tr { display: block; border-top: 2px solid #222; padding: 10px 0; }
+    .results td { display: block; border: 0; padding: 3px 0; }
     .results h2 { font-size: 18px; }
+    .results .cta a, .results .cta button { min-height: 44px; }
+  }
+  @media (max-width: 760px) and (max-height: 700px) {
+    .view { height: 36vh; min-height: 200px; }
+    .mini { display: none; }
+  }
+  @media (max-width: 1023px) and (max-height: 500px) {
+    body { overflow: hidden; }
+    .stage { position: fixed; inset: var(--bar-h) 0 0 0; padding-top: 0; }
+    .view { position: absolute; inset: 0 0 56px 0; height: auto; min-height: 0; }
+    .radio {
+      position: absolute; left: 8px; top: 8px; bottom: 64px; z-index: 2; width: min(40%, 360px); margin: 0;
+      padding: 10px 12px; overflow: auto; font-size: 12px; line-height: 1.5;
+    }
+    .radio h2 { font-size: 12px; margin: 8px 0 4px; }
+    .radio .metric { font-size: 14px; margin: 2px 0 6px; }
+    .radio ul { margin-bottom: 8px; }
+    .radio li { margin: 3px 0; }
+    .radio .thesis { margin: 8px 0; }
+    .hud { top: 8px; left: calc(min(40%, 360px) + 18px); right: 8px; }
+    .mini { display: none; }
+    .exp { width: 150px; top: 8px; right: 8px; }
+    .exp canvas { height: 64px; }
+    .controls { height: calc(56px + env(safe-area-inset-bottom)); }
   }
 </style>
 </head>
