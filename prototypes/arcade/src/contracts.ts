@@ -20,7 +20,7 @@ export interface Cabinet {
   coinExits: THREE.Vector3[];
   setJoystick(dir: -1 | 0 | 1): void;
   pressButton(index: number): void;
-  setCoinLight(on: boolean): void;
+  flashCoin(): void;
   update(dt: number): void;
 }
 

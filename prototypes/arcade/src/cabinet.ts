@@ -786,7 +786,7 @@ export function createCabinet(): Cabinet {
 
   const stick: Spring = { x: 0, v: 0, target: 0 };
   const btnState = buttons.map(() => ({ timer: 0, spring: { x: 0, v: 0, target: 0 } as Spring }));
-  let coinOn = true;
+  let coinFlash = 0;
   let time = 0;
   const STEP = 1 / 240;
 
@@ -806,8 +806,8 @@ export function createCabinet(): Cabinet {
       const b = btnState[index];
       if (b) b.timer = BUTTON_HOLD;
     },
-    setCoinLight(on) {
-      coinOn = on;
+    flashCoin() {
+      coinFlash = 1;
     },
     update(dt) {
       const t = Math.min(Math.max(dt, 0), 0.1);
@@ -827,9 +827,8 @@ export function createCabinet(): Cabinet {
         const obj = buttons[i];
         if (obj) obj.position.y = BUTTON_BASE_Y + b.spring.x;
       });
-      coinLightMat.emissiveIntensity = coinOn
-        ? 0.35 + 1.65 * (0.5 + 0.5 * Math.sin(Math.PI * 2 * 1.2 * time))
-        : 0.05;
+      coinFlash = Math.max(0, coinFlash - t * 4);
+      coinLightMat.emissiveIntensity = 0.35 + 1.65 * (0.5 + 0.5 * Math.sin(Math.PI * 2 * 1.2 * time)) + 5 * coinFlash;
     },
   };
 }

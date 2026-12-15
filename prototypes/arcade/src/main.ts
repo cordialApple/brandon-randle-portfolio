@@ -201,10 +201,11 @@ function insertCoin() {
   }
 }
 
-const OVERLOAD = 12;
+const OVERLOAD = 10;
 let heat = 0;
-function mash(i: number) {
-  cabinet.pressButton(i);
+function mash(i?: number) {
+  if (i === undefined) cabinet.flashCoin();
+  else cabinet.pressButton(i);
   if (phase !== "attract" && phase !== "select") return;
   heat += 1;
   if (heat >= OVERLOAD) overload();
@@ -388,7 +389,10 @@ renderer.domElement.addEventListener("click", (e) => {
   if (brick) return useBrick(brick);
   if (phase === "establish") return begin();
   const part = partAt(e.clientX, e.clientY);
-  if (part === "coin") insertCoin();
+  if (part === "coin") {
+    if (phase === "attract") insertCoin();
+    mash();
+  }
   else if (part === "stick") move(e.clientX < innerWidth / 2 ? -1 : 1);
   else if (part === "screen" && phase === "select") pickOnScreen();
   else if (part === "button1" || part === "button2") mash(Number(part.slice(6)));
@@ -403,7 +407,6 @@ addEventListener("resize", () => {
 env.resize(innerWidth, innerHeight);
 
 screen.setState("attract");
-cabinet.setCoinLight(true);
 setTimeout(() => (powerTarget = 1), reducedMotion ? 0 : 700);
 
 const tmpColor = new THREE.Color();
@@ -448,7 +451,7 @@ function tick(dt: number) {
   wall.update(dt);
   stepJackpot(dt);
   coins.update(dt);
-  if (phase !== "jackpot") heat = Math.max(0, heat - dt * 1.5);
+  if (phase !== "jackpot") heat = Math.max(0, heat - dt * 0.8);
   screen.setGlitch(phase === "jackpot" ? 0.6 : heat / OVERLOAD);
 
   screen.averageColor(tmpColor);
