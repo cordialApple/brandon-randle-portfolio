@@ -32,9 +32,10 @@ const WALL_Z = -2.4;
 const WALL_LEFT = -WALL_W / 2;
 
 const LINKS: { id: string; label: string; sub: string; action: BrickAction; x: number; row: number; accent: string }[] = [
-  { id: "experience", label: "EXPERIENCE", sub: "GRAND PRIX 68", action: { kind: "game", game: "racing" }, x: -1.5, row: 8, accent: "#2E9BFF" },
-  { id: "projects", label: "PROJECTS", sub: "FULL STACK TACTICS", action: { kind: "game", game: "autobattler" }, x: -1.5, row: 6, accent: "#2E9BFF" },
-  { id: "overview", label: "OVERVIEW", sub: "CHECKMATE", action: { kind: "game", game: "chess" }, x: -1.5, row: 4, accent: "#2E9BFF" },
+  { id: "seeking", label: "SEEKING", sub: "SUMMER 2027 OPPORTUNITIES", action: { kind: "url", href: "mailto:brandon.randle1@lsu.edu?subject=Summer%202027%20opportunity" }, x: -1.5, row: 9, accent: "#F8B800" },
+  { id: "experience", label: "EXPERIENCE", sub: "GRAND PRIX 68", action: { kind: "game", game: "racing" }, x: -1.5, row: 7, accent: "#2E9BFF" },
+  { id: "projects", label: "PROJECTS", sub: "FULL STACK TACTICS", action: { kind: "game", game: "autobattler" }, x: -1.5, row: 5, accent: "#2E9BFF" },
+  { id: "overview", label: "OVERVIEW", sub: "CHECKMATE", action: { kind: "game", game: "chess" }, x: -1.5, row: 3, accent: "#2E9BFF" },
   { id: "resume", label: "RÉSUMÉ", sub: "PDF", action: { kind: "url", href: "/resume/brandon-randle-resume.pdf" }, x: 1.45, row: 9, accent: "#FF5CB1" },
   { id: "linkedin", label: "LINKEDIN", sub: "brandon-randle-link", action: { kind: "url", href: "https://www.linkedin.com/in/brandon-randle-link/" }, x: 1.45, row: 7, accent: "#FF5CB1" },
   { id: "github", label: "GITHUB", sub: "cordialApple", action: { kind: "url", href: "https://github.com/cordialApple" }, x: 1.45, row: 5, accent: "#FF5CB1" },
