@@ -4,7 +4,7 @@ import { drawText, textWidth, widest } from "./font";
 export const LINKS = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/brandon-randle-link/", aria: "Brandon Randle on LinkedIn" },
   { label: "GitHub", href: "https://github.com/cordialApple", aria: "Brandon Randle on GitHub" },
-  { label: "Résumé", href: "/resume.pdf", aria: "Brandon Randle résumé (PDF)" },
+  { label: "Résumé", href: "/resume/brandon-randle-resume.pdf", aria: "Brandon Randle résumé (PDF)" },
 ];
 
 export type StripMode = "side" | "top" | "overlay";

@@ -10,7 +10,7 @@
   const LINKS = [
     { key: 'l', label: 'LinkedIn', icon: 'in', href: 'https://www.linkedin.com/in/brandon-randle-link/' },
     { key: 'g', label: 'GitHub', icon: 'gh', href: 'https://github.com/cordialApple' },
-    { key: 'r', label: 'Résumé', icon: 'cv', href: pub + 'resume.pdf' },
+    { key: 'r', label: 'Résumé', icon: 'cv', href: pub + 'resume/brandon-randle-resume.pdf' },
     { key: 'c', label: 'Contact', icon: 'at', href: 'mailto:brandon.randle1@lsu.edu' },
   ];
 
@@ -20,8 +20,8 @@
     <div class="id-plate">
       <span class="id-av"><img src="${pub}assets/headshot.png" alt="" onerror="this.remove()">BR</span>
       <span class="id-txt">
-        <span class="id-name">Brandon Randle <i class="id-title">LSU</i> <span class="id-rate"><b></b>open · summer 2027</span></span>
-        <span class="id-sub">CS + Math · data engineering / backend systems</span>
+        <span class="id-name">Brandon Randle <i class="id-title">LSU</i> <span class="id-rate">Open · Summer 2027</span></span>
+        <span class="id-sub">CS + Math @ LSU · Software Engineer / Data Scientist</span>
       </span>
     </div>
     <nav class="id-links">${LINKS.map(l =>
@@ -30,12 +30,23 @@
 
   window.Identity = { LINKS, pub };
 
-  if (window.top !== window) {
-    const back = () => parent.postMessage('arcade:back', '*');
+  if (window.top === window && location.pathname.startsWith('/play/')) {
     addEventListener('DOMContentLoaded', () => {
       const a = document.querySelector('.top a[href="index.html"]');
-      if (a) { a.textContent = '‹ arcade'; a.addEventListener('click', e => { e.preventDefault(); back(); }); }
+      if (a) { a.href = '/'; a.textContent = '‹ Arcade'; }
     });
+  }
+
+  if (window.top !== window) {
+    const back = () => parent.postMessage('arcade:back', '*');
+    const a = document.createElement('a');
+    a.className = 'id-back';
+    a.href = '#';
+    a.textContent = '◂ ARCADE';
+    a.title = a.ariaLabel = 'Back to the arcade';
+    a.addEventListener('click', e => { e.preventDefault(); back(); });
+    bar.querySelector('.id-plate').prepend(a);
+    document.documentElement.classList.add('in-arcade');
     addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
   }
 })();

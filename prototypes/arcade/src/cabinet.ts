@@ -240,6 +240,40 @@ function createKickArt(): THREE.CanvasTexture {
   return colorTexture(c);
 }
 
+const PLATE_W = 0.58;
+const PLATE_H = 0.17;
+const PLATE_Y = 0.735;
+
+function createPlateArt(): THREE.CanvasTexture {
+  const W = Math.round((1024 * PLATE_W) / 0.5);
+  const H = Math.round((W * PLATE_H) / PLATE_W);
+  const [c, g] = makeCanvas(W, H);
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#1d1236");
+  bg.addColorStop(1, "#0c0a1c");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+  g.fillStyle = "rgba(255,255,255,0.025)";
+  for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1);
+  g.strokeStyle = "#FF5CB1";
+  g.lineWidth = 4;
+  g.strokeRect(10, 10, W - 20, H - 20);
+  g.strokeStyle = "rgba(18,211,244,0.55)";
+  g.lineWidth = 2;
+  g.strokeRect(22, 22, W - 44, H - 44);
+
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = "#F7EEDD";
+  g.font = "bold 84px ui-monospace, Menlo, Consolas, monospace";
+  g.fillText("BRANDON RANDLE", W / 2, H * 0.4);
+  g.fillStyle = "#FF5CB1";
+  const line = "CS + MATH @ LSU · SOFTWARE ENGINEER / DATA SCIENTIST";
+  g.font = "bold 30px ui-monospace, Menlo, Consolas, monospace";
+  g.fillText(line, W / 2, H * 0.7);
+  return colorTexture(c);
+}
+
 function cpCanvasPoint(p: V2, W: number, H: number): V2 {
   return [(p[0] / OVERLAY_W + 0.5) * W, (0.5 + p[1] / OVERLAY_H) * H];
 }
@@ -597,7 +631,7 @@ export function createCabinet(): Cabinet {
 
   const coinSlot = new THREE.Group();
   coinSlot.name = "coinSlot";
-  const doorY = 0.56;
+  const doorY = 0.42;
   const mechX = [-0.055, 0.055];
   const lockGeo = new THREE.CylinderGeometry(0.009, 0.009, 0.006, 20);
   lockGeo.rotateX(Math.PI / 2);
@@ -617,6 +651,17 @@ export function createCabinet(): Cabinet {
   returns.name = "coinReturns";
   coinSlot.add(door, slots, returns);
   group.add(coinSlot);
+
+  const plateFrame = new THREE.Mesh(boxAt(PLATE_W + 0.02, PLATE_H + 0.02, 0.008, 0, PLATE_Y, 0.244), bezelMat);
+  plateFrame.name = "namePlateFrame";
+  const plateArt = createPlateArt();
+  const plate = new THREE.Mesh(
+    new THREE.PlaneGeometry(PLATE_W, PLATE_H),
+    new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: plateArt, emissiveIntensity: 1, roughness: 0.3 }),
+  );
+  plate.name = "namePlate";
+  plate.position.set(0, PLATE_Y, 0.2485);
+  group.add(plateFrame, plate);
 
   const bezelFrame = new THREE.Object3D();
   bezelFrame.name = "bezelFrame";
@@ -741,7 +786,7 @@ export function createCabinet(): Cabinet {
 
   const stick: Spring = { x: 0, v: 0, target: 0 };
   const btnState = buttons.map(() => ({ timer: 0, spring: { x: 0, v: 0, target: 0 } as Spring }));
-  let coinOn = true;
+  let coinFlash = 0;
   let time = 0;
   const STEP = 1 / 240;
 
@@ -753,6 +798,7 @@ export function createCabinet(): Cabinet {
     coinSlot,
     joystick,
     buttons,
+    coinExits: mechX.map((x) => new THREE.Vector3(x, doorY + 0.015, 0.27)),
     setJoystick(dir) {
       stick.target = -dir * STICK_MAX;
     },
@@ -760,8 +806,8 @@ export function createCabinet(): Cabinet {
       const b = btnState[index];
       if (b) b.timer = BUTTON_HOLD;
     },
-    setCoinLight(on) {
-      coinOn = on;
+    flashCoin() {
+      coinFlash = 1;
     },
     update(dt) {
       const t = Math.min(Math.max(dt, 0), 0.1);
@@ -781,9 +827,8 @@ export function createCabinet(): Cabinet {
         const obj = buttons[i];
         if (obj) obj.position.y = BUTTON_BASE_Y + b.spring.x;
       });
-      coinLightMat.emissiveIntensity = coinOn
-        ? 0.35 + 1.65 * (0.5 + 0.5 * Math.sin(Math.PI * 2 * 1.2 * time))
-        : 0.05;
+      coinFlash = Math.max(0, coinFlash - t * 4);
+      coinLightMat.emissiveIntensity = 0.35 + 1.65 * (0.5 + 0.5 * Math.sin(Math.PI * 2 * 1.2 * time)) + 5 * coinFlash;
     },
   };
 }

@@ -118,7 +118,7 @@
   <article class="roster" id="roster" aria-live="polite"></article>
 </main>
 <script type="module">
-  import { ME, ALL, DISCIPLINES, DISC_ORDER, SKILL_GROUPS, SKILLS, activeTraits, skillCounts } from "./shared/data.js";
+  import { ME, ALL, DISCIPLINES, DISC_ORDER, SKILL_GROUPS, SKILLS, activeTraits, skillCounts, caseUrl } from "./shared/data.js";
   import { mountIdBar, badge, breakpoints, stars, unitSprite, wheelStepper, reducedMotion } from "./shared/hud.js";
   import { createBoard } from "./shared/board.js";
 
@@ -137,7 +137,7 @@
     ${order.map((t, n) => `<button class="trait tier-${t.tier}" data-n="${n}" style="--dc:${t.color}" aria-label="${t.name}, ${t.count} projects">
       ${badge(t.key, t.tier, 36)}<span class="n">${t.count}</span>
       <span><span class="nm">${t.name}<span class="bp">${breakpoints(t)}</span></span><span class="bl">${t.blurb}</span></span></button>`).join("")}
-    <div class="skh"><span class="eyebrow">TECHNICAL SKILLS</span><span>lit = in play · n = projects</span></div>
+    <div class="skh"><span class="eyebrow">TECHNICAL SKILLS</span><span>Lit = in play · n = projects</span></div>
     ${SKILL_GROUPS.map(([g, s]) => `<div class="sg"><span class="gl">${g}</span><span class="cl">${Object.keys(s).map(k => `<button class="chip" data-s="${k}">${SKILLS[k]}<i>${counts[k] || 0}</i></button>`).join("")}</span></div>`).join("")}
     <div class="foot"><span class="kbd">↑ ↓</span> disciplines · <span class="kbd">← →</span> projects · <span class="kbd">F</span> fight · <span class="kbd">esc</span> stop</div>`;
   const rows = [...tp.querySelectorAll(".trait")], chips = [...tp.querySelectorAll(".chip")], fightBtn = $("fight");
@@ -156,7 +156,7 @@
       <img src="${unitSprite(u)}" alt="">
       <span><span class="top">${u.name} ${stars(u.stars)}<em>${u.cost}g</em></span><b>${u.win}</b><span class="m">${u.metric}</span>
       <span class="sks">${sks(u)}</span>
-      <span class="more">${u.detail}<br><a class="cta" href="${u.href}" target="_blank" rel="noopener">Case study ↗</a></span></span></button>`).join("");
+      <span class="more">${u.detail}<br><a class="cta" href="${caseUrl(u)}" target="_blank" rel="noopener">${u.case ? "Case study" : "Repo"} ↗</a>${u.case && u.href.includes("github") ? ` <a class="cta alt" href="${u.href}" target="_blank" rel="noopener">Repo ↗</a>` : ""}</span></span></button>`).join("");
   }
 
   function bindList(again) {
@@ -251,9 +251,9 @@
       <h1>${u.win}</h1>
       <div class="m">${u.name} vs ${u.foe} — ${u.metric}</div>
       <div class="inplay">${sks(u)}</div>
-      <a class="cta" href="${u.href}" target="_blank" rel="noopener">Case study ↗</a>
+      <a class="cta" href="${caseUrl(u)}" target="_blank" rel="noopener">${u.case ? "Case study" : "Repo"} ↗</a>${u.case && u.href.includes("github") ? ` <a class="cta alt" href="${u.href}" target="_blank" rel="noopener">Repo ↗</a>` : ""}
       <div class="pips">${ROUNDS.map((_, n) => `<i class="${n < round ? "done" : n === round ? "now" : ""}"></i>`).join("")}</div>
-      <div class="hint">click a unit or press <span class="kbd">esc</span> to stop and inspect</div></div>`;
+      <div class="hint">Click a unit or press <span class="kbd">esc</span> to stop and inspect</div></div>`;
   }
 
   function wonCard() {
@@ -262,7 +262,7 @@
       <span class="tier" style="font:600 10px/1 var(--mono);letter-spacing:.12em;color:var(--ink-3)">3 ROUNDS · ${ALL.length} PROJECTS · 0 LOSSES</span>
       <h1 style="margin-top:10px">Battle won</h1>
       <div class="m">Every project on the board landed its hit.</div>
-      <div class="wl">${ALL.slice().sort((a, b) => b.cost - a.cost).map(u => `<a href="${u.href}" target="_blank" rel="noopener"><img src="${unitSprite(u)}" alt=""><span>${u.name}</span><b>${u.dmg}</b></a>`).join("")}</div>
+      <div class="wl">${ALL.slice().sort((a, b) => b.cost - a.cost).map(u => `<a href="${caseUrl(u)}" target="_blank" rel="noopener"><img src="${unitSprite(u)}" alt=""><span>${u.name}</span><b>${u.dmg}</b></a>`).join("")}</div>
       <div class="wcta"><a class="cta" href="${ME.links.resume}" target="_blank" rel="noopener">Résumé ↗</a><a class="cta alt" href="${ME.links.linkedin}" target="_blank" rel="noopener">LinkedIn ↗</a><button class="cta alt" id="again">Fight again</button></div></div>`;
     $("again").onclick = () => runFight();
   }

@@ -3,15 +3,16 @@ import { createCabinet } from "./cabinet";
 import { createScreenSystem, GAME_TITLE, LAUNCH_MS } from "./screen";
 import { GAMES, type GameId } from "./contracts";
 import { createEnvironment } from "./environment";
+import { createBrickWall, type LinkBrick } from "./brickwall";
+import { createCoinShower } from "./coins";
 import { NES_H, NES_W } from "./contracts";
 
-type Shot = "establish" | "front" | "dive";
-type Phase = "establish" | "gliding" | "attract" | "select" | "launching" | "diving" | "inside" | "returning";
+type Shot = "establish" | "front" | "dive" | "jackpot";
+type Phase = "establish" | "gliding" | "attract" | "select" | "launching" | "diving" | "inside" | "returning" | "jackpot";
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const app = document.getElementById("app")!;
 const takeover = document.getElementById("takeover")!;
-const hint = document.getElementById("hint")!;
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", stencil: false, depth: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -26,6 +27,9 @@ scene.add(cabinet.group);
 const screen = createScreenSystem();
 cabinet.screen.material = screen.material;
 const env = createEnvironment(renderer, scene, camera, cabinet);
+const wall = createBrickWall(renderer);
+scene.add(wall.group);
+const coins = createCoinShower(scene);
 
 cabinet.group.updateMatrixWorld(true);
 const screenCenter = new THREE.Vector3();
@@ -53,10 +57,17 @@ function pose(shot: Shot): Pose {
       up: new THREE.Vector3(0, 1, 0),
     };
   }
+  if (shot === "jackpot") {
+    return {
+      pos: new THREE.Vector3(0.55, 0.95, 2.35),
+      look: new THREE.Vector3(0, 0.55, 0.4),
+      up: new THREE.Vector3(0, 1, 0),
+    };
+  }
   if (shot === "front") {
     const look = screenCenter.clone().addScaledVector(screenUp, -0.17);
     return {
-      pos: look.clone().addScaledVector(screenNormal, 1.55).add(new THREE.Vector3(0, 0.08, 0)),
+      pos: look.clone().addScaledVector(screenNormal, 1.55 * THREE.MathUtils.clamp(1.75 / camera.aspect, 1, 2)).add(new THREE.Vector3(0, 0.08, 0)),
       look,
       up: new THREE.Vector3(0, 1, 0),
     };
@@ -93,23 +104,8 @@ let phase: Phase = "establish";
 let power = 0;
 let powerTarget = 0;
 
-const prompt = document.createElement("div");
-prompt.className = "begin";
-prompt.textContent = "CLICK ANYWHERE TO BEGIN";
-const pills = document.createElement("div");
-pills.className = "pills";
-pills.innerHTML = `<span>Brandon Randle</span><span>Welcome to the arcade</span><button type="button" data-act="coin">Insert coin ▸</button>`;
-document.body.append(prompt, pills);
 const style = document.createElement("style");
 style.textContent = `
-.begin{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);padding:6px 12px;background:#0b0c18;color:#c9cbe8;font:13px/1 ui-monospace,monospace;letter-spacing:.06em;transition:opacity .4s}
-.begin::after{content:"_";animation:blink 1.066s steps(1) infinite;margin-left:6px}
-@keyframes blink{50%{opacity:0}}
-.pills{position:fixed;left:28px;top:28px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s;pointer-events:none}
-.pills.on{opacity:1;transform:none;pointer-events:auto}
-.pills span,.pills button{padding:5px 10px;background:#15162a;color:#c9cbe8;border:1px solid #282a56;font:12px/1 ui-monospace,monospace;letter-spacing:.04em}
-.pills button{cursor:pointer;color:#12d3f4;border-color:#12d3f4}
-.pills button:hover{background:#12d3f4;color:#0b0c18}
 #takeover{opacity:0;transition:opacity .35s}
 #takeover.on{display:block;opacity:1}
 #takeover::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
@@ -123,7 +119,6 @@ style.textContent = `
 #takeover .esc{z-index:1;position:fixed;left:28px;top:28px;padding:5px 10px;background:#15162a;color:#12d3f4;border:1px solid #12d3f4;font:12px/1 ui-monospace,monospace;cursor:pointer}
 `;
 document.head.append(style);
-hint.style.display = "none";
 
 const takeoverCanvas = document.createElement("canvas");
 takeoverCanvas.width = NES_W;
@@ -136,11 +131,17 @@ stage.className = "stage";
 takeover.append(takeoverCanvas, stage, back);
 
 const host = location.hostname || "localhost";
-const GAME_URL: Record<GameId, string> = {
-  racing: `http://${host}:5182/1-attract.html`,
-  autobattler: `http://${host}:5183/c-traits.html`,
-  chess: "http://127.0.0.1:5181/prototypes/chess-layouts/8-album-scroll.html",
-};
+const unified = location.port !== "5174";
+const GAME_URL: Record<GameId, string> = import.meta.env.PROD
+  ? { racing: "/play/racing/", autobattler: "/play/tactics/", chess: "/play/chess/" }
+  : unified
+  ? { racing: "../page-racing/1-attract.html", autobattler: "../page-hex/c-traits.html", chess: "../chess-layouts/8-album-scroll.html" }
+  : {
+      racing: `http://${host}:5182/1-attract.html`,
+      autobattler: `http://${host}:5183/c-traits.html`,
+      chess: "http://127.0.0.1:5181/prototypes/chess-layouts/8-album-scroll.html",
+    };
+for (const a of document.querySelectorAll<HTMLAnchorElement>(".sr a[data-game]")) a.href = GAME_URL[a.dataset.game as GameId];
 const frames = {} as Record<GameId, HTMLIFrameElement>;
 const games = document.createElement("div");
 games.className = "games";
@@ -169,13 +170,9 @@ function preloadGames() {
 addEventListener("message", (e) => {
   if (e.data === "arcade:back" && GAMES.some((g) => frames[g]?.contentWindow === e.source)) exitGame();
 });
-function setHud(on: boolean) {
-  pills.classList.toggle("on", on);
-  hint.style.display = on ? "" : "none";
-}
 
 let coinQueued = false;
-const RESUME_URL = "/resume.pdf";
+const RESUME_URL = "/resume/brandon-randle-resume.pdf";
 
 function openResume() {
   window.open(RESUME_URL, "_blank", "noopener");
@@ -185,10 +182,8 @@ function begin() {
   if (phase !== "establish") return;
   phase = "gliding";
   coinQueued = true;
-  prompt.style.opacity = "0";
   goTo("front", 2.2, () => {
     phase = "attract";
-    setHud(true);
     if (coinQueued) insertCoin();
   });
 }
@@ -199,11 +194,60 @@ function insertCoin() {
     return;
   }
   if (phase !== "attract") return;
-  cabinet.setCoinLight(false);
   screen.setState("select");
   phase = "select";
   preloadGames();
-  (pills.querySelector("[data-act=coin]") as HTMLButtonElement).textContent = "Click a game · ↓ résumé";
+  if (pendingGame) {
+    screen.select(GAMES.indexOf(pendingGame));
+    pendingGame = null;
+    start();
+  }
+}
+
+const OVERLOAD = 10;
+let heat = 0;
+let exits: THREE.Vector3[] = [];
+function mash(i?: number) {
+  if (i === undefined) cabinet.flashCoin();
+  else cabinet.pressButton(i);
+  if (phase !== "attract" && phase !== "select") return;
+  exits = cabinet.coinExits.map((v) => cabinet.group.localToWorld(v.clone()));
+  coins.drop(exits[Math.floor(Math.random() * exits.length)]);
+  heat += 1;
+  if (heat >= OVERLOAD) overload();
+}
+
+let jackpotT = -1;
+let jackpotResume: Phase = "select";
+let awaitingOk = false;
+function overload() {
+  jackpotResume = phase;
+  phase = "jackpot";
+  jackpotT = 0;
+  screen.setError(true);
+}
+
+function dismissError() {
+  if (!awaitingOk) return;
+  awaitingOk = false;
+  screen.setError(false);
+  heat = 0;
+  phase = jackpotResume;
+}
+
+const JACKPOT_END = 6;
+const JACKPOT_CUES: [number, () => void][] = [
+  [0.7, () => goTo("jackpot", 1.1)],
+  [1.6, () => coins.jackpot(exits, 120)],
+  [JACKPOT_END, () => goTo("front", 1.4, () => (awaitingOk = true))],
+];
+
+function stepJackpot(dt: number) {
+  if (jackpotT < 0) return;
+  const prev = jackpotT;
+  jackpotT += reducedMotion ? 10 : dt;
+  for (const [t, cue] of JACKPOT_CUES) if (prev < t && jackpotT >= t) cue();
+  if (jackpotT >= JACKPOT_END) jackpotT = -1;
 }
 
 function move(dir: -1 | 1) {
@@ -220,7 +264,6 @@ function start() {
   cabinet.pressButton(0);
   phase = "launching";
   screen.setState("launch");
-  setHud(false);
   setTimeout(() => {
     phase = "diving";
     goTo("dive", 1.35, enterGame, easeIn);
@@ -259,7 +302,6 @@ function exitGame() {
   screen.setState("select");
   goTo("front", 1.4, () => {
     phase = "select";
-    setHud(true);
   });
 }
 
@@ -271,16 +313,44 @@ addEventListener("keydown", (e) => {
   else if (e.key === "ArrowDown") screen.setResumeFocus(true);
   else if (e.key === "ArrowUp") screen.setResumeFocus(false);
   else if (e.key === "r" || e.key === "R") openResume();
-  else if (e.key === "Enter" || e.key === " ") start();
-});
-pills.addEventListener("click", (e) => {
-  if ((e.target as HTMLElement).dataset.act === "coin") start();
+  else if (e.key === "Enter" || e.key === " ") {
+    if (awaitingOk) dismissError();
+    else start();
+  }
 });
 back.addEventListener("click", exitGame);
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const hitUv = new THREE.Vector2();
+function brickAt(x: number, y: number): LinkBrick | null {
+  pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(wall.links.map((l) => l.mesh), false)[0];
+  if (!hit) return null;
+  const blocked = raycaster
+    .intersectObject(cabinet.group, true)
+    .some((h) => h.distance < hit.distance && h.object.visible && !(h.object as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material?.transparent);
+  return blocked ? null : wall.hit(hit.object);
+}
+
+let pendingGame: GameId | null = null;
+function useBrick(brick: LinkBrick) {
+  const a = brick.action;
+  if (a.kind === "url") {
+    if (a.href.startsWith("mailto:")) location.href = a.href;
+    else window.open(a.href, "_blank", "noopener");
+    return;
+  }
+  if (phase === "select") {
+    screen.select(GAMES.indexOf(a.game));
+    return start();
+  }
+  pendingGame = a.game;
+  if (phase === "establish") begin();
+  else insertCoin();
+}
+
 function partAt(x: number, y: number): string | null {
   pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
@@ -304,7 +374,17 @@ function partAt(x: number, y: number): string | null {
 
 renderer.domElement.addEventListener("pointermove", (e) => {
   parallax.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
-  if (phase === "attract" || phase === "select") {
+  const brick = phase === "inside" ? null : brickAt(e.clientX, e.clientY);
+  wall.setHover(brick);
+  if (brick) {
+    renderer.domElement.style.cursor = "pointer";
+    return;
+  }
+  renderer.domElement.style.cursor = "default";
+  if (awaitingOk) {
+    const live = partAt(e.clientX, e.clientY) === "screen" && screen.pick(hitUv) === "ok";
+    renderer.domElement.style.cursor = live ? "pointer" : "default";
+  } else if (phase === "attract" || phase === "select") {
     const part = partAt(e.clientX, e.clientY);
     const live = part !== null && (part !== "screen" || phase === "attract" || screen.pick(hitUv) !== null);
     renderer.domElement.style.cursor = live ? "pointer" : "default";
@@ -313,17 +393,27 @@ renderer.domElement.addEventListener("pointermove", (e) => {
 function pickOnScreen() {
   const hit = screen.pick(hitUv);
   if (hit === "resume") return openResume();
-  if (hit === null) return;
+  if (typeof hit !== "number") return;
   screen.select(hit);
   start();
 }
 
 renderer.domElement.addEventListener("click", (e) => {
+  const brick = phase === "inside" ? null : brickAt(e.clientX, e.clientY);
+  if (brick) return useBrick(brick);
   if (phase === "establish") return begin();
   const part = partAt(e.clientX, e.clientY);
-  if (part === "coin") insertCoin();
+  if (phase === "jackpot") {
+    if (part === "screen" && screen.pick(hitUv) === "ok") dismissError();
+    return;
+  }
+  if (part === "coin") {
+    if (phase === "attract") insertCoin();
+    mash();
+  }
   else if (part === "stick") move(e.clientX < innerWidth / 2 ? -1 : 1);
   else if (part === "screen" && phase === "select") pickOnScreen();
+  else if (part === "button1" || part === "button2") mash(Number(part.slice(6)));
   else if (part?.startsWith("button") || part === "screen") start();
 });
 
@@ -335,7 +425,6 @@ addEventListener("resize", () => {
 env.resize(innerWidth, innerHeight);
 
 screen.setState("attract");
-cabinet.setCoinLight(true);
 setTimeout(() => (powerTarget = 1), reducedMotion ? 0 : 700);
 
 const tmpColor = new THREE.Color();
@@ -377,6 +466,11 @@ function tick(dt: number) {
   screen.setPower(power);
   screen.update(dt);
   cabinet.update(dt);
+  wall.update(dt);
+  stepJackpot(dt);
+  coins.update(dt);
+  if (phase !== "jackpot") heat = Math.max(0, heat - dt * 0.8);
+  screen.setGlitch(phase === "jackpot" ? (awaitingOk ? 0.15 : 0.6) : heat / OVERLOAD);
 
   screen.averageColor(tmpColor);
   env.setScreenLight(tmpColor, 5.5 * power);
@@ -393,16 +487,16 @@ requestAnimationFrame(frame);
 const shot = import.meta.env.DEV ? new URLSearchParams(location.search).get("shot") : null;
 if (shot) {
   power = powerTarget = 1;
-  prompt.style.display = "none";
   if (shot !== "establish") {
     const p = pose("front");
     cur.pos.copy(p.pos);
     cur.look.copy(p.look);
     phase = "attract";
-    setHud(true);
     if (shot !== "front") insertCoin();
     if (shot === "resume") screen.setResumeFocus(true);
   }
+} else {
+  setTimeout(begin, reducedMotion ? 0 : 1600);
 }
 
 if (import.meta.env.DEV) {
@@ -412,6 +506,7 @@ if (import.meta.env.DEV) {
         for (let t = 0; t < seconds; t += 1 / 30) tick(1 / 30);
         clock.getDelta();
       },
+      mash,
     },
   });
 }

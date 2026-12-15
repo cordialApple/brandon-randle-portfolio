@@ -9,7 +9,7 @@ export const ME = {
   links: {
     linkedin: "https://www.linkedin.com/in/brandon-randle-link/",
     github: "https://github.com/cordialApple",
-    resume: "/resume.pdf",
+    resume: "/resume/brandon-randle-resume.pdf",
     contact: "mailto:brandon.randle1@lsu.edu",
   },
 };
@@ -39,7 +39,7 @@ export const DISCIPLINES = {
   },
   ai: {
     name: "AI Engineering", color: "#B061FF", class: "robot",
-    blurb: "MCP servers, the Claude API and local Ollama models. The model writes; the code checks its sources.",
+    blurb: "MCP servers, RAG pipelines and local Ollama models. The model writes; the code checks its sources.",
     icon: ["..1..", "1.1.1", ".111.", "1.1.1", "..1.."],
   },
 };
@@ -49,11 +49,11 @@ export const DISC_ORDER = ["fullstack", "dataeng", "datasci", "systems", "ai"];
 
 export const SKILL_GROUPS = [
   ["LANGUAGES", { python: "Python", sql: "SQL", csharp: "C# / .NET", ts: "TypeScript", cpp: "C++" }],
-  ["FRONT END", { react: "React", electron: "Electron", maui: ".NET MAUI" }],
-  ["BACK END · DATA", { fastapi: "FastAPI", postgres: "PostgreSQL", sqlite: "SQLite", sqlserver: "SQL Server", mqtt: "MQTT", yjs: "Yjs + WebSockets" }],
+  ["FRONT END", { react: "React", electron: "Electron" }],
+  ["BACK END · DATA", { fastapi: "FastAPI", aspnet: "ASP.NET Core", postgres: "PostgreSQL", sqlite: "SQLite", sqlserver: "SQL Server", mongodb: "MongoDB", mqtt: "MQTT", yjs: "Yjs + WebSockets" }],
   ["ANALYSIS", { pandas: "pandas", jupyter: "Jupyter", spark: "PySpark", powerbi: "Power BI" }],
-  ["AI", { mcp: "MCP", claude: "Claude API", ollama: "Ollama" }],
-  ["SYSTEMS · TOOLING", { win32: "Win32 / ETW", docker: "Docker", gha: "GitHub Actions", pytest: "pytest", playwright: "Playwright" }],
+  ["AI", { mcp: "MCP", rag: "RAG", ollama: "Ollama" }],
+  ["CLOUD · SYSTEMS", { aws: "AWS", terraform: "Terraform", docker: "Docker", gha: "GitHub Actions", win32: "Win32 / ETW", pytest: "pytest", playwright: "Playwright" }],
 ];
 export const SKILLS = Object.assign({}, ...SKILL_GROUPS.map(([, s]) => s));
 
@@ -64,11 +64,12 @@ export const UNITS = [
     skills: ["cpp", "win32"],
     emblem: ["..1..", ".11..", "11111", "..11.", "..1.."],
     win: "Tab activation 539 → 95 ms",
-    metric: "5.7× faster median, ETW-traced",
+    metric: "5.7× faster across 66 trials, ETW-traced",
     facts: ["539 → 95 ms median", "injection 137 → 20 ms", "24-tab window, 66 clicks, 0 failures"],
     dmg: "5.7×",
     foe: "UIA tree walk",
     detail: "Native Windows tool that keeps minimized browser tabs in the taskbar gap. Traced the lag to a UI Automation tree walk, replaced it with a ring-hop planner and one batched SendInput.",
+    case: "peekbar",
     href: "https://github.com/cordialApple/Peekbar",
   },
   {
@@ -82,6 +83,7 @@ export const UNITS = [
     dmg: "LIVE",
     foe: "Stranded MQTT stream",
     detail: "RoyOMartin internship. C#/.NET worker on the edge system's MQTT broker, writing to SQL Server; took it through security, architecture and deployment reviews.",
+    case: "production-telemetry",
     href: "https://www.linkedin.com/in/brandon-randle-link/",
   },
   {
@@ -95,6 +97,7 @@ export const UNITS = [
     dmg: "2→1",
     foe: "2 logger formats",
     detail: "Formula SAE: AiM logger on the 2023 combustion car, CAN exports on the 2026 electric car. One path to a TimescaleDB hypertable, a typed FastAPI, and Power BI.",
+    case: "telemetry",
     href: "https://github.com/cordialApple/tiger-racing-telemetry-pipeline",
   },
   {
@@ -108,6 +111,7 @@ export const UNITS = [
     dmg: "CELL 43",
     foe: "Weak cell",
     detail: "84-cell Formula SAE pack. Per-cell z-scores and rank stability across sessions separated persistent outliers from noise.",
+    case: "bms",
     href: "https://github.com/cordialApple/tiger-racing-bms-analysis",
   },
   {
@@ -121,19 +125,21 @@ export const UNITS = [
     dmg: "19",
     foe: "Thin evidence",
     detail: "MCP stdio server: retrieves and stores career evidence, checks citation ids, and seeds coding challenges into Scroll. CI drives the protocol end to end.",
+    case: "interview",
     href: "https://github.com/cordialApple/Recall-Seed",
   },
   {
     id: "starfolio", name: "STARfolio", cost: 3, stars: 1, hex: [0, 1],
     disc: ["fullstack", "ai"],
-    skills: ["ts", "react", "electron", "sqlite", "sql", "claude"],
+    skills: ["ts", "react", "electron", "python", "sqlite", "rag", "aws", "terraform"],
     emblem: ["..1..", "11111", ".111.", ".1.1.", "1...1"],
-    win: "Career notes + mock interviews",
-    metric: "SQLite FTS5 + sqlite-vec search",
-    facts: ["keyword + vector search", "shared vault with Recall-Seed"],
-    dmg: "FTS5",
-    foe: "Scattered notes",
-    detail: "Local-first Electron desktop app for career notes, with a Claude-powered mock-interview assistant and keyword + vector search.",
+    win: "Voice mock interviews on temporary GPUs",
+    metric: "Terraform EC2 GPUs, auto-terminated by EventBridge + Lambda",
+    facts: ["speech recognition + MoshiRAG on EC2", "CloudWatch + 250 ms nvidia-smi sampling", "interview data stays local"],
+    dmg: "GPU",
+    foe: "Idle GPU bill",
+    detail: "Voice mock-interview app that offloads streaming speech recognition and MoshiRAG inference to temporary EC2 GPUs; GPU memory profiled with CloudWatch, nvidia-smi and PyTorch peak-memory tracking.",
+    case: "interview",
     href: "https://github.com/cordialApple/STARfolio",
   },
   {
@@ -147,19 +153,20 @@ export const UNITS = [
     dmg: "86–95%",
     foe: "Untested treap",
     detail: "Virtualized editor with a Yjs sync server and agent-facing endpoints. Relative viewport anchoring keeps edits above the fold from moving the reader. Treap checked by differential property tests.",
+    case: "interview",
     href: "https://github.com/cordialApple/Scroll",
   },
   {
     id: "voba", name: "Voba", cost: 2, stars: 1, hex: [2, 1],
-    disc: ["ai", "fullstack"],
-    skills: ["csharp", "maui", "ollama"],
+    disc: ["fullstack", "ai"],
+    skills: ["csharp", "aspnet", "mongodb", "ollama"],
     emblem: ["11111", "1.1.1", "11111", ".1...", "1...."],
-    win: "Recipes from a local LLM, no cloud call",
-    metric: "Gemma 3 4B on Ollama · .NET MAUI",
-    facts: ["offline", "Gemma 3 4B via Ollama"],
-    dmg: "OFFLINE",
-    foe: "Cloud dependency",
-    detail: "Desktop app that generates budget-aware, diet- and allergy-safe recipes with a local model, entirely offline. Course project.",
+    win: "User-scoped recipe API on a local LLM",
+    metric: "ASP.NET Core + JWT + MongoDB · local Gemma",
+    facts: ["JWT-authenticated MongoDB REST APIs", "conditional writes block synthetic overwrites", "local Gemma inference"],
+    dmg: "JWT",
+    foe: "Cross-user reads",
+    detail: "Owned the ASP.NET Core backend for an AI recipe app on local Gemma inference: user-scoped storage behind JWT-authenticated MongoDB REST APIs, with conditional writes so synthetic data never overwrites API-sourced recipes.",
     href: "https://github.com/cordialApple/Voba",
   },
 ];
@@ -174,25 +181,10 @@ export const BENCH = [
     detail: "Formula SAE team finances: order processing and member management as a PostgreSQL schema with PL/pgSQL functions.",
     href: "https://github.com/cordialApple/Tiger-Racing-Finance-Database",
   },
-  {
-    id: "spotify", name: "Spotify Pipeline", short: "Spotify", cost: 1, stars: 1, hex: [3, 5],
-    disc: ["dataeng"], skills: ["python", "gha"], look: "headphones",
-    emblem: [".1.1.", "11111", "11111", ".111.", "..1.."],
-    win: "Daily listening + calendar pipeline", metric: "GitHub Actions cron → daily CSVs, health-checked",
-    dmg: "CRON", foe: "Silent outage",
-    detail: "Fetches listening history and calendar events into daily CSVs on a schedule. Added a health check after it went dark for 34 days unnoticed.",
-    href: "https://github.com/cordialApple/Spotify",
-  },
-  {
-    id: "flood", name: "Flood Report", cost: 1, stars: 1, hex: [2, 5],
-    disc: ["datasci"], skills: ["python", "pandas", "jupyter"],
-    emblem: [".....", "11..1", "..11.", "11..1", "..11."],
-    win: "Flood hotspots from free-text reports", metric: "regex-normalized NWS archive → pivot tables",
-    dmg: "HOTSPOTS", foe: "Free-text reports",
-    detail: "Street-level flood incident reports from the Iowa State NWS archive, normalized with regex and pivoted to surface hotspots for emergency planners.",
-    href: "https://github.com/cordialApple/flood-report-analysis",
-  },
 ];
+
+const CASE_ORIGIN = import.meta.env.DEV && location.port !== "4321" ? `http://${location.hostname}:4321` : "";
+export const caseUrl = (u) => (u.case ? `${CASE_ORIGIN}/work/${u.case}` : u.href);
 
 export const ALL = [...UNITS, ...BENCH];
 for (const u of ALL) u.traits = u.disc;

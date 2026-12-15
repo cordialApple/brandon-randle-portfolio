@@ -109,7 +109,7 @@
   import { createBoard } from "./shared/board.js";
 
   mountIdBar();
-  const BENCH_HEX = { finance: [3, 1], spotify: [3, 5], flood: [2, 5] };
+  const BENCH_HEX = { finance: [3, 1] };
   const units = [...UNITS, ...BENCH.map(u => ({ ...u, hex: BENCH_HEX[u.id] }))];
   const board = createBoard(document.getElementById("arena"), { units, rows: 4, labels: "always", onPick: id => { board.select(id); detail(byId(id)); } });
   board.show([]);

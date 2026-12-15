@@ -49,14 +49,14 @@ function readout(k) {
   expread.hidden = k < 0;
   if (k < 0) return;
   const x = EXPERIENCE[k];
-  expread.innerHTML = `<b>${x.title}</b> · ${x.org} · ${x.dates}<br>${x.lines[0]}<br><span style="color:var(--sky)">click to open the dash</span>`;
+  expread.innerHTML = `<b>${x.title}</b> · ${x.org} · ${x.dates}<br>${x.lines[0]}<br><span style="color:var(--sky)">Click to open the dash</span>`;
 }
 expcv.addEventListener("pointermove", (e) => {
   const k = exp.laneAt(e);
   if (exp.setHover(k)) { readout(k); exp.draw(expX); }
 });
 expcv.addEventListener("pointerleave", () => { if (exp.setHover(-1)) { readout(-1); exp.draw(expX); } });
-const openDash = () => { location.href = "./3-telemetry.html"; };
+const openDash = () => { location.href = import.meta.env.PROD ? "/play/racing/dash/" : "./3-telemetry.html"; };
 $("exp").addEventListener("click", openDash);
 $("exp").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openDash(); } });
 

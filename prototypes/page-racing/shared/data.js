@@ -6,7 +6,7 @@ export const ID = {
   seeking: "Seeking a Summer 2027 internship",
   linkedin: "https://www.linkedin.com/in/brandon-randle-link/",
   github: "https://github.com/cordialApple",
-  resume: "/resume.pdf",
+  resume: "/resume/brandon-randle-resume.pdf",
   email: "brandon.randle1@lsu.edu",
 };
 
@@ -83,7 +83,7 @@ export const SECTORS = [
     code: "S5",
     name: "PRODUCTION",
     title: "Production Telemetry",
-    where: "RoyOMartin · IS Intern · Jun–Aug 2026",
+    where: "RoyOMartin · SWE Intern · Jun–Aug 2026",
     metric: "SOW → production",
     lines: [
       "C#/.NET worker on the edge system's MQTT broker over TLS, writing to SQL Server. Cut a planned third-party broker layer.",
@@ -96,74 +96,83 @@ export const SECTORS = [
 ];
 
 export const RESUMES = {
-  ds: { label: "Data science résumé", href: "/resume.pdf" },
+  main: { label: "Résumé", href: "/resume/brandon-randle-resume.pdf" },
+  em: { label: "Résumé", href: "/resume/brandon-randle-resume-em.pdf" },
+  ds: { label: "Data science résumé", href: "/resume/brandon-randle-resume-ds.pdf" },
 };
 
 export const EXPERIENCE = [
   {
-    id: "stcharles", name: "ST. CHARLES HS", title: "Emergency Management Intern", org: "St. Charles Parish Homeland Security",
-    dates: "MAY–JUL 25", from: 0, to: 0.7, color: "#3888a8", resume: "ds",
+    id: "bellwether", name: "BELLWETHER TECH", title: "Student Technician", org: "Bellwether Technology",
+    dates: "PRE-LSU", from: 0, to: 0.7, color: "#a8a8a8", linkedin: true,
+    lines: ["IT support for 20+ teachers and 1,800+ devices across 13 schools."],
+  },
+  {
+    id: "stcharles", name: "ST. CHARLES PARISH", title: "Emergency Management Intern", org: "St. Charles Parish Homeland Security",
+    dates: "MAY–JUL 25", from: 1, to: 1.7, color: "#3888a8", resume: "em",
     lines: [
       "Cleaned 24 years of free-text flood call transcriptions with a regex Python ETL pipeline to rank street-level flood hotspots.",
-      "Presented the most-reported streets (pivot tables, heatmaps) to the director to inform a $3M East Bank Waterworks project.",
+      "Ranked the most-reported streets for the director ahead of a $3M East Bank Waterworks project.",
     ],
   },
   {
     id: "journal", name: "AI JOURNAL CLUB", title: "Contributor", org: "LSU AI Journal Club",
-    dates: "SEP 25–NOW", from: 1, to: "now", color: "#bcbcbc", resume: "ds",
+    dates: "SEP 25–NOW", from: 2, to: "now", color: "#bcbcbc", resume: "ds",
     lines: [
-      "Evaluated numerical baselines and sampling strategies for PINN differential-equation solvers.",
-      "Taught a Julia tutorial to 5 doctoral faculty: DeepONet learning the integration operator.",
+      "Evaluated numerical baselines and sampling strategies for PINN solvers in astrophysics and nuclear physics.",
+      "Only undergraduate on an Oracle-MNIST classifier with doctoral researchers: test accuracy 80.0% → 90.87%.",
+      "Led a Julia tutorial for 5 doctoral faculty: DeepONet learning the integration operator.",
     ],
   },
   {
     id: "coe", name: "LSU ENGINEERING", title: "Junior Data Engineer", org: "LSU College of Engineering",
-    dates: "NOV 25–NOW", from: 2, to: "now", color: "#58a8f8", resume: "ds",
+    dates: "NOV 25–NOW", from: 3, to: "now", color: "#58a8f8", resume: "main",
     lines: [
-      "Reconciled 200k+ mainframe and Workday student records across 20 semesters into a SQL Server star-schema warehouse.",
-      "Stored procedures, documented so staff refresh the analysis without an engineer.",
+      "Reconciled 200k+ legacy mainframe and Workday student records across 20 semesters into a SQL Server Kimball star-schema warehouse.",
+      "Hardened the pipeline with idempotent loads and out-of-transaction audit logging.",
     ],
   },
   {
-    id: "fsae", name: "FSAE DATA ACQ", title: "Data Acquisition Lead", org: "TigerRacing Formula SAE",
-    dates: "DEC 25–NOW", from: 3, to: "now", color: "#f85808", resume: "ds",
+    id: "fsae", name: "FSAE DATA ACQ", title: "Data Acquisition Lead", org: "LSU Formula SAE",
+    dates: "DEC 25–NOW", from: 4, to: "now", color: "#f85808", resume: "main",
     lines: [
-      "Flagged cell 43 of an 84-cell accumulator as a 6.9σ cross-session outlier 8 days before it collapsed to ~0 V.",
-      "Dockerized TimescaleDB + FastAPI + Power BI telemetry pipeline; led an 8-person team on the member-portal PostgreSQL backend.",
+      "Dockerized FastAPI + TimescaleDB + Power BI telemetry pipeline showing high-RPM oil starvation, cooling limits and dead sensor channels.",
+      "Led an 8-person Agile team on the member-portal PostgreSQL backend, with Row-Level Security deployed through GitHub Actions migrations.",
     ],
   },
   {
     id: "research", name: "LSU RESEARCH", title: "Undergraduate Researcher", org: "LSU College of Engineering",
-    dates: "JAN 26–NOW", from: 4, to: "now", color: "#68d838", resume: "ds",
+    dates: "JAN 26–NOW", from: 5, to: "now", color: "#68d838", resume: "main",
     lines: [
-      "Python Tree-sitter harness scoring API-edit adoption across 3 code LLMs and 30 task variants.",
-      "Found 48% functional correctness but only 12% strict API-edit adoption in a 150-generation Code Llama run.",
+      "Python Tree-sitter harness scoring API-edit adoption across 3 code LLMs and 30 task variants, Pass@1/3/5 over 150 generations.",
+      "Found a 36-point gap between functional correctness and strict API-edit adoption in a Code Llama run (48% vs 12%).",
     ],
   },
   {
-    id: "royomartin", name: "ROYOMARTIN", title: "Information Systems Intern", org: "RoyOMartin",
-    dates: "JUN–AUG 26", from: 5, to: 6.6, color: "#f8b800", resume: "ds",
+    id: "royomartin", name: "ROYOMARTIN", title: "Software Engineering Intern", org: "RoyOMartin",
+    dates: "JUN–AUG 26", from: 6, to: 7.6, color: "#f8b800", resume: "main",
     lines: [
-      "Streamed IBM Maximo Visual Inspection alerts over TLS into SQL Server via a C#/.NET MQTTnet worker; 32.4M alerts → 868 fault events in PySpark.",
-      "Cut average ticket resolution time 18% with a C#/.NET MCP server exposing ticket APIs as agent tools.",
+      "C#/.NET MQTTnet worker (Linux systemd) streaming inspection alerts over TLS into SQL Server to price production downtime; 32.4M synthetic alerts → 868 fault events in PySpark.",
+      "C#/.NET MCP server cut average ticket resolution time 18%; Entra-bound upload endpoint passes URLs, not image bytes, into model context.",
     ],
   },
   {
-    id: "lablue", name: "LOUISIANA BLUE", title: "Incoming Data Science Intern", org: "Louisiana Blue (BCBS)",
-    dates: "SPRING 27", from: 8, to: 8.8, color: "#4428bc", resume: "ds", future: true,
+    id: "bcbs", name: "BLUE CROSS", title: "Incoming Data Science Intern", org: "Blue Cross Blue Shield",
+    dates: "SPRING 27", from: 9, to: 9.8, color: "#4428bc", resume: "main", future: true,
     lines: ["Will build predictive models under PII-protection compliance."],
   },
 ];
 
 export const TIMELINE = [
+  { date: "BEFORE LSU", short: "PRE", title: "Bellwether Technology: Student Technician", text: "IT support for 20+ teachers and 1,800+ devices across 13 schools.", exp: "bellwether" },
   { date: "MAY 2025", short: "MAY 25", title: "St. Charles Parish Homeland Security", text: "Emergency management intern: 24 years of flood reports turned into a street-level hotspot ranking.", exp: "stcharles" },
-  { date: "SEP 2025", short: "SEP 25", title: "LSU AI Journal Club", text: "PINN solver baselines; a Julia DeepONet tutorial for doctoral faculty.", exp: "journal" },
+  { date: "SEP 2025", short: "SEP 25", title: "LSU AI Journal Club", text: "PINN solver baselines, an Oracle-MNIST classifier at 90.87%, a Julia DeepONet tutorial for doctoral faculty.", exp: "journal" },
   { date: "NOV 2025", short: "NOV 25", title: "Junior Data Engineer, LSU Engineering", text: "200k+ student records, 20 semesters, one SQL Server star schema.", exp: "coe" },
   { date: "DEC 2025", short: "DEC 25", title: "Data Acquisition Lead, Formula SAE", text: "Battery analysis and telemetry pipeline for the powertrain leads.", exp: "fsae", sector: 0 },
   { date: "JAN 2026", short: "JAN 26", title: "Undergraduate Researcher", text: "Measuring how code LLMs adopt API edits, not just whether tests pass.", exp: "research" },
-  { date: "JUN 2026", short: "JUN 26", title: "RoyOMartin: Information Systems Intern", text: "MQTT → SQL Server downtime feed and an MCP server for tickets.", exp: "royomartin", sector: 4 },
+  { date: "JUN 2026", short: "JUN 26", title: "RoyOMartin: Software Engineering Intern", text: "MQTT → SQL Server downtime feed, an MCP server for tickets, 32.4M synthetic alerts → 868 fault events.", exp: "royomartin", sector: 4 },
   { date: "JUL 2026", short: "JUL 26", title: "AWS Solutions Architect – Associate", text: "Certified, July 2026." },
   { date: "DEC 2026", short: "NOW", title: "Now", text: "Four roles running in parallel: data engineering, FSAE data acquisition, research, journal club." },
-  { date: "SPRING 2027", short: "SPR 27", title: "Louisiana Blue: Data Science Intern", text: "Incoming. Predictive models under PII-protection compliance.", exp: "lablue" },
+  { date: "SPRING 2027", short: "SPR 27", title: "Blue Cross Blue Shield: Data Science Intern", text: "Incoming. Predictive models under PII-protection compliance.", exp: "bcbs" },
   { date: "SUMMER 2027", short: "SUM 27", title: "Next session: your team", text: "Looking for a Summer 2027 internship in data science, data engineering or backend.", cta: true },
 ];

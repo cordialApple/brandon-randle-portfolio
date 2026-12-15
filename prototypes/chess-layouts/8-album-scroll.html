@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>08 · move list, album flip</title>
+<title>08 · Move list, album flip</title>
 <link rel="stylesheet" href="shared/chess.css">
 <style>
   html { scroll-snap-type: y proximity; }
   .track { position: relative; }
   .snaps { position: absolute; inset: 0; pointer-events: none; }
   .snaps i { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; }
-  .sticky { position: sticky; top: 54px; height: calc(100vh - 54px); display: grid; grid-template-columns: minmax(360px, 470px) auto; justify-content: center; align-items: center; gap: 56px; padding: 0 24px; overflow: hidden; }
+  .sticky { position: sticky; top: 60px; height: calc(100vh - 60px); display: grid; grid-template-columns: minmax(360px, 470px) auto; justify-content: center; align-items: center; gap: 56px; padding: 0 24px; overflow: hidden; }
   .sticky::before { content: ''; position: absolute; left: 6%; top: 12%; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, rgba(110, 186, 213, .16), rgba(138, 126, 200, .08) 55%, transparent); pointer-events: none; }
   .sticky .cb { --size: min(calc(100vh - 150px), calc(100vw - 640px), 620px); }
   .lv { position: relative; height: 100%; overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 7%, #000 88%, transparent); mask: linear-gradient(transparent, #000 7%, #000 88%, transparent); }
@@ -94,7 +94,7 @@
 </head>
 <body>
 <script src="shared/identity.js"></script>
-<header class="top"><a href="index.html">‹ layouts</a><b>08 · move list, album flip</b></header>
+<header class="top"><a href="index.html">‹ Layouts</a><b>08 · Move list, album flip</b></header>
 <main class="track" id="track">
   <div class="sticky">
     <div class="lv" id="lv"><ol class="ml" id="ml"></ol></div>
@@ -102,7 +102,7 @@
   </div>
   <div class="snaps" id="snaps"></div>
 </main>
-<p class="cue" id="cue">scroll <b>↓</b> · each move opens · <b>↑ ↓</b> step · click a move to jump</p>
+<p class="cue" id="cue">Scroll <b>↓</b> · each move opens · <b>↑ ↓</b> step · click a move to jump</p>
 <script src="shared/chess.js"></script>
 <script>
   const { pub, LINKS } = Identity;
@@ -113,35 +113,35 @@
 
   const ART = {
     race: `<svg viewBox="0 0 420 150" preserveAspectRatio="none"><g fill="none" stroke-width="2.5"><path d="M0 46 C60 30 90 70 150 52 S220 40 250 75" stroke="#B4A9EE"/><path d="M0 110 C50 126 100 92 150 104 S220 118 250 75" stroke="#6EBAD5"/><path d="M250 75 H420" stroke="#DDF4FF" stroke-width="4"/></g><circle cx="250" cy="75" r="6" fill="#DDF4FF"/><g font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#9fd3e6"><text x="8" y="30">AiM · 2023</text><text x="8" y="138">CAN · 2026</text><text x="300" y="64">TimescaleDB</text></g></svg>`,
-    bms: (() => { let s = ''; for (let i = 0; i < 84; i++) { const x = 10 + i * 4.8, h = 46 + ((i * 37) % 23), hot = i === 42, warm = i === 30 || i === 66; s += `<rect x="${x}" y="${120 - (hot ? 18 : h)}" width="3.2" height="${hot ? 18 : h}" fill="${hot ? '#F6A15B' : warm ? '#D8A084' : '#6EBAD5'}" opacity="${hot || warm ? 1 : .7}"/>`; } return `<svg viewBox="0 0 420 150" preserveAspectRatio="none">${s}<text x="214" y="138" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#F6A15B">cell 43</text><text x="10" y="22" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#9fd3e6">84 cells · per-cell z-score</text></svg>`; })(),
-    peek: `<svg viewBox="0 0 420 150" preserveAspectRatio="none"><g font-family="ui-monospace,Consolas,monospace" font-size="11"><rect x="70" y="34" width="320" height="28" rx="3" fill="rgba(180,169,238,.55)"/><text x="12" y="52" fill="#B4A9EE">before</text><text x="330" y="52" fill="#fff">539 ms</text><rect x="70" y="88" width="57" height="28" rx="3" fill="#6EBAD5"/><text x="12" y="106" fill="#9fd3e6">after</text><text x="136" y="106" fill="#fff">95 ms · 5.7×</text></g></svg>`,
+    bms: (() => { let s = ''; for (let i = 0; i < 84; i++) { const x = 10 + i * 4.8, h = 46 + ((i * 37) % 23), hot = i === 42, warm = i === 30 || i === 66; s += `<rect x="${x}" y="${120 - (hot ? 18 : h)}" width="3.2" height="${hot ? 18 : h}" fill="${hot ? '#F6A15B' : warm ? '#D8A084' : '#6EBAD5'}" opacity="${hot || warm ? 1 : .7}"/>`; } return `<svg viewBox="0 0 420 150" preserveAspectRatio="none">${s}<text x="214" y="138" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#F6A15B">Cell 43</text><text x="10" y="22" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#9fd3e6">84 cells · per-cell z-score</text></svg>`; })(),
+    peek: `<svg viewBox="0 0 420 150" preserveAspectRatio="none"><g font-family="ui-monospace,Consolas,monospace" font-size="11"><rect x="70" y="34" width="320" height="28" rx="3" fill="rgba(180,169,238,.55)"/><text x="12" y="52" fill="#B4A9EE">Before</text><text x="330" y="52" fill="#fff">539 ms</text><rect x="70" y="88" width="57" height="28" rx="3" fill="#6EBAD5"/><text x="12" y="106" fill="#9fd3e6">After</text><text x="136" y="106" fill="#fff">95 ms · 5.7×</text></g></svg>`,
     vault: `<svg viewBox="0 0 420 150" preserveAspectRatio="none"><g fill="none" stroke="#6EBAD5" stroke-width="2"><path d="M80 38 L210 98 M210 26 L210 98 M340 38 L210 98"/></g><g font-family="ui-monospace,Consolas,monospace" font-size="10.5" text-anchor="middle"><rect x="30" y="22" width="100" height="26" rx="5" fill="rgba(110,186,213,.18)" stroke="#6EBAD5"/><text x="80" y="39" fill="#DDF4FF">Recall-Seed</text><rect x="160" y="12" width="100" height="26" rx="5" fill="rgba(110,186,213,.18)" stroke="#6EBAD5"/><text x="210" y="29" fill="#DDF4FF">STARfolio</text><rect x="290" y="22" width="100" height="26" rx="5" fill="rgba(110,186,213,.18)" stroke="#6EBAD5"/><text x="340" y="39" fill="#DDF4FF">Scroll</text><rect x="150" y="92" width="120" height="36" rx="6" fill="#CFEFFF"/><text x="210" y="114" fill="#0E1E2C" font-weight="700">1 vault</text></g></svg>`,
   };
 
   const BEATS = [
     { label: 'who', kind: 'book', line: { text: 'CS + Math student', metric: 'LSU' },
-      card: `<div class="cover who"><img src="${pub}assets/headshot.png" alt=""><div><b>Brandon Randle</b><span>CS + Math · LSU Honors College<br>class of May 2028</span></div></div>` +
+      card: `<div class="cover who"><img src="${pub}assets/headshot.png" alt=""><div><b>Brandon Randle</b><span>CS + Math · LSU Honors College<br>Class of May 2028</span></div></div>` +
         meta('who · book move', 'CS + Math student', 'I turn noise into signal.', ['Data Acquisition Lead, LSU Formula SAE', 'FRC 3039: reached Worlds, 2023'], link('l', 'go'))},
     { label: 'exp', kind: 'book', line: { text: 'SWE across full-stack, MLE, data science, data eng' },
-      card: `<div class="cover"><div class="tiles"><div><b>Full-stack SWE</b><span>Electron + React, sync servers</span></div><div><b>ML engineering</b><span>predictive models, sequence models</span></div><div><b>Data science</b><span>sensor + incident analysis</span></div><div><b>Data engineering</b><span>ingestion → SQL → dashboards</span></div></div></div>` +
+      card: `<div class="cover"><div class="tiles"><div><b>Full-stack SWE</b><span>Electron + React, sync servers</span></div><div><b>ML engineering</b><span>Predictive models, sequence models</span></div><div><b>Data science</b><span>Sensor + incident analysis</span></div><div><b>Data engineering</b><span>Ingestion → SQL → dashboards</span></div></div></div>` +
         meta('exp · book move', 'Experience across the stack', 'Each one is backed by a project further down the list.')},
-    { label: 'interns', kind: 'book', line: { text: '3 internships: Homeland Security · RoyOMartin · Louisiana Blue' },
-      card: `<div class="cover"><div class="orgs"><div><b>St. Charles HS</b><span>emergency management data analysis · 2025</span></div><div><b>RoyOMartin</b><span>industrial AI integrations · 2026</span></div><div><b>Louisiana Blue</b><span>healthcare predictive modeling · spring 2027</span></div></div></div>` +
-        meta('interns · book move', '3 internships', 'Parish homeland security, industrial IT, and an incoming BCBS data science role.', [], link('r', 'go'))},
-    { label: 'seeking', kind: 'best', line: { text: 'Summer 2027 internship', metric: 'open' },
+    { label: 'interns', kind: 'book', line: { text: '3 internships: St. Charles Parish · RoyOMartin · BCBS' },
+      card: `<div class="cover"><div class="orgs"><div><b>St. Charles Parish</b><span>Emergency management intern · 2025</span></div><div><b>RoyOMartin</b><span>Software engineering intern · 2026</span></div><div><b>Blue Cross Blue Shield</b><span>Incoming data science intern · Spring 2027</span></div></div></div>` +
+        meta('interns · book move', '3 internships', 'Emergency management, a production MQTT feed and MCP server, and incoming predictive modeling.', [], link('r', 'go'))},
+    { label: 'seeking', kind: 'best', line: { text: 'Summer 2027 internship', metric: 'Open' },
       card: `<div class="cover"><div class="big">Summer 2027<small>OPEN TO INTERNSHIPS</small></div></div>` +
         meta('seeking · best move', 'Looking for a Summer 2027 internship', 'SWE, data engineering, data science or ML roles.', [], link('r', 'go') + link('l') + link('c'))},
-    { label: 'formula sae', kind: 'good', line: { text: "built the team's telemetry pipeline", metric: '2 cars' },
+    { label: 'Formula SAE', kind: 'good', line: { text: "Built the team's telemetry pipeline", metric: '2 cars' },
       card: `<div class="cover">${ART.race}</div>` +
         meta('project · race telemetry', '2 cars, 2 logger formats, 1 pipeline', 'LSU Formula SAE, 2023 combustion car and 2026 electric car.', ['AiM logger: 18 sessions, Oct 7 2023', 'CAN exports: 26 files, Jul 18 2026', 'TimescaleDB → typed FastAPI → Power BI'],
           chips(['Python', 'TimescaleDB', 'FastAPI']) + '<a class="go" href="https://github.com/cordialApple/tiger-racing-telemetry-pipeline" target="_blank" rel="noopener">Case study ↗</a>')},
-    { label: 'battery', kind: 'good', line: { text: 'caught a failing cell early', metric: '84 cells' },
+    { label: 'battery', kind: 'good', line: { text: 'Caught a failing cell early', metric: '84 cells' },
       card: `<div class="cover">${ART.bms}</div>` +
-        meta('project · battery diagnostics', 'Flagged a dying cell a session early', '84-cell pack; z-scores and rank stability across sessions.', ['cell 43 outlier Mar 3, ~0 V Mar 11', 'cells 31 and 67 persistent outliers', 'discharge limit 198 A → 100 A'],
+        meta('project · battery diagnostics', 'Flagged a dying cell a session early', '84-cell pack; z-scores and rank stability across sessions.', ['Cell 43 outlier Mar 3, ~0 V Mar 11', 'Cells 31 and 67 persistent outliers', 'Discharge limit 198 A → 100 A'],
           chips(['Python', 'pandas', 'Jupyter']) + '<a class="go" href="https://github.com/cordialApple/tiger-racing-bms-analysis" target="_blank" rel="noopener">Case study ↗</a>')},
-    { label: 'peekbar', kind: 'best', line: { text: 'made a Windows tool 5.7× faster', metric: '539→95 ms' },
+    { label: 'Peekbar', kind: 'best', line: { text: 'Made a Windows tool 5.7× faster', metric: '539→95 ms' },
       card: `<div class="cover">${ART.peek}</div>` +
-        meta('project · peekbar', 'Tab activation 539 → 95 ms', 'Traced the lag to a UI Automation tree walk; replaced it.', ['5.7× faster median, ETW-traced', 'injection 137 → 20 ms', '24-tab window, 66 clicks, 0 failures'],
+        meta('project · peekbar', 'Tab activation 539 → 95 ms', 'Traced the lag to a UI Automation tree walk; replaced it.', ['5.7× faster median, ETW-traced', 'Injection 137 → 20 ms', '24-tab window, 66 clicks, 0 failures'],
           chips(['C++23', 'Win32', 'ETW']) + '<a class="go" href="https://github.com/cordialApple/Peekbar" target="_blank" rel="noopener">Case study ↗</a>')},
     { label: 'interview', kind: 'excellent', line: { text: 'MCP server + 2 apps on one vault', metric: '19 tools' },
       card: `<div class="cover">${ART.vault}</div>` +

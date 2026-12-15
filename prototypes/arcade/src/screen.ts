@@ -649,6 +649,8 @@ export const GAME_TITLE: Record<GameId, string> = {
 export const COVER_X = [8, 92, 176];
 export const COVER_Y = 50;
 const RESUME_BOX = [178, 202, 68, 18] as const;
+const ERROR_BOX = [36, 72, 184, 96] as const;
+const TEAR_INK = [0x15, 0x28, 0x2c, 0x30];
 const CURVATURE = 0.15;
 const LOGO_INK = [0x38, 0x28, 0x28, 0x27, 0x27, 0x16, 0x16];
 const ARCADE_INK = [0x33, 0x33, 0x23, 0x23, 0x23, 0x13, 0x13];
@@ -789,6 +791,7 @@ export function createScreenSystem(): ScreenSystem {
   let acc = 0;
   let time = 0;
   let power = 0;
+  let errorFrame = -1;
   const avg = new THREE.Color(0, 0, 0);
 
   const renderCover = (i: number, f: number) => {
@@ -856,12 +859,40 @@ export function createScreenSystem(): ScreenSystem {
     return BRIGHT[1 + Math.floor((f - 18) / 6)];
   };
 
+  const drawError = (f: number) => {
+    if (f < 30) {
+      for (let y = 0; y < NES_H; y += 2) {
+        const r = hash2(y, f);
+        if (r < 0.35) fillRect(fb, Math.floor(hash2(f, y) * NES_W) - 64, y, 64 + Math.floor(r * 200), 2, TEAR_INK[(r * 40) & 3]);
+      }
+    }
+    if (f < 10 && f % 4 < 2) return;
+    const [x, y, w, h] = ERROR_BOX;
+    fillRect(fb, x + 4, y + 4, w, h, 0x0f);
+    fillRect(fb, x, y, w, h, 0x10);
+    strokeRect(fb, x, y, w, h, 0x30);
+    fillRect(fb, x + 2, y + 2, w - 4, 12, 0x02);
+    drawText(fb, "ERROR", x + 5, y + 4, 0x30);
+    fillRect(fb, x + w - 14, y + 3, 10, 10, 0x10);
+    drawText(fb, "X", x + w - 13, y + 4, 0x0f);
+    fillRect(fb, x + 10, y + 24, 16, 16, 0x16);
+    drawText(fb, "!", x + 14, y + 29, 0x30);
+    drawText(fb, "INPUT OVERFLOW", x + 34, y + 24, 0x0f);
+    drawText(fb, "HOPPER JAMMED", x + 34, y + 36, 0x0f);
+    if (blinkOn(f * 2)) drawText(fb, "PAYING OUT...", x + 34, y + 52, 0x05);
+    const bx = x + (w - 40) / 2;
+    fillRect(fb, bx, y + h - 22, 40, 14, 0x20);
+    strokeRect(fb, bx, y + h - 22, 40, 14, 0x0f);
+    drawText(fb, "OK", bx + 12, y + h - 19, 0x0f);
+  };
+
   const present = () => {
     let lut = IDENTITY;
     if (state === "off") fb.px.fill(0x0f);
     else if (state === "attract") lut = drawAttract(stateFrame);
     else if (state === "select") lut = drawSelect(stateFrame);
     else lut = drawLaunch(stateFrame);
+    if (errorFrame >= 0) drawError(errorFrame);
 
     let r = 0;
     let g = 0;
@@ -930,9 +961,22 @@ export function createScreenSystem(): ScreenSystem {
       const x = (cx * k * 0.5 + 0.5) * NES_W;
       const y = (0.5 - cy * k * 0.5) * NES_H;
       const inside = (bx: number, by: number, bw: number, bh: number) => x >= bx && x < bx + bw && y >= by && y < by + bh;
+      if (errorFrame >= 0) {
+        const [ex, ey, ew, eh] = ERROR_BOX;
+        return inside(ex + (ew - 40) / 2, ey + eh - 22, 40, 14) ? "ok" : null;
+      }
       if (inside(...RESUME_BOX)) return "resume";
       const i = COVER_X.findIndex((cx0) => inside(cx0 - 3, COVER_Y - 3, COVER_W + 6, COVER_H + 6));
       return i >= 0 ? i : null;
+    },
+    setError(on) {
+      errorFrame = on ? 0 : -1;
+      present();
+    },
+    setGlitch(level) {
+      const k = THREE.MathUtils.clamp(level, 0, 1);
+      material.uniforms.uRgbShift.value = 0.002 + k * 0.012;
+      material.uniforms.uFlicker.value = 0.01 + k * 0.12;
     },
     setPower(p) {
       power = THREE.MathUtils.clamp(p, 0, 1);
@@ -946,6 +990,7 @@ export function createScreenSystem(): ScreenSystem {
       while (acc >= STEP) {
         acc -= STEP;
         stateFrame++;
+        if (errorFrame >= 0) errorFrame++;
         stepped = true;
       }
       if (stepped) present();

@@ -24,11 +24,11 @@
     'bRa8 bNb8 bBc8 bQd8 bKe8 bBf8 bNg8 bRh8 bPa7 bPb7 bPc7 bPd7 bPe7 bPf7 bPg7 bPh7';
 
   const PROJECTS = {
-    race: { label: 'race', text: 'two cars, one pipeline', metric: '18 sessions', kind: 'book' },
-    bms: { label: 'bms', text: 'cell 43 warned a session early', metric: '84 cells', kind: 'good' },
-    peek: { label: 'peekbar', text: 'tab activation rewrite', metric: '539→95 ms', kind: 'best' },
-    mcp: { label: 'interview', text: 'one storage contract', metric: '19 MCP tools', kind: 'excellent' },
-    prod: { label: 'royomartin', text: 'MQTT → SQL Server ingest', metric: 'in production', kind: 'best' },
+    race: { label: 'race', text: 'Two cars, one pipeline', metric: '18 sessions', kind: 'book' },
+    bms: { label: 'BMS', text: 'Cell 43 warned a session early', metric: '84 cells', kind: 'good' },
+    peek: { label: 'Peekbar', text: 'Tab activation rewrite', metric: '539→95 ms', kind: 'best' },
+    mcp: { label: 'interview', text: 'One storage contract', metric: '19 MCP tools', kind: 'excellent' },
+    prod: { label: 'RoyOMartin', text: 'MQTT → SQL Server ingest', metric: 'In production', kind: 'best' },
   };
 
   const h = (tag, cls, html) => {

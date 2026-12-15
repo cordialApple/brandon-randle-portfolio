@@ -1,15 +1,17 @@
 import { ID } from "./data.js";
 
+const BACK = import.meta.env.PROD ? { href: "/", label: "Back to the arcade" } : { href: "./", label: "All racing layouts" };
+
 export function mountIdBar(counterHtml = "") {
   const bar = document.querySelector("[data-idbar]");
   bar.classList.add("idbar");
   bar.setAttribute("aria-label", "Brandon Randle: profile links");
   bar.innerHTML = `
     <div class="id-who">
-      <a class="id-back" href="./" title="All racing layouts" aria-label="All racing layouts">&lt;</a>
+      <a class="id-back" href="${BACK.href}" title="${BACK.label}" aria-label="${BACK.label}">&lt;</a>
       <span class="id-p1" aria-hidden="true">P1</span>
       <span><span class="id-name"><span class="full">BRANDON RANDLE</span><span class="short">${ID.short}</span></span>
-      <span class="id-sub">CS + Math @ LSU · Summer 2027 internship</span></span>
+      <span class="id-sub">CS + Math @ LSU · Software Engineer / Data Scientist · Open: Summer 2027</span></span>
     </div>
     <div class="id-counter" aria-live="polite">${counterHtml}</div>
     <nav class="id-links" aria-label="Profile">
@@ -18,7 +20,7 @@ export function mountIdBar(counterHtml = "") {
       <a class="cv" href="${ID.resume}" target="_blank" rel="noopener"><i aria-hidden="true">CV</i>Résumé</a>
       <a href="mailto:${ID.email}"><i aria-hidden="true">@</i>Contact</a>
     </nav>`;
-  arcadeBridge(bar.querySelector(".id-back"), "◂");
+  arcadeBridge(bar.querySelector(".id-back"), "◂ ARCADE");
   const counter = bar.querySelector(".id-counter");
   return (html) => { counter.innerHTML = html; };
 }
