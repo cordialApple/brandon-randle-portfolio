@@ -5,7 +5,7 @@ export const NES_H = 240;
 export const SCREEN_ASPECT = (NES_W * 8) / 7 / NES_H;
 
 export type GameId = "racing" | "autobattler" | "chess";
-export const GAMES: GameId[] = ["racing", "autobattler", "chess"];
+export const GAMES: GameId[] = ["chess", "autobattler", "racing"];
 
 export type ScreenState = "off" | "attract" | "select" | "launch";
 

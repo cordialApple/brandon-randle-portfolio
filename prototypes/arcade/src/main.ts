@@ -386,7 +386,9 @@ renderer.domElement.addEventListener("pointermove", (e) => {
     renderer.domElement.style.cursor = live ? "pointer" : "default";
   } else if (phase === "attract" || phase === "select") {
     const part = partAt(e.clientX, e.clientY);
-    const live = part !== null && (part !== "screen" || phase === "attract" || screen.pick(hitUv) !== null);
+    const pick = part === "screen" && phase === "select" ? screen.pick(hitUv) : null;
+    if (typeof pick === "number") wall.setHover(wall.links.find((l) => l.action.kind === "game" && l.action.game === GAMES[pick]) ?? null);
+    const live = part !== null && (part !== "screen" || phase === "attract" || pick !== null);
     renderer.domElement.style.cursor = live ? "pointer" : "default";
   }
 });

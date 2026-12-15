@@ -33,9 +33,9 @@ const WALL_LEFT = -WALL_W / 2;
 
 const LINKS: { id: string; label: string; sub: string; action: BrickAction; x: number; row: number; accent: string }[] = [
   { id: "seeking", label: "SEEKING", sub: "SUMMER 2027 OPPORTUNITIES", action: { kind: "url", href: "mailto:brandon.randle1@lsu.edu?subject=Summer%202027%20opportunity" }, x: -1.5, row: 9, accent: "#F8B800" },
-  { id: "experience", label: "EXPERIENCE", sub: "GRAND PRIX 68", action: { kind: "game", game: "racing" }, x: -1.5, row: 7, accent: "#2E9BFF" },
+  { id: "experience", label: "EXPERIENCE", sub: "GRAND PRIX 68", action: { kind: "game", game: "racing" }, x: -1.5, row: 3, accent: "#2E9BFF" },
   { id: "projects", label: "PROJECTS", sub: "FULL STACK TACTICS", action: { kind: "game", game: "autobattler" }, x: -1.5, row: 5, accent: "#2E9BFF" },
-  { id: "overview", label: "OVERVIEW", sub: "CHECKMATE", action: { kind: "game", game: "chess" }, x: -1.5, row: 3, accent: "#2E9BFF" },
+  { id: "overview", label: "OVERVIEW", sub: "CHECKMATE", action: { kind: "game", game: "chess" }, x: -1.5, row: 7, accent: "#2E9BFF" },
   { id: "resume", label: "RÉSUMÉ", sub: "PDF", action: { kind: "url", href: "/resume/brandon-randle-resume.pdf" }, x: 1.45, row: 9, accent: "#FF5CB1" },
   { id: "linkedin", label: "LINKEDIN", sub: "brandon-randle-link", action: { kind: "url", href: "https://www.linkedin.com/in/brandon-randle-link/" }, x: 1.45, row: 7, accent: "#FF5CB1" },
   { id: "github", label: "GITHUB", sub: "cordialApple", action: { kind: "url", href: "https://github.com/cordialApple" }, x: 1.45, row: 5, accent: "#FF5CB1" },
@@ -141,6 +141,26 @@ function brickCenter(x: number, row: number) {
   return new THREE.Vector2(WALL_LEFT + (col + 0.5) * PITCH_X + off, (row + 0.5) * PITCH_Y);
 }
 
+function makeHalo(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 128;
+  const g = c.getContext("2d")!;
+  g.filter = "blur(14px)";
+  g.fillStyle = "#fff";
+  g.beginPath();
+  g.roundRect(46, 34, 164, 60, 10);
+  g.fill();
+  g.filter = "blur(4px)";
+  g.globalAlpha = 0.9;
+  g.strokeStyle = "#fff";
+  g.lineWidth = 6;
+  g.beginPath();
+  g.roundRect(52, 40, 152, 48, 6);
+  g.stroke();
+  return new THREE.CanvasTexture(c);
+}
+
 function makeLinkFace(label: string, sub: string, accent: string, anisotropy: number) {
   const W = 512;
   const H = Math.round((W * (PITCH_Y - MORTAR)) / (PITCH_X - MORTAR));
@@ -217,6 +237,9 @@ export function createBrickWall(renderer: THREE.WebGLRenderer): BrickWall {
   }
 
   const side = new THREE.MeshStandardMaterial({ color: "#1d1432", roughness: 0.85 });
+  const haloMap = makeHalo();
+  const haloGeo = new THREE.PlaneGeometry(PITCH_X * 1.7, PITCH_Y * 2.6);
+  const halos = new Map<THREE.Object3D, THREE.MeshBasicMaterial>();
   const links: LinkBrick[] = LINKS.map((l) => {
     const { map, emissiveMap } = makeLinkFace(l.label, l.sub, l.accent, anisotropy);
     const face = new THREE.MeshStandardMaterial({
@@ -235,7 +258,14 @@ export function createBrickWall(renderer: THREE.WebGLRenderer): BrickWall {
     mesh.position.set(c.x, c.y, WALL_Z + IDLE_Z);
     mesh.userData.glow = IDLE_GLOW;
     mesh.userData.z = IDLE_Z;
-    group.add(mesh);
+    const halo = new THREE.Mesh(
+      haloGeo,
+      new THREE.MeshBasicMaterial({ map: haloMap, color: l.accent, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+    );
+    halo.position.set(c.x, c.y, WALL_Z + 0.004);
+    halo.raycast = () => {};
+    group.add(mesh, halo);
+    halos.set(mesh, halo.material);
     return { id: l.id, label: l.label, action: l.action, mesh };
   });
 
@@ -262,6 +292,8 @@ export function createBrickWall(renderer: THREE.WebGLRenderer): BrickWall {
         mat.emissiveIntensity += ((on ? HOVER_GLOW : IDLE_GLOW) - mat.emissiveIntensity) * k;
         const z = WALL_Z + (on ? HOVER_Z : IDLE_Z);
         l.mesh.position.z += (z - l.mesh.position.z) * k;
+        const halo = halos.get(l.mesh)!;
+        halo.opacity += ((on ? 1 : 0) - halo.opacity) * k;
       }
     },
   };
