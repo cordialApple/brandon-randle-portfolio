@@ -271,11 +271,11 @@ function createPlateArt(): THREE.CanvasTexture {
   g.font = "bold 30px ui-monospace, Menlo, Consolas, monospace";
   g.fillText("CS + MATH @ LSU  ·  DATA ENGINEERING / BACKEND", W / 2, H * 0.53);
 
-  const keys: [string, string][] = [["◀ ▶", "SELECT"], ["ENTER", "START"], ["↓", "RÉSUMÉ"], ["ESC", "BACK"]];
-  g.font = "bold 24px ui-monospace, Menlo, Consolas, monospace";
-  const slot = (W - 120) / keys.length;
+  const keys: [string, string][] = [["◀ ▶", "SELECT"], ["ENTER", "START"], ["↓", "RÉSUMÉ"]];
+  g.font = "bold 26px ui-monospace, Menlo, Consolas, monospace";
+  const slot = (W - 240) / keys.length;
   keys.forEach(([k, label], i) => {
-    const cx = 60 + slot * (i + 0.5);
+    const cx = 120 + slot * (i + 0.5);
     const y = H * 0.78;
     const kw = g.measureText(k).width + 22;
     const lw = g.measureText(label).width;
