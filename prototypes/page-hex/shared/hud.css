@@ -86,23 +86,31 @@ button { font: inherit; color: inherit; }
 .links a.primary:hover { background: #5be3fa; }
 
 @media (max-width: 760px) {
-  .idbar .slot { display: none; }
-  .links a span { display: none; }
-  .links a { padding: 0; width: 38px; justify-content: center; }
-  .links a i { width: auto; height: auto; background: none; font-size: 11px; }
-}
-@media (max-width: 480px) {
   :root { --bar-h: 56px; }
-  .idbar { gap: 8px; padding: 0 10px; }
-  .idbar .back { padding: 8px 2px; font-size: 0; }
-  .idbar .back::before { content: "◂"; font-size: 14px; }
+  .idbar { gap: 6px; padding: 0 8px; }
+  .idbar .slot { display: none; }
+  .idbar .back { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin-left: -6px; padding: 0; font-size: 0; }
+  .idbar .back::before { content: "\25C2"; font-size: 20px; color: var(--ink-2); }
   .plate { flex: 1 1 auto; gap: 8px; }
   .plate .who .school { display: none; }
-  .plate .portrait { width: 34px; height: 34px; }
-  .plate .who b { font-size: 14px; }
-  .plate .who span { font-size: 9.5px; }
-  .links { gap: 4px; }
-  .links a { width: 36px; height: 34px; }
+  .plate .portrait { width: 32px; height: 32px; }
+  .plate .who b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+  .plate .who span { font-size: 11px; letter-spacing: 0; }
+  .links { gap: 2px; }
+  .links a span { display: none; }
+  .links a { padding: 0; width: 40px; height: 40px; justify-content: center; }
+  .links a i { width: auto; height: auto; background: none; font-size: 11px; }
+}
+@media (max-width: 400px) {
+  .idbar { gap: 4px; }
+  .plate { gap: 6px; }
+  .plate .portrait { width: 28px; height: 28px; }
+  .plate .who b { font-size: 13.5px; }
+  .links a { width: 38px; }
+}
+@media (max-width: 339px) {
+  .plate .portrait { display: none; }
+  .links a { width: 36px; height: 36px; }
 }
 
 .badge { display: inline-block; flex: none; }

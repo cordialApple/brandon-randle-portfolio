@@ -92,19 +92,44 @@
   @media (max-width: 1180px) { .stage { grid-template-columns: 340px minmax(0, 1fr) 330px; } .trait .nm { font-size: 15px; } .trait .bp { display: none; } .sg { grid-template-columns: minmax(0, 1fr); gap: 3px; } .sg .gl { padding-top: 2px; } }
   @media (max-width: 860px) {
     body { overflow: auto; }
+    .idbar .back { white-space: nowrap; flex: none; }
     .stage { position: static; display: flex; flex-direction: column; padding-top: var(--bar-h); }
     .tp { padding: 12px 10px 6px; overflow: visible; }
-    .trait { grid-template-columns: auto auto 1fr; padding: 5px 8px; }
+    .eyebrow { font-size: 11px; }
+    .fight { height: 44px; padding: 0 16px 0 14px; }
+    .trait { grid-template-columns: auto auto 1fr; padding: 5px 8px; min-height: 46px; }
     .trait .badge { width: 30px !important; height: 34.5px !important; }
     .trait .nm { font-size: 15px; }
     .trait .bl { display: none !important; }
     .stage > * { min-width: 0; }
-    .sg { grid-template-columns: minmax(0, 1fr); gap: 3px; }
-    .sg .gl { padding-top: 2px; }
+    .sg { grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 6px 0; }
+    .sg .gl { padding-top: 2px; font-size: 10px; }
+    .sg .cl { gap: 6px; }
+    .chip { height: 34px; padding: 0 6px 0 10px; font-size: 13px; }
+    .chip i { font-size: 11px; padding: 4px 5px; }
     .skh span:last-child { display: none; }
     .tp .foot { display: none; }
-    .arena { height: 40svh; min-height: 260px; order: -1; }
+    .arena { height: clamp(220px, min(38svh, 68vw), 440px); order: -1; }
+    .banner { white-space: normal; text-align: center; line-height: 1.5; width: max-content; max-width: calc(100% - 20px); }
+    .victory { font-size: clamp(30px, 9vw, 44px); }
+    .victory.final { font-size: clamp(40px, 12vw, 64px); }
     .roster { margin: 0 10px 20px; overflow: visible; }
+    .roster, .uitem { scroll-margin-top: calc(var(--bar-h) + 8px); }
+    .sk { font-size: 11px; padding: 5px 7px; }
+    .uitem .m { font-size: 12px; }
+    .cta { padding: 13px 16px; }
+    .won .wl a { min-height: 44px; }
+  }
+  @media (max-width: 420px) {
+    .won .wl { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+    body { overflow: auto; }
+    .stage { position: static; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; padding-top: var(--bar-h); }
+    .tp { grid-column: 1; grid-row: 1; overflow: visible; }
+    .roster { grid-column: 1; grid-row: 2; margin: 0 10px 20px; overflow: visible; }
+    .roster, .uitem { scroll-margin-top: calc(var(--bar-h) + 8px); }
+    .arena, .arena.board { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: var(--bar-h); height: calc(100svh - var(--bar-h)); order: 0; }
   }
 </style>
 </head>
@@ -131,6 +156,8 @@
   const STEP = reducedMotion ? 4200 : 2800;
   const SWORD = `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M13 1h2v2l-7 7-2-2zM3 9l4 4-1 1-1-1-2 2-1-1 2-2-1-1z"/></svg>`;
   let cur = 0, openUnit = null, skill = null, board = null, fight = null;
+  const stacked = matchMedia("(max-width: 860px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape)");
+  const reveal = () => { if (stacked.matches) (roster.querySelector(".uitem.on") || roster).scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" }); };
 
   tp.innerHTML = `
     <div class="dhead"><span class="eyebrow">DISCIPLINES</span><button class="fight" id="fight" aria-pressed="false">${SWORD}<span>FIGHT</span></button></div>
@@ -174,8 +201,9 @@
       units: ALL, rows: 4, labels: "hover",
       onPick: id => {
         const has = t => t.units.some(u => u.id === id);
-        if (skill && ALL.find(u => u.id === id).skills.includes(skill)) return setSkill(skill, id);
-        setTrait(has(order[cur]) ? cur : order.findIndex(has), id);
+        if (skill && ALL.find(u => u.id === id).skills.includes(skill)) setSkill(skill, id);
+        else setTrait(has(order[cur]) ? cur : order.findIndex(has), id);
+        reveal();
       },
     });
   }
@@ -322,13 +350,13 @@
   rows.forEach(b => {
     b.onmouseenter = () => { if (!fight) board.highlight(order[+b.dataset.n].units.map(u => u.id)); };
     b.onmouseleave = () => { if (!fight) skill ? setSkill(skill, openUnit) : board.highlight(order[cur].units.map(u => u.id)); };
-    b.onclick = () => setTrait(+b.dataset.n);
+    b.onclick = () => { setTrait(+b.dataset.n); reveal(); };
   });
   chips.forEach(c => {
     const k = c.dataset.s;
     c.onmouseenter = () => { if (!fight) board.highlight(ALL.filter(u => u.skills.includes(k)).map(u => u.id)); };
     c.onmouseleave = () => { if (!fight) board.highlight((skill ? ALL.filter(u => u.skills.includes(skill)) : order[cur].units).map(u => u.id)); };
-    c.onclick = () => skill === k ? setTrait(cur) : setSkill(k);
+    c.onclick = () => { skill === k ? setTrait(cur) : setSkill(k); reveal(); };
   });
 
   addEventListener("keydown", e => {
@@ -345,7 +373,7 @@
       skill ? setSkill(skill, next) : setTrait(cur, next);
     }
   });
-  if (matchMedia("(min-width: 861px)").matches) wheelStepper(arena, d => { if (!fight) setTrait(cur + d); }, 300);
+  if (!stacked.matches) wheelStepper(arena, d => { if (!fight) setTrait(cur + d); }, 300);
 
   normalBoard();
   const q = new URLSearchParams(location.search);
