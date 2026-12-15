@@ -961,6 +961,10 @@ export function createScreenSystem(): ScreenSystem {
       const x = (cx * k * 0.5 + 0.5) * NES_W;
       const y = (0.5 - cy * k * 0.5) * NES_H;
       const inside = (bx: number, by: number, bw: number, bh: number) => x >= bx && x < bx + bw && y >= by && y < by + bh;
+      if (errorFrame >= 0) {
+        const [ex, ey, ew, eh] = ERROR_BOX;
+        return inside(ex + (ew - 40) / 2, ey + eh - 22, 40, 14) ? "ok" : null;
+      }
       if (inside(...RESUME_BOX)) return "resume";
       const i = COVER_X.findIndex((cx0) => inside(cx0 - 3, COVER_Y - 3, COVER_W + 6, COVER_H + 6));
       return i >= 0 ? i : null;

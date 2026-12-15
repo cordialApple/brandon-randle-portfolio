@@ -203,35 +203,40 @@ function insertCoin() {
 
 const OVERLOAD = 10;
 let heat = 0;
+let exits: THREE.Vector3[] = [];
 function mash(i?: number) {
   if (i === undefined) cabinet.flashCoin();
   else cabinet.pressButton(i);
   if (phase !== "attract" && phase !== "select") return;
+  exits = cabinet.coinExits.map((v) => cabinet.group.localToWorld(v.clone()));
+  coins.drop(exits[Math.floor(Math.random() * exits.length)]);
   heat += 1;
   if (heat >= OVERLOAD) overload();
 }
 
 let jackpotT = -1;
 let jackpotResume: Phase = "select";
-let exits: THREE.Vector3[] = [];
+let awaitingOk = false;
 function overload() {
   jackpotResume = phase;
   phase = "jackpot";
   jackpotT = 0;
   screen.setError(true);
-  exits = cabinet.coinExits.map((v) => cabinet.group.localToWorld(v.clone()));
-  coins.clear();
 }
 
-const JACKPOT_END = 7.5;
+function dismissError() {
+  if (!awaitingOk) return;
+  awaitingOk = false;
+  screen.setError(false);
+  heat = 0;
+  phase = jackpotResume;
+}
+
+const JACKPOT_END = 6;
 const JACKPOT_CUES: [number, () => void][] = [
-  [0.7, () => { goTo("jackpot", 1.1); coins.drop(exits[0]); }],
-  [2, () => coins.jackpot(exits, 120)],
-  [JACKPOT_END, () => {
-    screen.setError(false);
-    heat = 0;
-    goTo("front", 1.4, () => (phase = jackpotResume));
-  }],
+  [0.7, () => goTo("jackpot", 1.1)],
+  [1.6, () => coins.jackpot(exits, 120)],
+  [JACKPOT_END, () => goTo("front", 1.4, () => (awaitingOk = true))],
 ];
 
 function stepJackpot(dt: number) {
@@ -305,7 +310,10 @@ addEventListener("keydown", (e) => {
   else if (e.key === "ArrowDown") screen.setResumeFocus(true);
   else if (e.key === "ArrowUp") screen.setResumeFocus(false);
   else if (e.key === "r" || e.key === "R") openResume();
-  else if (e.key === "Enter" || e.key === " ") start();
+  else if (e.key === "Enter" || e.key === " ") {
+    if (awaitingOk) dismissError();
+    else start();
+  }
 });
 back.addEventListener("click", exitGame);
 
@@ -370,7 +378,10 @@ renderer.domElement.addEventListener("pointermove", (e) => {
     return;
   }
   renderer.domElement.style.cursor = "default";
-  if (phase === "attract" || phase === "select") {
+  if (awaitingOk) {
+    const live = partAt(e.clientX, e.clientY) === "screen" && screen.pick(hitUv) === "ok";
+    renderer.domElement.style.cursor = live ? "pointer" : "default";
+  } else if (phase === "attract" || phase === "select") {
     const part = partAt(e.clientX, e.clientY);
     const live = part !== null && (part !== "screen" || phase === "attract" || screen.pick(hitUv) !== null);
     renderer.domElement.style.cursor = live ? "pointer" : "default";
@@ -379,7 +390,7 @@ renderer.domElement.addEventListener("pointermove", (e) => {
 function pickOnScreen() {
   const hit = screen.pick(hitUv);
   if (hit === "resume") return openResume();
-  if (hit === null) return;
+  if (typeof hit !== "number") return;
   screen.select(hit);
   start();
 }
@@ -389,6 +400,10 @@ renderer.domElement.addEventListener("click", (e) => {
   if (brick) return useBrick(brick);
   if (phase === "establish") return begin();
   const part = partAt(e.clientX, e.clientY);
+  if (phase === "jackpot") {
+    if (part === "screen" && screen.pick(hitUv) === "ok") dismissError();
+    return;
+  }
   if (part === "coin") {
     if (phase === "attract") insertCoin();
     mash();
@@ -452,7 +467,7 @@ function tick(dt: number) {
   stepJackpot(dt);
   coins.update(dt);
   if (phase !== "jackpot") heat = Math.max(0, heat - dt * 0.8);
-  screen.setGlitch(phase === "jackpot" ? 0.6 : heat / OVERLOAD);
+  screen.setGlitch(phase === "jackpot" ? (awaitingOk ? 0.15 : 0.6) : heat / OVERLOAD);
 
   screen.averageColor(tmpColor);
   env.setScreenLight(tmpColor, 5.5 * power);

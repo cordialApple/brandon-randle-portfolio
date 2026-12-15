@@ -22,11 +22,11 @@ export function createCoinShower(scene: THREE.Scene) {
   const q = new THREE.Quaternion();
   const one = new THREE.Vector3(1, 1, 1);
 
-  function spawn(at: THREE.Vector3, power: number) {
+  function spawn(at: THREE.Vector3, up: number, out: number) {
     if (coins.length >= MAX) coins.shift();
     coins.push({
       p: at.clone(),
-      v: new THREE.Vector3((Math.random() - 0.5) * 0.5, 0.2 + Math.random() * 0.6, 0.5 + Math.random() * power),
+      v: new THREE.Vector3((Math.random() - 0.5) * 0.5, up * (0.8 + Math.random() * 0.4), out * (0.6 + Math.random() * 0.8)),
       rot: new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6),
       spin: new THREE.Vector3((Math.random() - 0.5) * 30, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 30),
       rest: false,
@@ -35,7 +35,7 @@ export function createCoinShower(scene: THREE.Scene) {
 
   return {
     drop(at: THREE.Vector3) {
-      spawn(at, 0.3);
+      spawn(at, 1.7, 0.8);
     },
     jackpot(exits: THREE.Vector3[], count: number) {
       for (let i = 0; i < count; i++) queue.push(exits[i % exits.length]);
@@ -47,7 +47,7 @@ export function createCoinShower(scene: THREE.Scene) {
     update(dt: number) {
       emitT -= dt;
       while (queue.length && emitT <= 0) {
-        spawn(queue.shift()!, 1.4);
+        spawn(queue.shift()!, 0.5, 1.4);
         emitT += 0.035;
       }
       if (!queue.length) emitT = Math.max(emitT, 0);

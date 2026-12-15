@@ -24,7 +24,7 @@ export interface Cabinet {
   update(dt: number): void;
 }
 
-export type ScreenPick = number | "resume" | null;
+export type ScreenPick = number | "resume" | "ok" | null;
 
 export interface ScreenSystem {
   canvas: HTMLCanvasElement;
