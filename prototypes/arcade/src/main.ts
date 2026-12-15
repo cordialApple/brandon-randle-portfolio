@@ -4,10 +4,11 @@ import { createScreenSystem, GAME_TITLE, LAUNCH_MS } from "./screen";
 import { GAMES, type GameId } from "./contracts";
 import { createEnvironment } from "./environment";
 import { createBrickWall, type LinkBrick } from "./brickwall";
+import { createCoinShower } from "./coins";
 import { NES_H, NES_W } from "./contracts";
 
-type Shot = "establish" | "front" | "dive";
-type Phase = "establish" | "gliding" | "attract" | "select" | "launching" | "diving" | "inside" | "returning";
+type Shot = "establish" | "front" | "dive" | "jackpot";
+type Phase = "establish" | "gliding" | "attract" | "select" | "launching" | "diving" | "inside" | "returning" | "jackpot";
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const app = document.getElementById("app")!;
@@ -28,6 +29,7 @@ cabinet.screen.material = screen.material;
 const env = createEnvironment(renderer, scene, camera, cabinet);
 const wall = createBrickWall(renderer);
 scene.add(wall.group);
+const coins = createCoinShower(scene);
 
 cabinet.group.updateMatrixWorld(true);
 const screenCenter = new THREE.Vector3();
@@ -52,6 +54,13 @@ function pose(shot: Shot): Pose {
     return {
       pos: new THREE.Vector3(1.55, 1.55, 3.9),
       look: new THREE.Vector3(0, 0.95, 0),
+      up: new THREE.Vector3(0, 1, 0),
+    };
+  }
+  if (shot === "jackpot") {
+    return {
+      pos: new THREE.Vector3(0.55, 0.95, 2.35),
+      look: new THREE.Vector3(0, 0.55, 0.4),
       up: new THREE.Vector3(0, 1, 0),
     };
   }
@@ -182,7 +191,6 @@ function insertCoin() {
     return;
   }
   if (phase !== "attract") return;
-  cabinet.setCoinLight(false);
   screen.setState("select");
   phase = "select";
   preloadGames();
@@ -191,6 +199,46 @@ function insertCoin() {
     pendingGame = null;
     start();
   }
+}
+
+const OVERLOAD = 12;
+let heat = 0;
+function mash(i: number) {
+  cabinet.pressButton(i);
+  if (phase !== "attract" && phase !== "select") return;
+  heat += 1;
+  if (heat >= OVERLOAD) overload();
+}
+
+let jackpotT = -1;
+let jackpotResume: Phase = "select";
+let exits: THREE.Vector3[] = [];
+function overload() {
+  jackpotResume = phase;
+  phase = "jackpot";
+  jackpotT = 0;
+  screen.setError(true);
+  exits = cabinet.coinExits.map((v) => cabinet.group.localToWorld(v.clone()));
+  coins.clear();
+}
+
+const JACKPOT_END = 7.5;
+const JACKPOT_CUES: [number, () => void][] = [
+  [0.7, () => { goTo("jackpot", 1.1); coins.drop(exits[0]); }],
+  [2, () => coins.jackpot(exits, 120)],
+  [JACKPOT_END, () => {
+    screen.setError(false);
+    heat = 0;
+    goTo("front", 1.4, () => (phase = jackpotResume));
+  }],
+];
+
+function stepJackpot(dt: number) {
+  if (jackpotT < 0) return;
+  const prev = jackpotT;
+  jackpotT += reducedMotion ? 10 : dt;
+  for (const [t, cue] of JACKPOT_CUES) if (prev < t && jackpotT >= t) cue();
+  if (jackpotT >= JACKPOT_END) jackpotT = -1;
 }
 
 function move(dir: -1 | 1) {
@@ -343,6 +391,7 @@ renderer.domElement.addEventListener("click", (e) => {
   if (part === "coin") insertCoin();
   else if (part === "stick") move(e.clientX < innerWidth / 2 ? -1 : 1);
   else if (part === "screen" && phase === "select") pickOnScreen();
+  else if (part === "button1" || part === "button2") mash(Number(part.slice(6)));
   else if (part?.startsWith("button") || part === "screen") start();
 });
 
@@ -397,6 +446,10 @@ function tick(dt: number) {
   screen.update(dt);
   cabinet.update(dt);
   wall.update(dt);
+  stepJackpot(dt);
+  coins.update(dt);
+  if (phase !== "jackpot") heat = Math.max(0, heat - dt * 1.5);
+  screen.setGlitch(phase === "jackpot" ? 0.6 : heat / OVERLOAD);
 
   screen.averageColor(tmpColor);
   env.setScreenLight(tmpColor, 5.5 * power);
@@ -432,6 +485,7 @@ if (import.meta.env.DEV) {
         for (let t = 0; t < seconds; t += 1 / 30) tick(1 / 30);
         clock.getDelta();
       },
+      mash,
     },
   });
 }

@@ -17,6 +17,7 @@ export interface Cabinet {
   coinSlot: THREE.Object3D;
   joystick: THREE.Object3D;
   buttons: THREE.Object3D[];
+  coinExits: THREE.Vector3[];
   setJoystick(dir: -1 | 0 | 1): void;
   pressButton(index: number): void;
   setCoinLight(on: boolean): void;
@@ -38,6 +39,8 @@ export interface ScreenSystem {
   isResumeFocused(): boolean;
   pick(uv: THREE.Vector2): ScreenPick;
   setPower(p: number): void;
+  setError(on: boolean): void;
+  setGlitch(level: number): void;
   update(dt: number): void;
   averageColor(target: THREE.Color): THREE.Color;
 }

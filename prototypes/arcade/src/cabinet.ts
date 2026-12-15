@@ -798,6 +798,7 @@ export function createCabinet(): Cabinet {
     coinSlot,
     joystick,
     buttons,
+    coinExits: mechX.map((x) => new THREE.Vector3(x, doorY + 0.015, 0.27)),
     setJoystick(dir) {
       stick.target = -dir * STICK_MAX;
     },
