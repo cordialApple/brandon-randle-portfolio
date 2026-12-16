@@ -45,6 +45,10 @@ const TALL_ASPECT = 1;
 const COMPACT_BELOW = 500;
 const WALL_HALF_SPAN = 2.05;
 const isTall = () => camera.aspect < TALL_ASPECT;
+const wallHalfView = () => {
+  const { pos } = pose("front");
+  return (pos.z - WALL_Z) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+};
 const wantsCompactWall = (tall: boolean) => tall || innerHeight < COMPACT_BELOW;
 
 function frontDistance(look: THREE.Vector3): number {
@@ -517,9 +521,9 @@ addEventListener("resize", () => {
   if (phase === "inside") cur.pos.copy(pose("dive").pos);
   const tall = isTall();
   wall.setCompact(wantsCompactWall(tall));
+  wall.setLayout(tall, wallHalfView());
   if (tall === tallLayout) return;
   tallLayout = tall;
-  wall.setLayout(tall);
   if (phase === "establish" || phase === "attract" || phase === "select") {
     const p = pose(phase === "establish" ? "establish" : "front");
     cur.pos.copy(p.pos);
@@ -530,8 +534,8 @@ addEventListener("resize", () => {
 });
 env.resize(innerWidth, innerHeight);
 let tallLayout = isTall();
-wall.setLayout(tallLayout);
 wall.setCompact(wantsCompactWall(tallLayout));
+wall.setLayout(tallLayout, wallHalfView());
 wall.setBreath(TOUCH);
 
 screen.setState("attract");

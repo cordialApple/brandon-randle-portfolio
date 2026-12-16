@@ -371,7 +371,7 @@ export function createEnvironment(
     radius: 0.85,
     levels: TOUCH ? 6 : 8,
   });
-  const vignette = new VignetteEffect({ offset: 0.32, darkness: 0.5 });
+  const vignette = new VignetteEffect({ offset: 0.32, darkness: TOUCH ? 0.28 : 0.5 });
   const noise = new NoiseEffect({ premultiply: true });
   noise.blendMode.opacity.value = 0.04;
   const toneMapping = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
