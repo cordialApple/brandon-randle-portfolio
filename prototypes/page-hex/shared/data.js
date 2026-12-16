@@ -14,8 +14,6 @@ export const ME = {
   },
 };
 
-const TIERS = [[2, "bronze"], [3, "silver"], [4, "gold"]];
-
 export const DISCIPLINES = {
   fullstack: {
     name: "Full-Stack", color: "#2E9BFF", class: "knight",
@@ -43,7 +41,6 @@ export const DISCIPLINES = {
     icon: ["..1..", "1.1.1", ".111.", "1.1.1", "..1.."],
   },
 };
-for (const d of Object.values(DISCIPLINES)) d.tiers = TIERS;
 export const TRAITS = DISCIPLINES;
 export const DISC_ORDER = ["fullstack", "dataeng", "datasci", "systems", "ai"];
 
@@ -188,6 +185,10 @@ export const caseUrl = (u) => (u.case ? `${CASE_ORIGIN}/work/${u.case}` : u.href
 
 export const ALL = [...UNITS, ...BENCH];
 for (const u of ALL) u.traits = u.disc;
+for (const k of DISC_ORDER) {
+  const count = ALL.filter(u => u.disc.includes(k)).length;
+  DISCIPLINES[k].tiers = [[count - 2, "bronze"], [count - 1, "silver"], [count, "gold"]].filter(([at]) => at > 0);
+}
 export const byId = id => ALL.find(u => u.id === id);
 
 function traitTier(key, count) {
