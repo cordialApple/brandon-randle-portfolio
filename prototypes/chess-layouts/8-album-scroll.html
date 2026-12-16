@@ -6,16 +6,12 @@
 <title>08 · Move list, album flip</title>
 <link rel="stylesheet" href="shared/chess.css">
 <style>
-  html { scroll-snap-type: y proximity; }
   .track { position: relative; }
-  .snaps { position: absolute; inset: 0; pointer-events: none; }
-  .snaps i { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; }
-  .sticky { position: sticky; top: var(--hdr); height: calc(100vh - var(--hdr)); display: grid; grid-template-columns: auto minmax(360px, 470px); justify-content: center; align-items: center; gap: 56px; padding: 0 24px; overflow: hidden; }
-  .sticky::before { content: ''; position: absolute; right: 6%; top: 12%; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, rgba(110, 186, 213, .16), rgba(138, 126, 200, .08) 55%, transparent); pointer-events: none; }
+  .sticky { position: sticky; top: var(--hdr); height: calc(100vh - var(--hdr)); display: grid; grid-template-columns: auto minmax(360px, 620px); justify-content: center; align-items: center; gap: 48px; padding: 0 24px; overflow: hidden; }
   .sticky .cb { --size: min(calc(100vh - 150px), calc(100vw - 640px), 620px); }
   #board { order: -1; }
-  .lv { position: relative; height: 100%; overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 7%, #000 88%, transparent); mask: linear-gradient(transparent, #000 7%, #000 88%, transparent); }
-  .ml { list-style: none; margin: 0; padding: 0; position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  .lv { --side: 32px; position: relative; height: 100%; margin: 0 calc(var(--side) * -1); overflow: hidden; background: radial-gradient(closest-side, rgba(110, 186, 213, .10), transparent) 50% 40% / 100% 620px no-repeat; -webkit-mask: linear-gradient(transparent, #000 7%, #000 88%, transparent); mask: linear-gradient(transparent, #000 7%, #000 88%, transparent); }
+  .ml { list-style: none; margin: 0; padding: 0; position: absolute; left: var(--side); right: var(--side); top: 0; will-change: transform; }
   .row { --c: var(--book); }
   .hd { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 30px 52px 1fr auto; align-items: center; width: 100%; height: 40px; padding: 0 12px; border-radius: 6px; font: 13px/1 var(--mono); color: var(--ink); transition: background var(--dur) var(--ease); }
   .hd:hover { background: rgba(138, 126, 200, .12); }
@@ -30,38 +26,39 @@
   .mini svg { width: 74%; height: 74%; fill: #fff; }
   .bd { height: 0; overflow: hidden; }
   .glass {
-    margin: 4px 0 14px; padding: 14px; border-radius: 14px; transform-origin: 50% 0;
-    background: linear-gradient(150deg, rgba(170, 222, 255, .20), rgba(110, 186, 213, .08) 45%, rgba(138, 126, 200, .10));
-    border: 1px solid rgba(178, 228, 255, .42);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 40px rgba(110, 186, 213, .10), 0 18px 50px rgba(0, 0, 0, .45);
-    backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+    margin: 6px 0 18px; padding: 20px; border-radius: 20px; transform-origin: 50% 0;
+    background: linear-gradient(150deg, rgba(214, 236, 255, .20), rgba(120, 150, 190, .10) 45%, rgba(170, 160, 230, .14)), rgba(26, 34, 52, .9);
+    border: 1px solid rgba(214, 236, 255, .34); border-top-color: rgba(255, 255, 255, .62); border-left-color: rgba(255, 255, 255, .46);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .30), inset 0 -18px 40px rgba(178, 228, 255, .05), 0 10px 24px rgba(0, 0, 0, .28);
   }
-  .cover { position: relative; height: 150px; border-radius: 9px; overflow: hidden; background: linear-gradient(160deg, rgba(14, 30, 44, .75), rgba(26, 22, 44, .8)); border: 1px solid rgba(178, 228, 255, .18); display: grid; place-items: center; }
+  .deck { position: absolute; z-index: 5; pointer-events: none; isolation: isolate; }
+  .deck i { position: absolute; inset: 0; border-radius: 20px; border: 1px solid rgba(214, 236, 255, .40); background: linear-gradient(150deg, rgba(214, 236, 255, .24), rgba(120, 150, 190, .12) 45%, rgba(170, 160, 230, .18)), rgba(24, 30, 48, .62); backdrop-filter: blur(20px) saturate(170%); -webkit-backdrop-filter: blur(20px) saturate(170%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 30px rgba(0, 0, 0, .45); }
+  .cover { position: relative; height: 190px; border-radius: 12px; overflow: hidden; background: rgba(14, 18, 36, .30); border: 1px solid rgba(214, 236, 255, .20); display: grid; place-items: center; }
   .cover svg { width: 100%; height: 100%; display: block; }
-  .cover .big { text-align: center; font: 700 44px/1 system-ui, "Segoe UI", sans-serif; letter-spacing: -.02em; color: #DDF4FF; text-shadow: 0 0 24px rgba(110, 186, 213, .55); }
-  .cover .big small { display: block; font: 500 11px/1 var(--mono); letter-spacing: .14em; color: var(--cyan); margin-top: 10px; text-shadow: none; }
-  .cover.who { grid-template-columns: 112px 1fr; gap: 16px; justify-content: start; padding: 0 18px; }
-  .cover.who img { width: 112px; height: 112px; object-fit: cover; object-position: 50% 18%; border-radius: 8px; border: 1px solid rgba(178, 228, 255, .45); }
-  .cover.who b { display: block; font: 700 24px/1.1 system-ui, "Segoe UI", sans-serif; color: #fff; }
-  .cover.who span { display: block; margin-top: 8px; color: var(--cyan); font-size: 11.5px; line-height: 1.5; }
-  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; height: 100%; padding: 8px; }
-  .tiles div { border-radius: 6px; background: rgba(110, 186, 213, .10); border: 1px solid rgba(178, 228, 255, .16); padding: 9px 10px; display: flex; flex-direction: column; justify-content: space-between; }
-  .tiles b { font: 600 13.5px/1.1 system-ui, "Segoe UI", sans-serif; color: #E6F6FF; }
-  .tiles span { font-size: 10.5px; color: var(--cyan); line-height: 1.35; }
+  .cover .big { text-align: center; font: 700 56px/1 system-ui, "Segoe UI", sans-serif; letter-spacing: -.02em; color: #DDF4FF; text-shadow: 0 0 24px rgba(110, 186, 213, .55); }
+  .cover .big small { display: block; font: 500 13px/1 var(--mono); letter-spacing: .12em; color: #BFE6F5; margin-top: 12px; text-shadow: none; }
+  .cover.who { grid-template-columns: 144px 1fr; gap: 20px; justify-content: start; justify-items: start; padding: 0 22px; }
+  .cover.who img { width: 144px; height: 144px; object-fit: cover; object-position: 50% 18%; border-radius: 10px; border: 1px solid rgba(178, 228, 255, .45); }
+  .cover.who b { display: block; font: 700 30px/1.1 system-ui, "Segoe UI", sans-serif; color: #fff; }
+  .cover.who span { display: block; margin-top: 8px; color: #BFE6F5; font-size: 14px; line-height: 1.5; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; height: 100%; padding: 10px; }
+  .tiles div { border-radius: 8px; background: rgba(214, 236, 255, .10); border: 1px solid rgba(214, 236, 255, .18); padding: 11px 13px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tiles b { font: 600 17px/1.1 system-ui, "Segoe UI", sans-serif; color: #E6F6FF; }
+  .tiles span { font-size: 12.5px; color: #BFE6F5; line-height: 1.35; }
   .orgs { width: 100%; height: 100%; display: grid; grid-template-rows: repeat(3, 1fr); }
-  .orgs div { display: grid; grid-template-columns: 112px 1fr; align-items: center; padding: 0 16px; border-top: 1px solid rgba(178, 228, 255, .12); }
+  .orgs div { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; padding: 0 18px; border-top: 1px solid rgba(178, 228, 255, .12); }
   .orgs div:first-child { border-top: 0; }
-  .orgs b { font: 700 16px/1 system-ui, "Segoe UI", sans-serif; color: #fff; }
-  .orgs span { font-size: 11.5px; color: var(--cyan); }
-  .meta { padding: 12px 2px 0; }
-  .eyebrow { font-size: 10px; letter-spacing: .12em; color: rgba(207, 239, 255, .6); text-transform: uppercase; }
-  .meta h2 { margin: 6px 0 4px; font: 650 21px/1.15 system-ui, "Segoe UI", sans-serif; color: #fff; }
-  .meta .win { margin: 0; color: #CFEFFF; font-size: 12.5px; }
+  .orgs b { font: 700 18px/1.05 system-ui, "Segoe UI", sans-serif; color: #fff; }
+  .orgs span { font-size: 13.5px; color: #BFE6F5; }
+  .meta { padding: 16px 2px 0; }
+  .eyebrow { font-size: 11px; letter-spacing: .12em; color: rgba(222, 244, 255, .78); text-transform: uppercase; }
+  .meta h2 { margin: 6px 0 4px; font: 650 27px/1.15 system-ui, "Segoe UI", sans-serif; color: #fff; }
+  .meta .win { margin: 0; color: #CFEFFF; font-size: 14.5px; line-height: 1.45; }
   .facts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
-  .facts li { font-size: 11.5px; color: #B9B4CC; padding-left: 12px; position: relative; }
+  .facts li { font-size: 13.5px; color: #DCD8EC; padding-left: 12px; position: relative; }
   .facts li::before { content: ''; position: absolute; left: 0; top: .5em; width: 5px; height: 5px; background: var(--cyan); transform: rotate(45deg); }
   .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-  .go { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 5px; background: #CFEFFF; color: #0E1E2C; font: 600 11.5px/1 var(--mono); text-decoration: none; }
+  .go { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 15px; border-radius: 8px; background: #CFEFFF; color: #0E1E2C; font: 600 13px/1 var(--mono); text-decoration: none; }
   .go:hover { background: #fff; }
   .go.alt { margin-left: 0; background: transparent; color: #CFEFFF; border: 1px solid rgba(178, 228, 255, .45); }
   .bn.intro .bn-b { transition: width 560ms var(--ease); }
@@ -70,13 +67,14 @@
   .cue { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 40; font-size: 11px; color: var(--mute); letter-spacing: .04em; transition: opacity .3s; pointer-events: none; }
   .cue b { color: var(--pig-hi); font-weight: 500; }
   @media (max-width: 1060px) {
-    .sticky { grid-template-columns: auto minmax(300px, 400px); gap: 32px; }
+    .sticky { grid-template-columns: auto minmax(300px, 440px); gap: 28px; }
+    .lv { --side: 20px; }
     .sticky .cb { --size: min(calc(100vh - 150px), calc(100vw - 500px), 560px); }
   }
   @media (max-width: 800px), (orientation: portrait) and (max-width: 1100px) {
-    .sticky { height: calc(100svh - var(--hdr)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: start; justify-items: center; gap: 10px; padding: 10px 12px 0; }
+    .sticky { height: calc(100svh - var(--hdr)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: start; justify-items: center; gap: 10px; padding: 10px 14px 0; }
     .sticky .cb { --size: min(calc(100vw - 44px), 38svh); }
-    .lv { width: 100%; max-width: 480px; -webkit-mask: linear-gradient(#000 90%, transparent); mask: linear-gradient(#000 90%, transparent); }
+    .lv { --side: 14px; width: calc(100% + 28px); max-width: 648px; -webkit-mask: linear-gradient(#000 90%, transparent); mask: linear-gradient(#000 90%, transparent); }
     .foot .go { flex: 1 1 calc(50% - 4px); justify-content: center; }
   }
   @media (max-width: 800px), (orientation: portrait) and (max-width: 1100px), (max-height: 500px) and (orientation: landscape) {
@@ -86,6 +84,10 @@
     .bn-b { max-width: calc(100vw - 96px); text-overflow: ellipsis; }
     .hd .lb, .orgs span, .cover.who span { font-size: 12px; }
     .eyebrow { font-size: 11px; color: rgba(207, 239, 255, .8); }
+    .glass { padding: 16px; }
+    .meta { padding-top: 12px; }
+    .meta .win { font-size: 13.5px; }
+    .tiles b { font-size: 15px; }
     .cover { height: 108px; }
     .cover .big { font-size: 34px; }
     .cover .big small { line-height: 1.3; padding: 0 8px; }
@@ -107,15 +109,24 @@
     .cover.who img { width: 64px; height: 64px; }
     .cover.who { grid-template-columns: 64px minmax(0, 1fr); }
   }
+  @media (orientation: portrait) and (max-width: 800px) and (max-height: 700px) {
+    .sticky .cb { --size: min(calc(100vw - 44px), 29svh); }
+    .glass { padding: 12px; }
+    .orgs div { padding: 4px 12px; }
+    .tiles { padding: 6px; gap: 6px; }
+    .tiles div { padding: 6px 10px; }
+    .meta { padding-top: 8px; }
+    .meta h2 { margin: 3px 0 2px; }
+    .foot { margin-top: 8px; }
+  }
   @media (orientation: portrait) and (max-height: 620px) {
     .sticky .cb { --size: min(calc(100vw - 44px), 30svh); }
     .cover { display: none; }
   }
   @media (max-height: 500px) and (orientation: landscape) {
     .sticky { height: calc(100svh - var(--hdr)); grid-template-columns: auto minmax(0, 440px); grid-template-rows: none; align-items: center; justify-items: stretch; gap: 20px; padding: 8px 16px 0; }
-    .sticky::before { display: none; }
     .sticky .cb { --size: calc(100svh - var(--hdr) - 24px); }
-    .lv { max-width: none; -webkit-mask: linear-gradient(#000 90%, transparent); mask: linear-gradient(#000 90%, transparent); }
+    .lv { --side: 10px; max-width: none; -webkit-mask: linear-gradient(#000 90%, transparent); mask: linear-gradient(#000 90%, transparent); }
     .cover, .bn-b { display: none; }
     .meta { padding-top: 0; }
   }
@@ -134,10 +145,11 @@
     <div class="lv" id="lv"><ol class="ml" id="ml"></ol></div>
     <div id="board"></div>
   </div>
-  <div class="snaps" id="snaps"></div>
 </main>
 <p class="cue" id="cue">Scroll <b>↓</b> · each move opens · <b>↑ ↓</b> step · click a move to jump</p>
 <script src="shared/chess.js"></script>
+<script src="shared/stepper.js"></script>
+<script src="shared/shuffle.js"></script>
 <script>
   const { pub, LINKS } = Identity;
   const link = (key, cls = 'go alt') => { const l = LINKS.find(x => x.key === key); return `<a class="${cls}" href="${l.href}"${l.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${l.label} ↗</a>`; };
@@ -186,7 +198,7 @@
   BEATS.forEach((bt, i) => { bt.ply = bt.result ? LAST : 2 * (i + 1); bt.eval = bt.ply === LAST ? -Infinity : .3 - .7 * (i + 1); });
 
   const glyph = kind => `<i class="mini" style="--c:var(--${kind})"><svg viewBox="0 0 20 20">${Chess.GLYPHS[kind]}</svg></i>`;
-  const ml = document.getElementById('ml'), lv = document.getElementById('lv'), track = document.getElementById('track'), snapsEl = document.getElementById('snaps'), cue = document.getElementById('cue');
+  const ml = document.getElementById('ml'), lv = document.getElementById('lv'), track = document.getElementById('track'), cue = document.getElementById('cue');
   const rows = BEATS.map((bt, i) => {
     const li = document.createElement('li');
     li.className = 'row' + (bt.result ? ' res' : '');
@@ -195,23 +207,21 @@
       ? `<button class="hd"><span class="n"></span><span class="w"></span><span class="bk">${bt.result}</span><span class="lb">${bt.label}</span></button>`
       : `<button class="hd"><span class="n">${i + 1}.</span><span class="w">${MOVES[2 * i][2]}</span><span class="bk">${MOVES[2 * i + 1][2]} ${glyph(bt.kind)}</span><span class="lb">${bt.label}</span></button>`;
     li.insertAdjacentHTML('beforeend', `<div class="bd"><div class="glass">${bt.card}</div></div>`);
-    li.querySelector('.hd').onclick = () => go(i);
+    li.querySelector('.hd').onclick = () => travel(i);
     ml.append(li);
-    snapsEl.append(document.createElement('i'));
     return { li, bd: li.querySelector('.bd'), glass: li.querySelector('.glass'), hd: li.querySelector('.hd') };
   });
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const compact = matchMedia('(max-width: 800px), (orientation: portrait) and (max-width: 1100px), (max-height: 500px) and (orientation: landscape)');
-  let STEP = 0, H0 = 40, nat = [], p = 0, shown = -1, openTimer = 0, queued = false;
+  let STEP = 0, H0 = 40, nat = [], p = 0, shown = -1, openTimer = 0, queued = false, mix = null;
 
   function measure() {
     STEP = Math.round(innerHeight * .6);
-    const stickyH = innerHeight - (compact.matches ? 0 : 54);
-    track.style.height = `${(N - 1) * STEP + stickyH}px`;
-    [...snapsEl.children].forEach((s, i) => { s.style.top = `${i * STEP}px`; });
+    track.style.height = `${(N - 1) * STEP + innerHeight}px`;
     H0 = rows[0].hd.offsetHeight;
     nat = rows.map(r => r.glass.offsetHeight + 18);
+    stepper.sync();
     frame();
   }
 
@@ -222,26 +232,51 @@
     const tops = [];
     let y = 0;
     rows.forEach((r, i) => {
-      const d = Math.abs(p - i), f = d >= .62 ? 0 : ease(1 - d / .62);
+      const d = Math.abs(p - i), f = mix ? mix.open(i) : d >= .62 ? 0 : ease(1 - d / .62);
       const h = nat[i] * f;
       r.bd.style.height = `${h}px`;
-      r.glass.style.opacity = Math.pow(f, .7);
-      if (!reduce) r.glass.style.transform = `perspective(900px) rotateX(${(1 - f) * -32}deg) scale(${.94 + .06 * f})`;
+      r.glass.style.opacity = mix ? mix.fade(i) : Math.pow(f, .7);
+      if (!reduce) r.glass.style.transform = mix ? 'none' : `perspective(900px) rotateX(${(1 - f) * -32}deg) scale(${.94 + .06 * f})`;
       r.li.classList.toggle('act', f > .5);
       tops[i] = y;
       y += H0 + h;
     });
-    const i0 = Math.min(N - 1, Math.floor(p)), frac = p - i0;
-    const anchor = tops[i0] + frac * (i0 < N - 1 ? tops[i0 + 1] - tops[i0] : 0);
+    const i0 = mix ? mix.from : Math.min(N - 1, Math.floor(p)), i1 = mix ? mix.to : Math.min(N - 1, i0 + 1), frac = mix ? ease(mix.t) : p - i0;
+    const anchor = tops[i0] + frac * (tops[i1] - tops[i0]);
     const focus = lv.clientHeight * (compact.matches ? 0 : .14);
-    ml.style.transform = `translateY(${focus - anchor}px)`;
-    const i = Math.round(p);
-    if (i !== shown) show(i);
+    const hidden = i => Math.max(0, focus + H0 + nat[i] - 18 - lv.clientHeight * .93);
+    const lift = hidden(i0) * (1 - frac) + hidden(i1) * frac;
+    ml.style.transform = `translateY(${focus - anchor - lift}px)`;
+    const top = focus + H0 + 6 - lift, height = nat[i0] + (nat[i1] - nat[i0]) * frac - 18;
+    if (mix) Object.assign(mix.deck.style, { left: `${lv.offsetLeft + ml.offsetLeft}px`, width: `${ml.offsetWidth}px`, top: `${lv.offsetTop + top}px`, height: `${height}px` });
+    const i = mix ? mix.to : Math.round(p);
+    if (i !== shown) show(i, !!mix);
     cue.style.opacity = p > .4 ? 0 : 1;
   }
 
-  function show(i) {
-    const step = Math.abs(i - shown) === 1;
+  function travel(to) {
+    if (mix) return;
+    const from = Math.round(p), far = Math.abs(to - from);
+    if (reduce || far < 2) { stepper.go(to); return; }
+    const ms = 560 + 40 * Math.min(far, 6), start = performance.now();
+    mix = {
+      from, to, t: 0, deck: Shuffle.deal(lv.parentElement, Math.min(5, far + 1), ms),
+      open: i => i === to ? ease(mix.t) : i === from ? ease(1 - mix.t) : 0,
+      fade: i => Math.max(0, i === to ? (mix.t - .7) / .3 : i === from ? 1 - mix.t / .15 : 0),
+    };
+    stepper.jump(to);
+    (function run(now) {
+      mix.t = Math.min(1, Math.max(0, now - start) / ms);
+      frame();
+      if (mix.t < 1) { requestAnimationFrame(run); return; }
+      mix.deck.remove();
+      mix = null;
+      frame();
+    })(start);
+  }
+
+  function show(i, slide = false) {
+    const step = slide || Math.abs(i - shown) === 1;
     shown = i;
     clearTimeout(openTimer);
     const bt = BEATS[i];
@@ -250,7 +285,7 @@
     b.setEval(bt.eval, bt.eval === -Infinity ? '0-1' : undefined);
     const used = {};
     if (!bt.result) used[MOVES[bt.ply - 1][1]] = 1;
-    BEATS.slice(0, bt.result ? N - 1 : i).forEach(pb => {
+    BEATS.slice(0, bt.result ? N - 1 : i).forEach((pb, j) => {
       const id = mover[pb.ply - 1];
       let q = bt.ply;
       while (!snaps[q][id]) q--;
@@ -258,6 +293,7 @@
       used[sq] = k + 1;
       const e = b.banner(sq, { label: pb.label, ...pb.line });
       e.classList.add('past');
+      e.addEventListener('click', ev => { ev.stopImmediatePropagation(); travel(j); }, { capture: true });
       e.style.marginTop = `${k * 27}px`;
     });
     if (bt.result) return;
@@ -268,23 +304,18 @@
     const bn = b.banner(t, { label: bt.label, ...bt.line, kind: bt.kind });
     bn.classList.add('intro');
     bn.pinned = true;
-    if (!compact.matches) bn.limit = lv.getBoundingClientRect().left - 8;
+    if (!compact.matches) bn.limit = ml.getBoundingClientRect().left - 8;
     openTimer = setTimeout(() => {
       bn.open();
       if (bn._shift < 0) bn.style.marginTop = `${b.el.clientHeight / 16 + 8}px`;
     }, reduce ? 0 : 380);
   }
 
-  const go = i => scrollTo({ top: track.offsetTop + Math.max(0, Math.min(N - 1, i)) * STEP, behavior: reduce ? 'auto' : 'smooth' });
+  const stepper = Stepper.create({ count: N, top: () => track.offsetTop, step: () => STEP, instant: reduce });
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(frame); } }, { passive: true });
   addEventListener('resize', measure);
-  addEventListener('keydown', e => {
-    if (e.target.closest('a')) return;
-    const d = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }[e.key];
-    if (d) { e.preventDefault(); go(Math.round(p) + d); }
-  });
   const at = +new URLSearchParams(location.search).get('at');
-  document.fonts?.ready.then(() => { measure(); if (at) scrollTo(0, track.offsetTop + at * STEP); });
+  document.fonts?.ready.then(() => { measure(); if (at) stepper.jump(at); });
   measure();
 </script>
 </body>

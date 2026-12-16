@@ -38,7 +38,7 @@ const META = {
   "play/racing/index.html": ["Grand Prix 68 · Brandon Randle", "An 8-bit race through Brandon Randle's experience, sector by sector."],
   "play/racing/dash/index.html": ["Grand Prix 68 Telemetry · Brandon Randle", "Telemetry dash of Brandon Randle's roles, projects and timeline."],
   "play/tactics/index.html": ["Full Stack Tactics · Brandon Randle", "An auto-battler board of Brandon Randle's projects, grouped by discipline."],
-  "play/chess/index.html": ["Chess · Brandon Randle", "A chess game that walks through Brandon Randle's projects move by move."],
+  "play/chess/index.html": ["Chess · Brandon Randle", "A chess game that introduces Brandon Randle move by move: degrees, internships, roles and what he is looking for."],
 };
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 for (const [file, [title, desc]] of Object.entries(META)) {
