@@ -196,7 +196,9 @@
   const snaps = [b.snapshot()];
   b.instant(() => MOVES.forEach(([f, t]) => { b.play(f, t); snaps.push(b.snapshot()); }));
   const mover = MOVES.map(([, t], m) => Object.keys(snaps[m + 1]).find(id => snaps[m + 1][id] === t));
-  BEATS.forEach((bt, i) => { bt.ply = bt.result ? LAST : 2 * (i + 1); bt.eval = bt.ply === LAST ? -Infinity : .3 - .7 * (i + 1); });
+  // engine evals (Lichess cloud, depth 44+) after each Black move: White keeps a small edge until 8.axb4?? allows mate
+  const EVALS = [0.15, 0.68, 0.56, 0.47, 0.56, 0.43, 0.39];
+  BEATS.forEach((bt, i) => { bt.ply = bt.result ? LAST : 2 * (i + 1); bt.eval = bt.ply === LAST ? -Infinity : EVALS[i]; });
 
   const glyph = kind => `<i class="mini" style="--c:var(--${kind})"><svg viewBox="0 0 20 20">${Chess.GLYPHS[kind]}</svg></i>`;
   const ml = document.getElementById('ml'), lv = document.getElementById('lv'), track = document.getElementById('track'), cue = document.getElementById('cue');
