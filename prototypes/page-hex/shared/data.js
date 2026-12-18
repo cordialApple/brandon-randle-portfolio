@@ -5,7 +5,7 @@ export const ME = {
   seeking: "Summer 2027 internship",
   role: "Data Acquisition Lead, LSU Formula SAE",
   origin: "FRC 3039: reached Worlds (Newton field, 2023)",
-  headshot: "/assets/headshot.png",
+  headshot: "/assets/avatar.webp",
   links: {
     linkedin: "https://www.linkedin.com/in/brandon-randle-link/",
     github: "https://github.com/cordialApple",

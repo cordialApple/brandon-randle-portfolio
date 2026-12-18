@@ -90,6 +90,12 @@
   .pips i.now { background: var(--cream); }
   .bc .hint { margin-top: 10px; font: 500 10px/1.6 var(--mono); color: var(--ink-3); }
   @media (max-width: 1180px) { .stage { grid-template-columns: 340px minmax(0, 1fr) 330px; } .trait .nm { font-size: 15px; } .trait .bp { display: none; } .sg { grid-template-columns: minmax(0, 1fr); gap: 3px; } .sg .gl { padding-top: 2px; } }
+  @media (min-width: 861px) and (max-width: 1100px) and (min-height: 501px) {
+    .stage { grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: minmax(0, 46fr) minmax(0, 54fr); }
+    .tp { grid-row: 1 / span 2; }
+    .arena { grid-column: 2; grid-row: 1; }
+    .roster { grid-column: 2; grid-row: 2; margin: 0 16px 16px 0; }
+  }
   @media (max-width: 860px) {
     body { overflow: auto; }
     .idbar .back { white-space: nowrap; flex: none; }
