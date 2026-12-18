@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>08 · Move list, album flip</title>
+<link rel="preload" as="image" href="shared/board-purple.webp" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="shared/chess.css">
 <style>
   .track { position: relative; }
-  .sticky { position: sticky; top: var(--hdr); height: calc(100vh - var(--hdr)); display: grid; grid-template-columns: auto minmax(360px, 620px); justify-content: center; align-items: center; gap: 48px; padding: 0 24px; overflow: hidden; }
-  .sticky .cb { --size: min(calc(100vh - 150px), calc(100vw - 640px), 620px); }
+  .sticky { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); display: grid; grid-template-columns: auto minmax(360px, 620px); justify-content: center; align-items: center; gap: 48px; padding: 0 24px; overflow: hidden; }
+  .sticky .cb { --size: min(calc(100svh - 150px), calc(100vw - 640px), 620px); }
   #board { order: -1; }
   .lv { --side: 32px; position: relative; height: 100%; margin: 0 calc(var(--side) * -1); overflow: hidden; background: radial-gradient(closest-side, rgba(110, 186, 213, .10), transparent) 50% 40% / 100% 620px no-repeat; -webkit-mask: linear-gradient(transparent, #000 7%, #000 88%, transparent); mask: linear-gradient(transparent, #000 7%, #000 88%, transparent); }
   .ml { list-style: none; margin: 0; padding: 0; position: absolute; left: var(--side); right: var(--side); top: 0; will-change: transform; }
@@ -69,7 +70,7 @@
   @media (max-width: 1060px) {
     .sticky { grid-template-columns: auto minmax(300px, 440px); gap: 28px; }
     .lv { --side: 20px; }
-    .sticky .cb { --size: min(calc(100vh - 150px), calc(100vw - 500px), 560px); }
+    .sticky .cb { --size: min(calc(100svh - 150px), calc(100vw - 500px), 560px); }
   }
   @media (max-width: 800px), (orientation: portrait) and (max-width: 1100px) {
     .sticky { height: calc(100svh - var(--hdr)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: start; justify-items: center; gap: 10px; padding: 10px 14px 0; }
@@ -158,7 +159,7 @@
 
   const BEATS = [
     { label: 'who', kind: 'book', line: { text: 'CS + Math student', metric: 'LSU' },
-      card: `<div class="cover who"><img src="${pub}assets/headshot.png" alt=""><div><b>Brandon Randle</b><span>CS + Math · LSU Honors College<br>Class of May 2028</span></div></div>` +
+      card: `<div class="cover who"><img src="${pub}assets/headshot.webp" alt=""><div><b>Brandon Randle</b><span>CS + Math · LSU Honors College<br>Class of May 2028</span></div></div>` +
         meta('who · book move', 'CS + Math student', 'I turn noise into signal.', ['Software engineer and data scientist', 'Baton Rouge, Louisiana'], link('l', 'go'))},
     { label: 'degrees', kind: 'book', line: { text: 'Computer science and math', metric: 'B.S. × 2' },
       card: `<div class="cover"><div class="orgs"><div><b>CS</b><span>B.S., Data Science & Analytics</span></div><div><b>Math</b><span>B.S., Computational Mathematics</span></div><div><b>AWS</b><span>Solutions Architect, Associate · July 2026</span></div></div></div>` +

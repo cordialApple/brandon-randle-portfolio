@@ -20,7 +20,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.4 var(--mono); }
 html { overflow-x: hidden; }
-body { min-height: 100vh; }
+body { min-height: 100svh; }
 button { font: inherit; }
 
 .top { display: flex; gap: 14px; align-items: baseline; padding: 14px 18px 10px; color: var(--mute); font-size: 11px; letter-spacing: .06em; }
@@ -32,7 +32,7 @@ button { font: inherit; }
 .hint button { all: unset; cursor: pointer; color: var(--pig-hi); margin-left: 10px; }
 .hint button:hover { color: var(--ink); }
 
-.cb { --size: min(calc(100vh - 180px), calc(100vw - 56px), 640px); position: relative; display: flex; gap: 6px; align-items: flex-start; flex: none; }
+.cb { --size: min(calc(100svh - 180px), calc(100vw - 56px), 640px); position: relative; display: flex; gap: 6px; align-items: flex-start; flex: none; }
 .cb-eval { position: relative; flex: none; width: 12px; height: var(--size); background: #3A3834; overflow: hidden; }
 .cb-eval .fill { position: absolute; left: 0; right: 0; top: 0; height: 50%; background: #F2F2F2; transition: height var(--dur) var(--ease); }
 .cb.unflip .cb-eval .fill { top: auto; bottom: 0; }
@@ -40,7 +40,7 @@ button { font: inherit; }
 .cb-eval .score.w { color: #3A3834; }
 .cb-eval .score.b { color: #F2F2F2; }
 
-.cb-board { position: relative; flex: none; width: var(--size); height: var(--size); background: #9A9A9A url(board-purple.png) 0 0 / 100% 100%; user-select: none; -webkit-user-select: none; touch-action: manipulation; box-shadow: 0 24px 70px rgba(0, 0, 0, .55); }
+.cb-board { position: relative; flex: none; width: var(--size); height: var(--size); background: #9A9A9A url(board-purple.webp) 0 0 / 100% 100%; user-select: none; -webkit-user-select: none; touch-action: manipulation; box-shadow: 0 24px 70px rgba(0, 0, 0, .55); }
 .layer { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 .layer.banners { z-index: 5; }
 svg.layer { width: 100%; height: 100%; overflow: visible; }

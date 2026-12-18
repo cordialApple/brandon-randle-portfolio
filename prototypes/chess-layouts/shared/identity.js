@@ -18,7 +18,7 @@
   bar.className = 'id-bar';
   bar.innerHTML = `
     <div class="id-plate">
-      <span class="id-av"><img src="${pub}assets/headshot.png" alt="" onerror="this.remove()">BR</span>
+      <span class="id-av"><img src="${pub}assets/avatar.webp" alt="" onerror="this.remove()">BR</span>
       <span class="id-txt">
         <span class="id-name">Brandon Randle <i class="id-title">LSU</i> <span class="id-rate">Open · Summer 2027</span></span>
         <span class="id-sub">CS + Math @ LSU · Software Engineer / Data Scientist</span>
