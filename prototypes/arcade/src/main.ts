@@ -629,7 +629,6 @@ const tmpColor = new THREE.Color();
 const parallaxOffset = new THREE.Vector3();
 const right = new THREE.Vector3();
 const forward = new THREE.Vector3();
-const clock = new THREE.Clock();
 
 function tick(dt: number) {
   if (tweenT < 1) {
@@ -678,10 +677,27 @@ function tick(dt: number) {
 let paused = false;
 tick(0);
 document.documentElement.classList.add("ready");
-function frame() {
-  const dt = Math.min(clock.getDelta(), 1 / 20);
-  if (!paused && !covered) tick(dt);
+// motion is stepped by display timestamps, so each frame shows the scene where it will be when it reaches the screen
+let lastShown = 0;
+let lastFrame = 0;
+let skip = false;
+let halfRate = false;
+const gaps: number[] = [];
+const warmUntil = performance.now() + 300;
+function frame(now: number) {
   requestAnimationFrame(frame);
+  const gap = lastFrame ? now - lastFrame : 0;
+  lastFrame = now;
+  // a high-refresh screen the GPU cannot keep up with drops frames unevenly; a steady half rate looks smoother
+  if (!halfRate && gap && now > warmUntil && gaps.push(gap) >= 30) {
+    if (gaps.length > 60) gaps.shift();
+    const refresh = Math.min(...gaps);
+    halfRate = refresh < 12 && gaps.filter((g) => g > refresh * 1.5).length >= 5;
+  }
+  if (halfRate && (skip = !skip)) return;
+  const dt = lastShown ? Math.min((now - lastShown) / 1000, 0.1) : 0;
+  lastShown = now;
+  if (!paused && !covered) tick(dt);
 }
 requestAnimationFrame(frame);
 
@@ -705,7 +721,7 @@ if (import.meta.env.DEV) {
     __arcade: {
       step(seconds: number) {
         for (let t = 0; t < seconds; t += 1 / 30) tick(1 / 30);
-        clock.getDelta();
+        lastShown = performance.now();
       },
       mash,
       bake: () => import("./bake").then((m) => m.bake(renderer)),
