@@ -1,0 +1,10 @@
+/_play/*
+  Cache-Control: public, max-age=31536000, immutable
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/arcade/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/play/chess/shared/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
