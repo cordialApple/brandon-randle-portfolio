@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>GRAND PRIX 68 · Attract mode</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" media="print" onload="this.media='all'" />
 <link rel="stylesheet" href="./shared/hud.css" />
 <style>
   body { overflow: hidden; }
@@ -82,7 +83,7 @@
   @media (max-width: 1023px) {
     body { overflow: auto; }
     .stage { position: static; padding-top: var(--bar-h); }
-    .view { position: relative; inset: auto; height: 44vh; min-height: 260px; }
+    .view { position: relative; inset: auto; height: 44svh; min-height: 260px; }
     .banner { display: none; }
     .radio { position: static; width: auto; margin: 12px 10px 86px; max-height: none; padding: 16px; }
     .controls { position: fixed; z-index: 30; height: calc(64px + env(safe-area-inset-bottom)); padding: 0 10px env(safe-area-inset-bottom); }
@@ -97,7 +98,7 @@
     .exp .eh::before { content: "EXP DASH >"; }
   }
   @media (min-width: 761px) and (max-width: 1023px) {
-    .view { height: 52vh; }
+    .view { height: 52svh; }
     .exp .eh { font-size: 9px; }
   }
   @media (max-width: 760px) {
@@ -118,7 +119,7 @@
     .results .cta a, .results .cta button { min-height: 44px; }
   }
   @media (max-width: 760px) and (max-height: 700px) {
-    .view { height: 36vh; min-height: 200px; }
+    .view { height: 36svh; min-height: 200px; }
     .mini { display: none; }
   }
   @media (max-width: 1023px) and (max-height: 500px) {

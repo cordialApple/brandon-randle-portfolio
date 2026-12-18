@@ -192,8 +192,18 @@ function tick(dt) {
   render();
 }
 
+// the arcade preloads this page in a hidden frame, which browsers keep animating
+const onStage = () => {
+  try { return !window.frameElement || frameElement.classList.contains("show"); } catch { return true; }
+};
+
 let last = performance.now();
 function loop(now) {
+  if (!onStage()) {
+    last = now;
+    setTimeout(() => requestAnimationFrame(loop), 100);
+    return;
+  }
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   st.frame++;
@@ -288,7 +298,9 @@ $("b-res").onclick = openResults;
 results.addEventListener("click", (e) => { if (e.target === results) closeResults(); });
 
 addEventListener("resize", () => { exp.size(); expX = -1; resize(); });
-document.fonts.ready.then(() => { exp.size(); expX = -1; render(); });
+const refit = () => { exp.size(); expX = -1; render(); };
+document.fonts.ready.then(refit);
+document.fonts.addEventListener("loadingdone", refit);
 reducedMotion.addEventListener("change", () => location.reload());
 updateChrome();
 exp.size();

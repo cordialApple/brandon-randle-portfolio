@@ -117,6 +117,7 @@ chcv.addEventListener("pointerleave", () => { if (exp.setHover(-1)) drawChart();
 addEventListener("scroll", readScroll, { passive: true });
 addEventListener("resize", () => { exp.size(); sizeCam(); readScroll(); st.drawn = false; });
 document.fonts.ready.then(() => { st.drawn = false; });
+document.fonts.addEventListener("loadingdone", () => { st.drawn = false; });
 exp.size();
 sizeCam();
 readScroll();

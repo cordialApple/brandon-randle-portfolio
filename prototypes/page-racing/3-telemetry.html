@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>GRAND PRIX 68 · Telemetry</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" media="print" onload="this.media='all'" />
 <link rel="stylesheet" href="./shared/hud.css" />
 <style>
-  .snap { height: 38vh; }
-  .snap:last-child { height: 100vh; }
+  .snap { height: 38svh; }
+  .snap:last-child { height: 100svh; }
   .dash {
     position: fixed; inset: var(--bar-h) 0 0 0; display: grid; gap: 12px; padding: 14px 18px 16px;
     grid-template-rows: auto minmax(0, 1fr) auto; background: var(--black);
@@ -69,19 +70,19 @@
     .ctrl span { display: none; }
     .ctrl div { flex: 1; }
     .big .ev { font-size: 10px; }
-    .log { max-height: 34vh; overflow: auto; }
+    .log { max-height: 34svh; overflow: auto; }
   }
   @media (max-width: 760px) and (max-height: 700px) {
     .cam { height: 56px; }
     .leds { display: none; }
     .wheel { padding: 8px 10px; gap: 4px; }
     .big { gap: 2px 10px; }
-    .log { max-height: 26vh; }
+    .log { max-height: 26svh; }
   }
   @media (max-width: 760px) and (max-height: 600px) {
     .cam { height: 44px; }
     .cam span { top: 6px; }
-    .log { max-height: 22vh; }
+    .log { max-height: 22svh; }
   }
   @media (max-width: 1023px) {
     .ctrl button { min-height: 44px; }
