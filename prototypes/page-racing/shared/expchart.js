@@ -44,7 +44,7 @@ export function createExpChart(canvas, { compact = false, mini = false } = {}) {
   }
 
   function bar(x, y0, lh, alpha) {
-    const a = X(x.from), b = X(end(x)), pad = mini ? 1 : Math.max(3, lh * 0.18), y = y0 + pad, bh = lh - pad * 2;
+    const a = X(x.from), b = X(end(x)), pad = mini ? (lh >= 6 ? 1 : 0) : Math.max(3, lh * 0.18), y = y0 + pad, bh = lh - pad * 2;
     ctx.globalAlpha = alpha;
     if (x.future) {
       ctx.setLineDash([5, 4]);
@@ -104,7 +104,8 @@ export function createExpChart(canvas, { compact = false, mini = false } = {}) {
     ctx.setLineDash([]);
 
     EXPERIENCE.forEach((x, k) => {
-      const y0 = top + k * lane + 2, lh = lane - 4;
+      // a fixed 2px inset left phone-sized lanes (6px) with zero-height bars
+      const inset = lane >= 10 ? 2 : lane * 0.18, y0 = top + k * lane + inset, lh = lane - inset * 2;
       ctx.fillStyle = k === hover ? "#161616" : "#0e0e0e";
       ctx.fillRect(L, y0, R - L, lh);
       hatch(L, X(x.from), y0, lh);
