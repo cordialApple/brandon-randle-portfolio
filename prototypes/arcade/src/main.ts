@@ -1,10 +1,12 @@
 import * as THREE from "three";
+import { loadBaked } from "./baked";
 import { createCabinet } from "./cabinet";
 import { createScreenSystem, GAME_TITLE, LAUNCH_MS } from "./screen";
-import { GAMES, NES_H, NES_W, TOUCH, type GameId } from "./contracts";
+import { GAMES, NES_H, NES_W, TOUCH, WALL_Z, type GameId } from "./contracts";
 import { createEnvironment } from "./environment";
-import { createBrickWall, WALL_Z, type LinkBrick } from "./brickwall";
+import { createBrickWall, type LinkBrick } from "./brickwall";
 import { createCoinShower } from "./coins";
+import { createGlowFloor } from "./glowfloor";
 
 type Shot = "establish" | "front" | "dive" | "jackpot";
 type Phase = "establish" | "gliding" | "attract" | "select" | "launching" | "diving" | "inside" | "returning" | "jackpot";
@@ -13,22 +15,46 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const app = document.getElementById("app")!;
 const takeover = document.getElementById("takeover")!;
 
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", stencil: false, depth: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+function makeRenderer(): THREE.WebGLRenderer {
+  try {
+    return new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", stencil: false, depth: true });
+  } catch (error) {
+    document.documentElement.classList.add("plain");
+    throw error;
+  }
+}
+
+// hand the main thread back between heavy build steps, so the page stays responsive while it loads
+const breathe = () => new Promise<void>((done) => setTimeout(done));
+
+const baking = loadBaked();
+// let the poster reach the screen before any heavy work starts
+await new Promise<void>((done) => {
+  requestAnimationFrame(() => setTimeout(done));
+  setTimeout(done, 500);
+});
+
+const renderer = makeRenderer();
 renderer.setSize(innerWidth, innerHeight);
 app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.02, 60);
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 60);
 
+const baked = await baking;
 const cabinet = createCabinet();
 scene.add(cabinet.group);
+await breathe();
 const screen = createScreenSystem();
 cabinet.screen.material = screen.material;
-const env = createEnvironment(renderer, scene, camera, cabinet);
-const wall = createBrickWall(renderer);
+const env = createEnvironment(renderer, scene, camera, cabinet, baked.reflections);
+await breathe();
+const wall = createBrickWall(renderer, baked.galaxy);
 scene.add(wall.group);
+await breathe();
 const coins = createCoinShower(scene);
+const glowFloor = createGlowFloor(renderer, reducedMotion, baked.galaxy);
+scene.add(glowFloor.group);
 
 cabinet.group.updateMatrixWorld(true);
 const screenCenter = new THREE.Vector3();
@@ -44,19 +70,31 @@ interface Pose { pos: THREE.Vector3; look: THREE.Vector3; up: THREE.Vector3 }
 const TALL_ASPECT = 1;
 const COMPACT_BELOW = 500;
 const WALL_HALF_SPAN = 2.05;
+const FRONT_REACH = 1.9;
 const isTall = () => camera.aspect < TALL_ASPECT;
+
+// The opening view changes in steps, not continuously, so each loading still in index.html lines up with the
+// first live frame. Keep the thresholds equal to the <source> media queries there, then rerun scripts/bake.mjs.
+function openingDistance(): number {
+  if (camera.aspect >= 1.55) return 1;
+  if (camera.aspect >= 1.25) return 1.3;
+  return 1.62;
+}
+const PHONE_ASPECTS = [0.55, 0.5, 0.45];
+const layoutAspect = () => (camera.aspect >= 0.63 ? camera.aspect : (PHONE_ASPECTS.find((a) => camera.aspect >= a) ?? camera.aspect));
+
 const wallHalfView = () => {
   const { pos } = pose("front");
-  return (pos.z - WALL_Z) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+  return (pos.z - WALL_Z) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * layoutAspect();
 };
 const wantsCompactWall = (tall: boolean) => tall || innerHeight < COMPACT_BELOW;
 
 function frontDistance(look: THREE.Vector3): number {
   const a = camera.aspect;
-  const legacy = THREE.MathUtils.clamp(1.75 / a, 1, 2);
+  const legacy = THREE.MathUtils.clamp(1.75 / a, 1.09, 2);
   if (a >= 1.5) return legacy;
   const wallDist = WALL_HALF_SPAN / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * a);
-  const fit = (wallDist - (look.z - WALL_Z)) / (1.55 * screenNormal.z);
+  const fit = (wallDist - (look.z - WALL_Z)) / (FRONT_REACH * screenNormal.z);
   return Math.max(legacy, THREE.MathUtils.lerp(fit, legacy, THREE.MathUtils.smoothstep(a, 1.3, 1.5)));
 }
 
@@ -72,7 +110,7 @@ function upright(pos: THREE.Vector3, look: THREE.Vector3): Pose {
 }
 
 function tallPose(shot: Shot): Pose | null {
-  if (shot === "establish") return upright(new THREE.Vector3(0.8, 1.9, 4.6), new THREE.Vector3(0.15, 1.4, 0));
+  if (shot === "establish") return upright(new THREE.Vector3(0.62, 1.9, 5.1), new THREE.Vector3(0.17, 1.45, 0));
   if (shot === "front") return upright(new THREE.Vector3(0, 1.85, 3.5), new THREE.Vector3(0, 1.55, 0));
   if (shot === "jackpot") return upright(new THREE.Vector3(0.45, 1.05, 3.1), new THREE.Vector3(0, 0.6, 0.4));
   return null;
@@ -81,11 +119,14 @@ function tallPose(shot: Shot): Pose | null {
 function pose(shot: Shot): Pose {
   const tall = isTall() ? tallPose(shot) : null;
   if (tall) return tall;
-  if (shot === "establish") return upright(new THREE.Vector3(1.55, 1.55, 3.9), new THREE.Vector3(0, 0.95, 0));
+  if (shot === "establish") {
+    const look = new THREE.Vector3(0, 0.95, 0);
+    return upright(new THREE.Vector3(1.55, 0.6, 3.9).multiplyScalar(openingDistance()).add(look), look);
+  }
   if (shot === "jackpot") return upright(new THREE.Vector3(0.55, 0.95, 2.35), new THREE.Vector3(0, 0.55, 0.4));
   if (shot === "front") {
-    const look = screenCenter.clone().addScaledVector(screenUp, -0.17);
-    return upright(look.clone().addScaledVector(screenNormal, 1.55 * frontDistance(look)).add(new THREE.Vector3(0, 0.08, 0)), look);
+    const look = screenCenter.clone().addScaledVector(screenUp, -0.075);
+    return upright(look.clone().addScaledVector(screenNormal, FRONT_REACH * frontDistance(look)).add(new THREE.Vector3(0, 0.08, 0)), look);
   }
   return {
     pos: screenCenter.clone().addScaledVector(screenNormal, diveDistance()),
@@ -157,7 +198,7 @@ const GAME_URL: Record<GameId, string> = import.meta.env.PROD
       autobattler: `http://${host}:5183/c-traits.html`,
       chess: "http://127.0.0.1:5181/prototypes/chess-layouts/8-album-scroll.html",
     };
-for (const a of document.querySelectorAll<HTMLAnchorElement>(".sr a[data-game]")) a.href = GAME_URL[a.dataset.game as GameId];
+if (import.meta.env.DEV) for (const a of document.querySelectorAll<HTMLAnchorElement>(".links a[data-game]")) a.href = GAME_URL[a.dataset.game as GameId];
 const frames: Partial<Record<GameId, HTMLIFrameElement>> = {};
 const games = document.createElement("div");
 games.className = "games";
@@ -171,17 +212,28 @@ function reveal() {
   f.focus();
   f.contentWindow?.focus();
 }
-function preloadGames(only?: GameId) {
-  for (const g of only ? [only] : GAMES) {
-    if (frames[g]) continue;
-    const f = document.createElement("iframe");
-    f.title = GAME_TITLE[g];
-    f.allow = "fullscreen";
-    f.addEventListener("load", () => { f.classList.add("ready"); reveal(); });
-    f.src = GAME_URL[g];
-    games.append(f);
-    frames[g] = f;
-  }
+const whenIdle = (run: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 300));
+
+function loadGame(g: GameId, loaded?: () => void) {
+  if (frames[g]) return loaded?.();
+  const f = document.createElement("iframe");
+  f.title = GAME_TITLE[g];
+  f.allow = "fullscreen";
+  f.addEventListener("load", () => {
+    f.classList.add("ready");
+    reveal();
+    loaded?.();
+    loaded = undefined;
+  });
+  f.src = GAME_URL[g];
+  games.append(f);
+  frames[g] = f;
+}
+
+// one at a time while idle; all three at once stalls the arcade right after the coin drops
+function preloadGames() {
+  const next = GAMES.find((g) => !frames[g]);
+  if (next) whenIdle(() => loadGame(next, preloadGames));
 }
 addEventListener("message", (e) => {
   if (e.data === "arcade:back" && GAMES.some((g) => frames[g]?.contentWindow === e.source)) exitGame();
@@ -212,7 +264,6 @@ function insertCoin() {
   if (phase !== "attract") return;
   screen.setState("select");
   phase = "select";
-  if (!TOUCH) preloadGames();
   if (pendingGame) {
     screen.select(GAMES.indexOf(pendingGame));
     pendingGame = null;
@@ -220,7 +271,7 @@ function insertCoin() {
   } else if (!swept && !reducedMotion) {
     swept = true;
     sweepT = -0.4;
-  }
+  } else if (!TOUCH) preloadGames();
 }
 
 const OVERLOAD = 10;
@@ -288,7 +339,10 @@ function stepSweep(dt: number) {
   if (phase !== "select" || !step) {
     sweepT = null;
     wall.setPulse([]);
-    if (phase === "select") screen.select(0);
+    if (phase !== "select") return;
+    screen.select(0);
+    // loading a game blocks the page for a moment, so it waits for the light show to finish
+    if (!TOUCH) preloadGames();
     return;
   }
   const bricks = step[0];
@@ -325,7 +379,7 @@ function enterGame() {
   const game = screen.getSelected();
   takeover.dataset.game = game;
   stage.innerHTML = `<span>NOW ENTERING</span><b>${GAME_TITLE[game]}</b><span>LOADING…</span>`;
-  preloadGames(TOUCH ? game : undefined);
+  loadGame(game);
   shown = game;
   if (TOUCH) {
     history.pushState({ arcade: game }, "");
@@ -334,10 +388,12 @@ function enterGame() {
   takeover.classList.add("on");
   setTimeout(() => {
     takeover.classList.add("loaded");
+    covered = phase === "inside";
     reveal();
   }, 450);
 }
 
+let covered = false;
 let pushed = false;
 addEventListener("popstate", () => {
   pushed = false;
@@ -350,19 +406,15 @@ function exitGame() {
     pushed = false;
     history.back();
   }
+  covered = false;
   takeover.classList.remove("on", "loaded");
   const g = shown;
   const f = g && frames[g];
   if (g && f) {
     f.classList.remove("show");
     setTimeout(() => {
-      if (TOUCH) {
-        f.remove();
-        delete frames[g];
-        return;
-      }
-      f.classList.remove("ready");
-      f.src = GAME_URL[g];
+      f.remove();
+      delete frames[g];
     }, 500);
   }
   shown = null;
@@ -371,6 +423,7 @@ function exitGame() {
   screen.setState("select");
   goTo("front", 1.4, () => {
     phase = "select";
+    if (!TOUCH) preloadGames();
   });
 }
 
@@ -392,16 +445,46 @@ back.addEventListener("click", exitGame);
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const hitUv = new THREE.Vector2();
-function brickAt(x: number, y: number): LinkBrick | null {
+function aim(x: number, y: number) {
   pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObjects(wall.links.map((l) => l.mesh), false)[0];
-  if (!hit) return null;
-  const blocked = raycaster
-    .intersectObject(cabinet.group, true)
-    .some((h) => h.distance < hit.distance && h.object.visible && !(h.object as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material?.transparent);
-  return blocked ? null : wall.hit(hit.object);
 }
+
+function cabinetCovers(distance: number): boolean {
+  return raycaster
+    .intersectObject(cabinet.group, true)
+    .some((h) => h.distance < distance && !(h.object as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material?.transparent);
+}
+
+function brickAt(x: number, y: number): LinkBrick | null {
+  aim(x, y);
+  const hit = raycaster.intersectObjects(wall.links.map((l) => l.mesh), false)[0];
+  return hit && !cabinetCovers(hit.distance) ? wall.hit(hit.object) : null;
+}
+
+const FLOOR_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const floorHit = new THREE.Vector3();
+function floorAt(x: number, y: number): THREE.Vector3 | null {
+  aim(x, y);
+  if (!raycaster.ray.intersectPlane(FLOOR_PLANE, floorHit) || !glowFloor.contains(floorHit.x, floorHit.z)) return null;
+  return cabinetCovers(raycaster.ray.origin.distanceTo(floorHit)) ? null : floorHit;
+}
+
+let floorPointer: { x: number; y: number } | null = null;
+function stirFloor() {
+  if (!floorPointer) return;
+  const at = phase === "inside" ? null : floorAt(floorPointer.x, floorPointer.y);
+  floorPointer = null;
+  if (at) glowFloor.moveTo(at.x, at.z);
+  else glowFloor.leave();
+}
+renderer.domElement.addEventListener("pointermove", (e) => (floorPointer = { x: e.clientX, y: e.clientY }));
+for (const end of ["pointerleave", "pointercancel"] as const) renderer.domElement.addEventListener(end, () => glowFloor.leave());
+renderer.domElement.addEventListener("pointerdown", (e) => {
+  const at = phase === "inside" ? null : floorAt(e.clientX, e.clientY);
+  if (e.pointerType === "touch") glowFloor.leave();
+  if (at) glowFloor.splash(at.x, at.z);
+});
 
 let pendingGame: GameId | null = null;
 function useBrick(brick: LinkBrick) {
@@ -421,8 +504,7 @@ function useBrick(brick: LinkBrick) {
 }
 
 function partAt(x: number, y: number): string | null {
-  pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
-  raycaster.setFromCamera(pointer, camera);
+  aim(x, y);
   const hits = raycaster.intersectObjects([cabinet.coinSlot, cabinet.joystick, ...cabinet.buttons, cabinet.screen], true);
   for (const h of hits) {
     let o: THREE.Object3D | null = h.object;
@@ -515,6 +597,7 @@ renderer.domElement.addEventListener("click", (e) => {
   else if (part?.startsWith("button") || part === "screen") start();
 });
 
+let tallLayout: boolean | undefined;
 addEventListener("resize", () => {
   renderer.setSize(innerWidth, innerHeight);
   env.resize(innerWidth, innerHeight);
@@ -532,14 +615,15 @@ addEventListener("resize", () => {
     to = pose("front");
   }
 });
+await env.prepare(glowFloor.resize);
 env.resize(innerWidth, innerHeight);
-let tallLayout = isTall();
+tallLayout = isTall();
 wall.setCompact(wantsCompactWall(tallLayout));
 wall.setLayout(tallLayout, wallHalfView());
 wall.setBreath(TOUCH);
 
 screen.setState("attract");
-setTimeout(() => (powerTarget = 1), reducedMotion ? 0 : 700);
+setTimeout(() => (powerTarget = 1), reducedMotion ? 0 : 350);
 
 const tmpColor = new THREE.Color();
 const parallaxOffset = new THREE.Vector3();
@@ -548,7 +632,6 @@ const forward = new THREE.Vector3();
 const clock = new THREE.Clock();
 
 function tick(dt: number) {
-
   if (tweenT < 1) {
     tweenT = Math.min(1, tweenT + dt / tweenDur);
     const k = easing(tweenT);
@@ -562,17 +645,11 @@ function tick(dt: number) {
     }
   }
 
-  let drift = 0;
-  if (phase === "establish") drift = 0.18;
-  else if (phase === "attract" || phase === "select") drift = 0.06;
+  // the opening holds dead still: any lean or sway there reads as a tilt once the push-in takes over
+  const drift = phase === "attract" || phase === "select" ? 0.06 : 0;
   right.crossVectors(cur.up, forward.subVectors(cur.look, cur.pos)).normalize();
   parallaxOffset.lerp(right.multiplyScalar(-parallax.x * drift).addScaledVector(cur.up, -parallax.y * drift * 0.5), 1 - Math.exp(-dt * 3));
-  if (phase === "establish") {
-    const t = clock.elapsedTime * 0.12;
-    camera.position.set(cur.pos.x + Math.sin(t) * 0.25, cur.pos.y, cur.pos.z + Math.cos(t) * 0.1).add(parallaxOffset);
-  } else {
-    camera.position.copy(cur.pos).add(parallaxOffset);
-  }
+  camera.position.copy(cur.pos).add(parallaxOffset);
   camera.up.copy(cur.up);
   camera.lookAt(cur.look);
 
@@ -587,16 +664,23 @@ function tick(dt: number) {
   if (phase !== "jackpot") heat = Math.max(0, heat - dt * 0.8);
   screen.setGlitch(phase === "jackpot" ? (awaitingOk ? 0.15 : 0.6) : heat / OVERLOAD);
 
+  stirFloor();
+  wall.setPower(power);
+  glowFloor.setPower(power);
+  glowFloor.update(dt);
+
   screen.averageColor(tmpColor);
   env.setScreenLight(tmpColor, 5.5 * power);
   env.setMarqueeLight(4 * power);
-  env.render(dt);
+  env.render(dt, tweenT < 1);
 }
 
 let paused = false;
+tick(0);
+document.documentElement.classList.add("ready");
 function frame() {
   const dt = Math.min(clock.getDelta(), 1 / 20);
-  if (!paused) tick(dt);
+  if (!paused && !covered) tick(dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -613,7 +697,7 @@ if (shot) {
     if (shot === "resume") screen.setResumeFocus(true);
   }
 } else {
-  setTimeout(begin, reducedMotion ? 0 : 1600);
+  setTimeout(begin, reducedMotion ? 0 : 800);
 }
 
 if (import.meta.env.DEV) {
@@ -624,6 +708,7 @@ if (import.meta.env.DEV) {
         clock.getDelta();
       },
       mash,
+      bake: () => import("./bake").then((m) => m.bake(renderer)),
       pause(on: boolean) {
         paused = on;
       },

@@ -5,21 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Arcade intro — prototype</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-  #app { position: fixed; inset: 0; }
+  html, body { margin: 0; height: 100%; background: #0b0816; overflow: hidden; }
+  .poster img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #app { position: fixed; inset: 0; opacity: 0; transition: opacity .35s; }
+  .ready #app { opacity: 1; }
   #app canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
   #takeover { position: fixed; inset: 0; display: none; background: #000; }
-  .sr { position: fixed; left: 8px; top: 8px; z-index: 30; display: flex; gap: 6px; }
-  .sr a { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .sr a:focus { position: static; width: auto; height: auto; clip-path: none; padding: 6px 10px; background: #2a1d47; color: #F7EEDD; border: 2px solid #FF5CB1; font: 600 13px ui-monospace, monospace; text-decoration: none; }
-  #takeover canvas { width: 100%; height: 100%; image-rendering: pixelated; object-fit: contain; }
+  .links { position: fixed; left: 8px; right: 8px; z-index: 30; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .links a { padding: 10px 14px; background: #160f2b; color: #F7EEDD; border: 2px solid #FF5CB1; font: 700 14px ui-monospace, Menlo, Consolas, monospace; text-decoration: none; }
+  .links a[data-game] { border-color: #2E9BFF; }
+  .links a:focus-visible { outline: 3px solid #F8B800; outline-offset: 2px; }
+  /* usable links show up if the scene is slow to start or cannot start at all */
+  html:not(.ready) .links { bottom: calc(env(safe-area-inset-bottom) + 24px); opacity: 0; animation: show .4s 1.8s forwards; }
+  html.plain .links { animation-delay: 0s; }
+  .ready .links { top: 8px; }
+  .ready .links a:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @keyframes show { to { opacity: 1; } }
+  /* same size and shape as the cabinet screen at the end of the dive, so the swap does not jump */
+  #takeover canvas { position: absolute; left: 50%; top: 50%; width: min(100vw, 100vh * 1.219); aspect-ratio: 1.219; translate: -50% -50%; scale: 1.163; image-rendering: pixelated; }
 </style>
 </head>
 <body>
-<nav class="sr" aria-label="Brandon Randle">
-  <a data-game="chess" href="../chess-layouts/8-album-scroll.html">Overview</a>
-  <a data-game="autobattler" href="../page-hex/c-traits.html">Projects</a>
-  <a data-game="racing" href="../page-racing/1-attract.html">Experience</a>
+<picture class="poster" aria-hidden="true">
+  <source media="(min-aspect-ratio: 155/100) and (max-height: 499px)" srcset="/arcade/poster-low.webp" />
+  <source media="(min-aspect-ratio: 155/100)" srcset="/arcade/poster-wide.webp" />
+  <source media="(min-aspect-ratio: 125/100)" srcset="/arcade/poster-mid.webp" />
+  <source media="(min-aspect-ratio: 1/1)" srcset="/arcade/poster-square.webp" />
+  <source media="(min-aspect-ratio: 63/100)" srcset="/arcade/poster-tall.webp" />
+  <source media="(min-aspect-ratio: 55/100)" srcset="/arcade/poster-phone-short.webp" />
+  <source media="(min-aspect-ratio: 1/2)" srcset="/arcade/poster-phone.webp" />
+  <img src="/arcade/poster-slim.webp" alt="" fetchpriority="high" />
+</picture>
+<nav class="links" aria-label="Brandon Randle">
+  <a data-game="chess" href="/play/chess/">Overview</a>
+  <a data-game="autobattler" href="/play/tactics/">Projects</a>
+  <a data-game="racing" href="/play/racing/">Experience</a>
   <a href="mailto:brandon.randle1@lsu.edu?subject=Summer%202027%20opportunity">Seeking Summer 2027 opportunities</a>
   <a href="mailto:brandon.randle1@lsu.edu">Email</a>
   <a href="https://github.com/cordialApple">GitHub</a>

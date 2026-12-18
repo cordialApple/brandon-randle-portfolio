@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { SCREEN_ASPECT, type Cabinet } from "./contracts";
 import { mulberry32 } from "./random";
+import { ADDITIVE } from "./shaders";
 
 type V2 = [number, number];
 type V3 = [number, number, number];
@@ -353,7 +354,7 @@ function createWearMap(): THREE.CanvasTexture {
   g.fillStyle = "rgb(150,150,150)";
   g.fillRect(0, 0, W, H);
   for (let i = 0; i < 6000; i++) {
-    const v = Math.round(120 + rand() * 70);
+    const v = Math.round(138 + rand() * 30);
     g.fillStyle = `rgb(${v},${v},${v})`;
     g.fillRect(rand() * W, rand() * H, 1 + rand() * 1.5, 1 + rand() * 1.5);
   }
@@ -496,26 +497,57 @@ function buildEdgeStrip(path: V2[], width: number, offset: number, lip: number):
   const at = (i: number, d: number): V2 => [path[i][0] + miter[i][0] * d, path[i][1] + miter[i][1] * d];
   const pos: number[] = [];
   const nor: number[] = [];
-  const quad = (a: V3, b: V3, c: V3, d: V3, nn: V3) => {
-    pos.push(...a, ...b, ...c, ...a, ...c, ...d);
-    for (let k = 0; k < 6; k++) nor.push(...nn);
-  };
   const hw = width / 2;
+  const ARC = 8;
+  const arc = Array.from({ length: ARC + 1 }, (_, k) => {
+    const a = (k / ARC) * Math.PI;
+    const nx = -Math.cos(a) / hw;
+    const nd = Math.sin(a) / lip;
+    const l = Math.hypot(nx, nd);
+    return { x: -hw * Math.cos(a), d: offset - lip + lip * Math.sin(a), nx: nx / l, nd: nd / l };
+  });
   for (let i = 0; i < n - 1; i++) {
-    const o0 = at(i, offset);
-    const o1 = at(i + 1, offset);
-    const i0 = at(i, offset - lip);
-    const i1 = at(i + 1, offset - lip);
     const [nz, ny] = segN[i];
-    quad([-hw, o0[1], o0[0]], [hw, o0[1], o0[0]], [hw, o1[1], o1[0]], [-hw, o1[1], o1[0]], [0, ny, nz]);
-    quad([hw, o0[1], o0[0]], [hw, i0[1], i0[0]], [hw, i1[1], i1[0]], [hw, o1[1], o1[0]], [1, 0, 0]);
-    quad([-hw, i0[1], i0[0]], [-hw, o0[1], o0[0]], [-hw, o1[1], o1[0]], [-hw, i1[1], i1[0]], [-1, 0, 0]);
+    const vertex = (end: number, k: number) => {
+      const { x, d, nx, nd } = arc[k];
+      const [z, y] = at(end, d);
+      pos.push(x, y, z);
+      nor.push(nx, ny * nd, nz * nd);
+    };
+    for (let k = 0; k < ARC; k++) {
+      for (const [end, side] of [[i, k], [i, k + 1], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i + 1, k]]) vertex(end, side);
+    }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
   return geo;
 }
+
+const GLASS_VERTEX = /* glsl */ `
+varying vec3 vBounce;
+void main() {
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vBounce = reflect(w.xyz - cameraPosition, normalize(mat3(modelMatrix) * normal));
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+
+// a lamp strip overhead and the four blue links, as the curved glass would mirror them
+const GLASS_FRAGMENT = /* glsl */ `
+varying vec3 vBounce;
+float pane(vec2 p, vec2 center, vec2 half_, float soft) {
+  vec2 d = smoothstep(half_ + soft, half_ - soft, abs(p - center));
+  return d.x * d.y;
+}
+void main() {
+  vec3 r = normalize(vBounce);
+  vec2 p = r.xy / max(r.z, 0.2);
+  vec3 color = vec3(0.86, 0.80, 1.0) * pane(p, vec2(-0.2, 1.02), vec2(0.62, 0.07), 0.05) * 0.1;
+  for (int i = 0; i < 4; i++) {
+    color += vec3(0.02, 0.22, 1.0) * pane(p, vec2(-1.5, 0.62 - 0.27 * float(i)), vec2(0.22, 0.05), 0.05) * 0.07;
+  }
+  gl_FragColor = vec4(color, 1.0);
+}`;
 
 function roundedRectPath(path: THREE.Path, hw: number, hh: number, r: number): void {
   path.moveTo(-hw + r, -hh);
@@ -552,21 +584,19 @@ export function createCabinet(): Cabinet {
   group.name = "cabinet";
 
   const laminate = new THREE.MeshStandardMaterial({ color: 0x0b0b12, roughness: 0.55, metalness: 0 });
-  const blackPlastic = new THREE.MeshPhysicalMaterial({
+  const blackPlastic = new THREE.MeshStandardMaterial({
     color: 0x0a0a10,
-    roughness: 0.35,
-    clearcoat: 0.3,
-    clearcoatRoughness: 0.3,
+    roughness: 0.6,
   });
   const sideArtMat = new THREE.MeshStandardMaterial({ map: createSideArt(), roughness: 0.55, metalness: 0 });
   const tMolding = new THREE.MeshStandardMaterial({
-    color: 0x0b2a33,
+    color: 0x12a89c,
     emissive: new THREE.Color(PAL.cyan),
-    emissiveIntensity: 0.6,
-    roughness: 0.4,
+    emissiveIntensity: 0.2,
+    roughness: 0.38,
   });
   const kickMat = new THREE.MeshStandardMaterial({ map: createKickArt(), metalness: 0.5, roughness: 0.45 });
-  const doorMetal = new THREE.MeshStandardMaterial({ color: 0x3a3d52, metalness: 0.8, roughness: 0.4 });
+  const doorMetal = new THREE.MeshStandardMaterial({ color: 0x5a5d74, metalness: 0.85, roughness: 0.42 });
   const slotMat = new THREE.MeshStandardMaterial({ color: 0x050507, metalness: 0.3, roughness: 0.6 });
   const coinLightMat = new THREE.MeshStandardMaterial({
     color: 0x2a0508,
@@ -575,18 +605,19 @@ export function createCabinet(): Cabinet {
     roughness: 0.35,
   });
   const bezelMat = new THREE.MeshStandardMaterial({ color: 0x060609, roughness: 0.7, metalness: 0 });
+  const lipMat = new THREE.MeshStandardMaterial({ color: 0x010102, roughness: 0.9, metalness: 0 });
+  const screwMat = new THREE.MeshStandardMaterial({ color: 0x8a8fa6, metalness: 1, roughness: 0.35 });
   const cpMat = new THREE.MeshStandardMaterial({
+    color: 0xa6a2d2,
     map: createControlPanelArt(),
     roughnessMap: createWearMap(),
     roughness: 1,
     metalness: 0,
   });
   const shaftMat = new THREE.MeshStandardMaterial({ color: 0x9aa0b8, metalness: 0.9, roughness: 0.3 });
-  const ballMat = new THREE.MeshPhysicalMaterial({
+  const ballMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(PAL.red),
     roughness: 0.3,
-    clearcoat: 1,
-    clearcoatRoughness: 0.15,
   });
 
   const sideGeo = extrudeProfile(PROFILE, PANEL_T, 0.003);
@@ -599,7 +630,7 @@ export function createCabinet(): Cabinet {
   }
 
   const stripPath = [...PROFILE.slice(1), PROFILE[0]];
-  const stripGeo = buildEdgeStrip(stripPath, PANEL_T + 0.004, 0.0045, 0.006);
+  const stripGeo = buildEdgeStrip(stripPath, PANEL_T + 0.004, 0.007, 0.0085);
   for (const s of [-1, 1]) {
     const strip = new THREE.Mesh(stripGeo, tMolding);
     strip.name = "tMolding";
@@ -653,7 +684,18 @@ export function createCabinet(): Cabinet {
   slots.name = "coinSlots";
   const returns = new THREE.Mesh(returnsGeo, coinLightMat);
   returns.name = "coinReturns";
-  coinSlot.add(door, slots, returns);
+  const doorFrame = new THREE.Mesh(
+    mergeGeometries([
+      boxAt(0.276, 0.016, 0.016, 0, doorY + 0.16, 0.247),
+      boxAt(0.276, 0.016, 0.016, 0, doorY - 0.16, 0.247),
+      boxAt(0.016, 0.336, 0.016, -0.13, doorY, 0.247),
+      boxAt(0.016, 0.336, 0.016, 0.13, doorY, 0.247),
+      boxAt(0.0025, 0.3, 0.004, 0, doorY, 0.2525),
+    ]),
+    doorMetal,
+  );
+  doorFrame.name = "coinDoorFrame";
+  coinSlot.add(door, doorFrame, slots, returns);
   group.add(coinSlot);
 
   const plateFrame = new THREE.Mesh(boxAt(PLATE_W + 0.02, PLATE_H + 0.02, 0.008, 0, PLATE_Y, 0.244), bezelMat);
@@ -693,9 +735,43 @@ export function createCabinet(): Cabinet {
     curveSegments: 6,
   });
   bezelGeo.translate(0, 0, -(bezelDepth + bezelBevel) - BEZEL_INSET);
-  const bezel = new THREE.Mesh(bezelGeo, bezelMat);
+  const bezel = new THREE.Mesh(bezelGeo, [bezelMat, lipMat]);
   bezel.name = "bezel";
   bezelFrame.add(bezel);
+
+  const grilleMat = new THREE.MeshBasicMaterial({ color: 0x030308 });
+  const grille = new THREE.Mesh(
+    mergeGeometries(
+      [-1, 1].flatMap((side) =>
+        Array.from({ length: 4 }, (_, i) => boxAt(0.11, 0.0035, 0.001, side * 0.17, BEZEL_LEN / 2 - 0.018 - i * 0.0085, -BEZEL_INSET + 0.0005)),
+      ),
+    ),
+    grilleMat,
+  );
+  grille.name = "speakerGrille";
+  bezelFrame.add(grille);
+
+  const glassGeo = new THREE.PlaneGeometry(SCREEN_W, SCREEN_H, 24, 20);
+  const glassPos = glassGeo.getAttribute("position");
+  const glassNormal = glassGeo.getAttribute("normal");
+  const bulge = new THREE.Vector3();
+  for (let i = 0; i < glassPos.count; i++) {
+    const u = glassPos.getX(i) / (SCREEN_W / 2);
+    const v = glassPos.getY(i) / (SCREEN_H / 2);
+    glassPos.setZ(i, 0.012 * (1 - u * u) * (1 - v * v));
+    bulge.set(u * 0.34, v * 0.3, 1).normalize();
+    glassNormal.setXYZ(i, bulge.x, bulge.y, bulge.z);
+  }
+  const glassMat = new THREE.ShaderMaterial({
+    vertexShader: GLASS_VERTEX,
+    fragmentShader: GLASS_FRAGMENT,
+    ...ADDITIVE,
+  });
+  const glass = new THREE.Mesh(glassGeo, glassMat);
+  glass.name = "screenGlass";
+  glass.raycast = () => {};
+  glass.position.z = -(BEZEL_INSET + SCREEN_RECESS) + 0.004;
+  bezelFrame.add(glass);
 
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(SCREEN_W, SCREEN_H),
@@ -747,6 +823,26 @@ export function createCabinet(): Cabinet {
   overlay.position.y = 0.0008;
   cpFrame.add(overlay);
 
+  const screwGeo = new THREE.SphereGeometry(0.0048, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+  const placeScrews = (parent: THREE.Object3D, points: V3[], tilt: number) => {
+    const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, 0, 0));
+    const squash = new THREE.Vector3(1, 0.45, 1);
+    const heads = points.map((p) => screwGeo.clone().applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), turn, squash)));
+    const screws = new THREE.Mesh(mergeGeometries(heads), screwMat);
+    screws.name = "screws";
+    parent.add(screws);
+  };
+  const corners = (hw: number, hh: number): V2[] => [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]];
+  placeScrews(cpFrame, corners(OVERLAY_W / 2 - 0.014, OVERLAY_H / 2 - 0.018).map(([x, z]) => [x, 0.001, z]), 0);
+  placeScrews(
+    group,
+    [
+      ...corners(0.13, 0.16).map(([x, y]): V3 => [x, doorY + y, 0.255]),
+      ...corners(INNER_W / 2 - 0.022, 0.105).map(([x, y]): V3 => [x, 0.135 + y, 0.235]),
+    ],
+    Math.PI / 2,
+  );
+
   const washer = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.003, 32), blackPlastic);
   washer.position.set(STICK_POS[0], 0.0015, STICK_POS[1]);
   cpFrame.add(washer);
@@ -774,13 +870,11 @@ export function createCabinet(): Cabinet {
     btn.position.set(p[0], BUTTON_BASE_Y, p[1]);
     const cap = new THREE.Mesh(
       capGeo,
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color,
         emissive: color,
         emissiveIntensity: 0.12,
         roughness: 0.35,
-        clearcoat: 0.5,
-        clearcoatRoughness: 0.2,
       }),
     );
     btn.add(cap);

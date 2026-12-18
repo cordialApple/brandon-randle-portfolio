@@ -6,6 +6,14 @@ export const SCREEN_ASPECT = (NES_W * 8) / 7 / NES_H;
 
 export const TOUCH = matchMedia("(hover: none) and (pointer: coarse)").matches;
 
+export const FOG_COLOR = "#120E24";
+export const FOG_DENSITY = 0.13;
+export const WALL_Z = -2.4;
+// how the elliptic curves sit in the room: curve units per metre, and metres from the origin towards the wall
+export const FLOOR_CURVES = { scale: 1.5, offset: 0.95 };
+// the floor's nine glowing lines, as levels b of y^2 = x^3 - 3x + b; the glass wall continues each one
+export const FLOOR_LEVELS = [-1.7, -0.85, 0, 0.85, 1.7, 4.6, 9.5, -5.5, -12];
+
 export type GameId = "racing" | "autobattler" | "chess";
 export const GAMES: GameId[] = ["chess", "autobattler", "racing"];
 
@@ -48,7 +56,8 @@ export interface ScreenSystem {
 }
 
 export interface Environment {
-  render(dt: number): void;
+  prepare(scaled: (drawingHeight: number) => void): Promise<void>;
+  render(dt: number, moving: boolean): void;
   resize(w: number, h: number): void;
   setScreenLight(color: THREE.Color, intensity: number): void;
   setMarqueeLight(intensity: number): void;

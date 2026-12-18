@@ -72,7 +72,8 @@ export function createCoinShower(scene: THREE.Scene) {
       }
       coins.forEach((c, i) => mesh.setMatrixAt(i, m.compose(c.p, q.setFromEuler(c.rot), one)));
       mesh.count = coins.length;
-      mesh.instanceMatrix.needsUpdate = true;
+      mesh.visible = coins.length > 0;
+      if (mesh.visible) mesh.instanceMatrix.needsUpdate = true;
     },
   };
 }
