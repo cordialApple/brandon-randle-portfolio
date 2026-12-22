@@ -19,7 +19,6 @@ main:focus { outline: none; }
 .top a:hover { text-decoration: underline; }
 .top a, .bottom a, .links a { padding-block: 9px; }
 .bottom { border-top: 1px solid var(--line); padding-bottom: 40px; }
-.home { justify-content: flex-end; }
 .name { font-weight: 500; }
 .top nav { align-items: center; }
 .top a.button, .button { padding: 9px 18px; background: var(--text); color: #fff; text-decoration: none; }
@@ -28,4 +27,3 @@ main:focus { outline: none; }
 .stack, figcaption { font-size: 16px; color: var(--soft); }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 20px 32px; padding-block: 28px 88px; border-top: 1px solid var(--line); }
 @media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); padding-block: 24px 64px; } }
-@media (max-width: 640px) { .top.home a.button { display: none; } .home { justify-content: flex-start; } }
