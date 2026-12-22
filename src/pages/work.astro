@@ -5,11 +5,27 @@ const github = "https://github.com/cordialApple";
 ---
 <Plain title="Brandon Randle | Work" description="Brandon Randle studies computer science and math at LSU. See what he found in race car data, the service he put into production, and a neural network you can try in your browser.">
   <section class="hello">
-    <img src="/assets/headshot-crop.webp" width="600" height="754" alt="Brandon Randle" />
-    <div>
+    <div class="boxes">
+      <img src="/assets/headshot-crop.webp" width="600" height="754" alt="Brandon Randle" />
+      <a href="/play/racing/">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="/assets/arcade-racing-still.webp" />
+          <img class="pixel" src="/assets/arcade-racing.webp" width="300" height="168" alt="Pixel art race car, number 68, driving down a straight road" />
+        </picture>
+        <span>Drive car 68</span>
+      </a>
+      <a href="/play/chess/">
+        <img src="/assets/arcade-chess.webp" width="900" height="900" alt="A chess game in progress" />
+        <span>Step through a game</span>
+      </a>
+    </div>
+    <div class="lead">
       <h1>Hi, I'm Brandon.</h1>
-      <p>I'm studying computer science and math at LSU, and I lead data acquisition for our Formula SAE team, so a lot of what's below comes from race cars. I'm looking for an internship for summer 2027.</p>
-      <div class="links"><a href="mailto:brandon.randle1@lsu.edu">Email me</a><a href="https://www.linkedin.com/in/brandon-randle-link/">LinkedIn</a><a href={github}>GitHub</a></div>
+      <div>
+        <p>I study computer science and math at LSU and lead data acquisition for our Formula SAE team. When I think something is cool, I'd rather build you a version to play with than explain it, so I turned my résumé into an arcade. The work behind it is below.</p>
+        <p>I'm looking for an internship for summer 2027.</p>
+        <div class="links"><a href="/">Play the arcade</a><a href="mailto:brandon.randle1@lsu.edu">Email me</a><a href="https://www.linkedin.com/in/brandon-randle-link/">LinkedIn</a><a href={github}>GitHub</a></div>
+      </div>
     </div>
   </section>
 
@@ -62,10 +78,17 @@ const github = "https://github.com/cordialApple";
 </Plain>
 <style>
   section { padding-block: 44px 72px; border-top: 1px solid var(--line); }
-  .hello { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 32px; align-items: center; padding-block: 28px 52px; border: 0; }
-  .hello img { width: 150px; height: 180px; object-fit: cover; object-position: 50% 15%; }
-  .hello p { max-width: 700px; margin-top: 12px; }
-  h1 { font-size: clamp(34px, 4vw, 46px); }
+  .hello { padding-block: 20px 60px; border: 0; }
+  .hello .lead { margin: 32px 0 0; }
+  .boxes { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(0, 5fr); gap: 20px; }
+  .boxes > a, .boxes > img { position: relative; display: block; width: 100%; height: 330px; overflow: hidden; }
+  .boxes a img { height: 100%; }
+  .boxes img { width: 100%; object-fit: cover; object-position: 50% 20%; }
+  .boxes a img { object-position: 50% 100%; }
+  .boxes .pixel { image-rendering: pixelated; }
+  .boxes span { position: absolute; left: 0; bottom: 0; padding: 9px 14px; background: var(--text); color: #fff; font-size: 16px; }
+  .boxes a:hover span, .boxes a:focus-visible span { text-decoration: underline; }
+  h1 { font-size: clamp(34px, 4vw, 50px); }
   .lead { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px 48px; margin-bottom: 36px; }
   .lead h2 { font-size: clamp(28px, 3vw, 36px); line-height: 1.12; letter-spacing: -.035em; }
   .lead p + p { margin-top: 12px; }
@@ -77,8 +100,11 @@ const github = "https://github.com/cordialApple";
   @media (max-width: 900px) { .three { grid-template-columns: minmax(0, 1fr); } .lead { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 640px) {
     .charts { grid-template-columns: minmax(0, 1fr); }
-    .hello { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-block: 12px 40px; }
-    .hello img { width: 104px; height: 104px; }
+    .hello { padding-block: 8px 44px; }
+    .boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .boxes > a, .boxes > img { height: 200px; }
+    .boxes > :nth-child(2) { grid-column: 1 / -1; grid-row: 1; }
+    .boxes span { padding: 7px 10px; font-size: 14px; }
     section { padding-block: 32px 52px; }
   }
 </style>
