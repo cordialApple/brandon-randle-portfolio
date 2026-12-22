@@ -10,16 +10,15 @@ img { display: block; max-width: 100%; height: auto; }
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+main { padding-bottom: 40px; }
 main:focus { outline: none; }
-.skip { position: fixed; top: 12px; left: 20px; padding: 10px 16px; background: var(--text); color: #fff; transform: translateY(-200%); z-index: 1; }
+.skip { position: fixed; top: 12px; left: 20px; padding: 10px 16px; background: var(--text); color: #fff; transform: translateY(-200%); z-index: 2; }
 .skip:focus { transform: none; }
 .shell { max-width: 800px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
-.top, .bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-block: 18px; }
-.top nav { display: flex; flex-wrap: wrap; gap: 0 28px; }
-.top a { color: var(--text); text-decoration: none; }
-.top a:hover { text-decoration: underline; }
-.top a, .bottom a, .links a { padding-block: 9px; }
-.bottom { margin-top: 56px; border-top: 1px solid var(--line); padding-bottom: 40px; }
+.top { position: sticky; top: 0; z-index: 1; background: #fff; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-block: 8px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 4vw, 28px); }
+.top .name { color: var(--text); text-decoration: none; }
+.top a, .links a { padding-block: 9px; }
 .name { font-weight: 600; }
 .links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 10px; }
 .stack, figcaption { font-size: 16px; color: var(--soft); }

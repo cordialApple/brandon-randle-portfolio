@@ -1,57 +1,134 @@
 ---
 import Plain from "../layouts/Plain.astro";
-const github = "https://github.com/cordialApple";
-const experience = [
-  ["Blue Cross Blue Shield", "Data science intern, starting spring 2027", "I'll be building predictive models."],
-  ["LSU Formula SAE", "Data acquisition lead, December 2025 to present", "I look after the race car's sensor data. I also led eight people building the database behind the team's member portal."],
-  ["LSU College of Engineering", "Junior data engineer, November 2025 to present", "I combined more than 200,000 student records from 20 semesters into one warehouse. It informs summer programs for courses with high failure rates."],
-  ["LSU College of Engineering", "Undergraduate researcher, January 2026 to present", "I test how reliably code-writing language models make the change they were asked for."],
-  ["RoyOMartin", "Intern, June to August 2026", "I put a service into production that sends factory camera alerts to a database, so operations can see what downtime costs. I also built a help desk tool that cut average ticket resolution time by 18%."],
-  ["St. Charles Parish", "Emergency management intern, May to July 2025", "I ranked streets by flood risk from 24 years of calls, ahead of a $3 million waterworks project."],
-];
-const projects = [
-  ["Race car telemetry", "/work/telemetry/", "Our 2023 car loses oil pressure when it brakes. I found that in logs with no GPS and more than half the channels dead.", `${github}/tiger-racing-telemetry-pipeline`],
-  ["Battery diagnostics", "/work/bms/", "One of the 84 cells in our electric car stood out in the logs eight days before it failed.", `${github}/tiger-racing-bms-analysis`],
-  ["Peekbar", "/work/peekbar/", "A Windows app that keeps your browser tabs in the taskbar after you minimize the window. I cut tab switching from 539 ms to 95 ms.", `${github}/Peekbar`],
-  ["STARfolio", "/work/interview/", "A desktop app that interviews you out loud, asks follow-ups, and scores your answers.", `${github}/STARfolio`],
-  ["SiShi", "/work/sishi/", "Finds a Chinese character you can't type from two that look like its parts. You can try it in your browser.", `${github}/SiShi`],
-];
+import Chart from "../components/Chart.astro";
+import Steps from "../components/Steps.astro";
+import { oil, cell } from "../data/charts.json";
 ---
-<Plain title="Brandon Randle" description="Brandon Randle studies computer science and math at LSU and leads data acquisition for its Formula SAE team.">
+<Plain home title="Brandon Randle" description="Brandon Randle studies computer science and math at LSU. His work, on one page: race car telemetry, a production service, a Windows app, and a small neural network.">
   <section class="about">
     <img src="/assets/headshot-crop.webp" width="600" height="754" alt="Brandon Randle" />
     <div>
-      <h1>About me</h1>
+      <h1>Brandon Randle</h1>
       <p>I study computer science and math at LSU and graduate in May 2028. I also lead data acquisition for our Formula SAE team, which means working out what the race car is doing from its sensors.</p>
       <p>Most of my work is getting messy data into a shape people can make decisions from. So far that has been race car logs, factory camera alerts, student records, and 24 years of flood calls.</p>
-      <p>Outside of that, I play chess and read about formal verification for cryptography. I also turned my résumé into <a href="/">an arcade</a>.</p>
-      <p>I'm looking for a summer 2027 internship in software, data engineering, or data science. You can reach me at <a href="mailto:brandon.randle1@lsu.edu">brandon.randle1@lsu.edu</a>.</p>
+      <p>Outside of that, I play chess and read about formal verification for cryptography. I also turned my résumé into an arcade, linked at the top.</p>
+      <p>I start as a data science intern at Blue Cross Blue Shield in spring 2027. I'm looking for a summer 2027 internship in software, data engineering, or data science.</p>
     </div>
   </section>
 
   <section>
     <h2>Projects</h2>
-    {projects.map(([name, href, text, code]) => <p><a href={href}>{name}</a>. {text} <a href={code} aria-label={`${name} code`}>Code</a></p>)}
+
+    <article>
+      <h3>Why our race car was losing oil pressure</h3>
+      <p class="stack">Python, TimescaleDB, FastAPI, Power BI, Docker</p>
+      <p>Our 2023 car's logs had no GPS, and 50 of the 82 channels read zero all day. I built a pipeline that loads the logs into a database and feeds dashboards, then worked with the sensors that were left.</p>
+      <p>I first blamed cornering. After comparing 112 stops across 8 runs, the drop followed braking in every run, and cornering showed no measurable loss. It's one day of data, so it tells the team what to inspect, not that a fix will work.</p>
+      <Chart alt="Oil pressure falls to 1.3 bar just after the brakes go on, where 3.1 bar is expected" x={oil.x} range={[0, 4.6]} ticks={[0, 2, 4]} unit="bar" line={oil.measured} dashed={oil.expected} fill mark={0}
+        ends={["1 second before braking", "2 seconds after"]}
+        labels={[{ x: -0.04, y: 0.5, text: "Brakes on", side: "left" }, { x: 0.5, y: 3.65, text: "Expected, 3.1 bar" }, { x: 0.5, y: 1.05, text: "Measured, 1.3 bar", tone: "blue" }]} />
+    </article>
+
+    <article>
+      <h3>A battery cell that stood out before it failed</h3>
+      <p class="stack">Python, pandas, Jupyter</p>
+      <p>The battery in our electric car has 84 cells. I compared each one against the rest across several sessions, because one odd reading doesn't mean much alone. On March 3, cell 43 ran well above the others. On March 11, it dropped to about zero volts.</p>
+      <p>I found this in the logs afterward, so it didn't prevent the failure. It does show the team what to watch for.</p>
+      <Chart alt="During a charge on March 3, cell 43 sits near 3.8 volts while the other 83 cells stay between about 3.6 and 3.7" x={cell.x} range={[3.5, 3.9]} ticks={[3.5, 3.7, 3.9]} unit="V" line={cell.cell43} band={{ low: cell.low, high: cell.high }}
+        ends={["Start of charge, March 3", "14 minutes in"]}
+        labels={[{ x: 5, y: 3.84, text: "Cell 43", tone: "blue" }, { x: 5, y: 3.575, text: "The other 83 cells" }]} />
+    </article>
+
+    <article>
+      <h3>Peekbar, a Windows app for minimized tabs</h3>
+      <p class="stack">C++23, Win32, ETW</p>
+      <p>When you minimize a browser, you lose sight of its tabs. Peekbar keeps them in the empty part of the Windows taskbar, so you can go straight to the one you want.</p>
+      <p>The first version took half a second to switch tabs. I wrote a profiler, found that Windows' accessibility interface was the slow part, and replaced that step with a short burst of keystrokes. The new version had no failures in 66 test clicks.</p>
+      <dl class="bars" aria-label="Median time to switch tabs">
+        <dt>Before</dt><dd><i style="width: 100%"></i><span>539 ms</span></dd>
+        <dt>After</dt><dd><i style="width: 17.6%"></i><span>95 ms</span></dd>
+      </dl>
+    </article>
+
+    <article>
+      <h3>STARfolio, a mock interviewer you talk to</h3>
+      <p class="stack">TypeScript, React, Electron, Python, AWS, Terraform</p>
+      <p>I wanted to practice interviews out loud, so I built a desktop app that asks a question, listens, follows up on what you said, and scores the answer. An optional voice mode runs on a cloud GPU that starts when you need it and shuts itself down afterward, so it doesn't keep billing.</p>
+      <Steps items={["You answer out loud", "Your PC turns it into text", "It asks another question", "You get scores"]} />
+    </article>
+
+    <article>
+      <h3>SiShi, a search for Chinese characters you can't type</h3>
+      <p class="stack">PyTorch, FastAPI, JavaScript, Docker</p>
+      <p>If you see a character and don't know how to say it, it's hard to look up. SiShi lets you describe it with characters that look like its parts. A small neural network I trained compares the shapes and ranks 4,000 candidates.</p>
+      <div class="sum" role="img" aria-label="恒 on the left plus 青 on the right finds 情, qíng, emotion">
+        <div><b lang="zh">恒</b>left</div><span>+</span><div><b lang="zh">青</b>right</div><span>=</span><div><b lang="zh">情</b>qíng, emotion</div>
+      </div>
+      <p>For characters it never trained on, the right one is in the top 10 for 95% of test searches. Those tests used generated clues, and it only covers characters that split left and right or top and bottom.</p>
+    </article>
   </section>
 
   <section>
     <h2>Experience</h2>
-    {experience.map(([org, role, text]) => <div class="job"><h3>{org}</h3><p class="stack">{role}</p><p>{text}</p></div>)}
+
+    <article>
+      <h3>RoyOMartin</h3>
+      <p class="stack">Intern, June to August 2026. C#/.NET, MQTT, SQL Server, Azure DevOps</p>
+      <p>RoyOMartin makes wood products, and cameras on its machines flag problems as they happen. Operations wanted those alerts in a database to see what downtime costs. I built the service that does it and took it from an approved plan through security review to production.</p>
+      <p>I also built a tool that lets AI assistants create and search help desk tickets. It cut average resolution time by 18%.</p>
+      <Steps items={["Camera flags a problem", "My service picks up the alert", "SQL Server stores it", "Operations sees the cost"]} mine={[1]} />
+      <figure>
+        <img src="/assets/royomartin-presentation.webp" width="1600" height="960" loading="lazy" alt="Brandon presenting to a room of people at RoyOMartin" />
+        <figcaption>Presenting both projects at the end of the summer.</figcaption>
+      </figure>
+    </article>
+
+    <article>
+      <h3>LSU Formula SAE</h3>
+      <p class="stack">Data acquisition lead, December 2025 to present. Python, PostgreSQL, GitHub Actions</p>
+      <p>I look after the race car's sensor data, including the oil and battery work above. I also led eight people building the database behind the team's member portal.</p>
+    </article>
+
+    <article>
+      <h3>LSU College of Engineering</h3>
+      <p class="stack">Junior data engineer, November 2025 to present. SQL Server, Python</p>
+      <p>I combined more than 200,000 student records from 20 semesters and two systems into one warehouse. It informs summer programs for courses with high failure rates.</p>
+      <p class="stack second">Undergraduate researcher, January 2026 to present. Python</p>
+      <p>I test how reliably code-writing language models make the change they were asked for. In one run of 150 attempts, the code worked 48% of the time but made the requested change only 12% of the time.</p>
+    </article>
+
+    <article>
+      <h3>St. Charles Parish</h3>
+      <p class="stack">Emergency management intern, May to July 2025. Python, Excel</p>
+      <p>I turned 24 years of flood calls into a street-by-street ranking for the director, ahead of a $3 million waterworks project.</p>
+    </article>
   </section>
 
-  <figure>
-    <img src="/assets/royomartin-presentation.webp" width="1600" height="960" loading="lazy" alt="Brandon presenting to a room of people at RoyOMartin" />
-    <figcaption>Presenting my internship work at RoyOMartin, summer 2026. <a href="/work/production-telemetry/">Read about it</a></figcaption>
-  </figure>
+  <section>
+    <h2>Education</h2>
+    <p>Louisiana State University, May 2028. B.S. in computer science and B.S. in mathematics, 3.83 GPA. AWS Certified Solutions Architect, Associate.</p>
+  </section>
 </Plain>
 <style>
-  section, figure { margin-bottom: 52px; }
-  h1, h2 { margin-bottom: 14px; }
-  section p + p { margin-top: 14px; }
+  section { margin-bottom: 60px; }
+  h1 { margin-bottom: 14px; }
+  h2 { margin-bottom: 20px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 18px; }
+  p + p { margin-top: 14px; }
+  .stack + p { margin-top: 8px; }
+  .second { margin-top: 18px; }
   .about { padding-top: 28px; }
   .about > img { float: right; width: 168px; margin: 6px 0 20px 32px; }
-  .job + .job { margin-top: 22px; }
-  .job p + p { margin-top: 4px; }
-  figcaption { margin-top: 10px; }
-  @media (max-width: 560px) { .about > img { float: none; width: 128px; margin: 0 0 20px; } }
+  article + article { margin-top: 48px; }
+  figure { margin-top: 28px; }
+  figcaption { margin-top: 8px; }
+  .bars { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; align-items: center; margin: 22px 0 0; }
+  .bars dd { display: flex; align-items: center; gap: 10px; margin: 0; padding-right: 72px; }
+  .bars i { flex: none; height: 24px; background: var(--mark); }
+  .bars dd:last-child i { background: #0072b2; }
+  .bars span { white-space: nowrap; }
+  .sum { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 20px 0; color: var(--soft); font-size: 16px; text-align: center; }
+  .sum b { display: block; color: var(--text); font-size: 56px; font-weight: 400; line-height: 1.25; }
+  .sum span { font-size: 28px; }
+  @media (max-width: 560px) { .about > img { float: none; width: 128px; margin: 0 0 20px; } .sum { gap: 12px 16px; } .sum b { font-size: 44px; } }
 </style>

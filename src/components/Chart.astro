@@ -1,0 +1,38 @@
+---
+interface Label { x: number; y: number; text: string; tone?: "blue"; side?: "left" }
+interface Props { alt: string; x: number[]; range: [number, number]; ticks: number[]; unit: string; line: number[]; dashed?: number[]; band?: { low: number[]; high: number[] }; fill?: boolean; ends: [string, string]; labels: Label[]; mark?: number }
+const { alt, x, range, ticks, unit, line, dashed, band, fill, ends, labels, mark } = Astro.props;
+const first = x[0], width = x[x.length - 1] - first;
+const px = (v: number) => ((v - first) / width) * 100;
+const py = (v: number) => (1 - (v - range[0]) / (range[1] - range[0])) * 100;
+const points = (ys: number[]) => ys.map((y, i) => `${px(x[i]).toFixed(2)},${py(y).toFixed(2)}`);
+const path = (ys: number[]) => `M${points(ys).join("L")}`;
+const area = (top: number[], low: number[]) => `M${[...points(top), ...points(low).reverse()].join("L")}Z`;
+const gap = fill && dashed ? area(dashed, dashed.map((y, i) => Math.min(y, line[i]))) : undefined;
+---
+<div class="chart" role="img" aria-label={alt}>
+  <div class="plot">
+    {ticks.map((t) => <i style={`top: ${py(t)}%`}><span>{t} {unit}</span></i>)}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {band && <path d={area(band.high, band.low)} fill="#c9c9c9" />}
+      {gap && <path d={gap} fill="#dcebf5" />}
+      {mark !== undefined && <path d={`M${px(mark)},0V100`} stroke="#8a8a8a" />}
+      {dashed && <path d={path(dashed)} stroke="#6b6b6b" stroke-width="2" stroke-dasharray="6 5" />}
+      <path d={path(line)} stroke="#0072b2" stroke-width="3.5" />
+    </svg>
+    {labels.map((l) => <b class:list={[l.tone, l.side]} style={`left: ${px(l.x)}%; top: ${py(l.y)}%`}>{l.text}</b>)}
+  </div>
+  <p><span>{ends[0]}</span><span>{ends[1]}</span></p>
+</div>
+<style>
+  .chart { margin-top: 24px; font-size: 15px; color: var(--soft); }
+  .plot { position: relative; height: 270px; margin-left: 52px; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; }
+  svg path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  i { position: absolute; left: 0; right: 0; border-top: 1px solid #ececec; font-style: normal; }
+  i span { position: absolute; right: 100%; padding-right: 10px; transform: translateY(-50%); white-space: nowrap; }
+  b { position: absolute; font-weight: 400; line-height: 1.3; white-space: nowrap; }
+  .blue { color: #005a8d; font-weight: 600; }
+  .left { transform: translateX(-100%); }
+  p { display: flex; justify-content: space-between; margin: 10px 0 0 52px; }
+</style>
