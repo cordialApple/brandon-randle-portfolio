@@ -25,7 +25,7 @@ const start = [["情", "qíng", "emotion"], ["慵", "yōng", "lazy"], ["请", "q
 </sishi-demo>
 <script>import "../scripts/sishi-demo";</script>
 <style is:global>
-  sishi-demo { display: flex; flex-wrap: wrap; gap: 32px 48px; padding-top: 8px; }
+  sishi-demo { display: flex; flex-wrap: wrap; gap: 32px 48px; padding: 0; }
   sishi-demo .controls { flex: 1 1 270px; }
   sishi-demo .output { flex: 2 1 380px; min-width: 0; }
   sishi-demo p, sishi-demo legend { font-size: 16px; color: var(--soft); }
@@ -38,7 +38,8 @@ const start = [["情", "qíng", "emotion"], ["慵", "yōng", "lazy"], ["请", "q
   sishi-demo button { min-height: 44px; padding: 0 12px; font: 400 16px "Instrument Sans Variable", system-ui, sans-serif; color: var(--text); background: #fff; border: 1px solid var(--mark); border-radius: 0; cursor: pointer; }
   sishi-demo button[aria-pressed="true"] { color: #fff; background: var(--text); border-color: var(--text); }
   sishi-demo .examples { display: flex; flex-wrap: wrap; gap: 8px; }
-  sishi-demo ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+  sishi-demo ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+  @media (max-width: 480px) { sishi-demo ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   sishi-demo li { padding: 14px 8px; text-align: center; background: #fff; border: 1px solid var(--line); }
   sishi-demo li:first-child { border-color: var(--text); }
   sishi-demo li span { display: block; font-size: 52px; line-height: 1.15; }

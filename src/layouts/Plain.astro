@@ -2,8 +2,8 @@
 import "@fontsource-variable/instrument-sans";
 import "../styles/plain.css";
 
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; home?: boolean }
+const { title, description, home = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL("/og.png", Astro.site);
 ---
@@ -26,13 +26,11 @@ const ogImage = new URL("/og.png", Astro.site);
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <div class="shell">
-      <header class="top">
-        <a class="name" href="/work/">Brandon Randle</a>
+      <header class:list={["top", { home }]}>
+        {!home && <a class="name" href="/work/">Brandon Randle</a>}
         <nav aria-label="Main">
-          <a href="/">Arcade</a>
-          <a href="https://github.com/cordialApple">GitHub</a>
-          <a href="/resume/brandon-randle-resume.pdf">Résumé</a>
-          <a href="mailto:brandon.randle1@lsu.edu">Email</a>
+          <slot name="nav"><a href="/work/#experience">Experience</a><a href="/work/#projects">Projects</a><a href="/">Arcade</a></slot>
+          <a class="button" href="/resume/brandon-randle-resume.pdf">Résumé</a>
         </nav>
       </header>
       <main id="main" tabindex="-1"><slot /></main>

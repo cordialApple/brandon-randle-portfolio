@@ -1,54 +1,180 @@
 ---
 import Plain from "../layouts/Plain.astro";
-import Project from "../components/Project.astro";
 import SishiDemo from "../components/SishiDemo.astro";
 const github = "https://github.com/cordialApple";
+
+const experience = [
+  { org: "Blue Cross Blue Shield", role: "Data Science Intern (incoming)", dates: "Spring 2027", did: ["I'll build predictive models under PII protection standards."] },
+  {
+    org: "RoyOMartin", role: "Software Engineering Intern", dates: "June to August 2026",
+    did: [
+      "Put a C#/.NET service into production that streams machine-vision alerts into SQL Server, so operations can see what downtime costs.",
+      "Cut average ticket resolution time by 18% with a server that lets AI assistants create and search help desk tickets.",
+    ],
+  },
+  {
+    org: "LSU Formula SAE", role: "Data Acquisition Lead", dates: "December 2025 to present",
+    did: [
+      "Traced the 2023 car's oil pressure loss to braking with a telemetry pipeline I built.",
+      "Led 8 people building the PostgreSQL backend for the team's member portal.",
+    ],
+  },
+  { org: "LSU College of Engineering", role: "Junior Data Engineer", dates: "November 2025 to present", did: ["Reconciled 200,000+ student records across 20 semesters into one SQL Server warehouse, which informs summer readiness programs."] },
+  { org: "LSU College of Engineering", role: "Undergraduate Researcher", dates: "January 2026 to present", did: ["Built a Python test harness that scores how reliably 3 code LLMs apply API changes."] },
+  { org: "St. Charles Parish", role: "Emergency Management Intern", dates: "May to July 2025", did: ["Turned 24 years of flood calls into street-level rankings for the director, ahead of a $3M waterworks project."] },
+];
+
+const projects = [
+  {
+    title: "Race car telemetry", stack: "Python, TimescaleDB, FastAPI, Power BI",
+    result: "Found that the 2023 car loses oil pressure under braking, in 8 of 8 runs.",
+    about: "One pipeline and database for two race cars with completely different sensors.",
+    image: "/assets/oil-braking.webp", alt: "Line chart: oil pressure falls to 1.3 bar after the brakes go on, against 3.1 bar expected", fit: "contain",
+    links: [["Case study", "/work/telemetry/"], ["Code", `${github}/tiger-racing-telemetry-pipeline`], ["Analysis", `${github}/time-series-unsupervised-lap-estimation`]],
+  },
+  {
+    title: "Production telemetry at RoyOMartin", stack: "C#/.NET, MQTT, SQL Server",
+    result: "Took it from an approved scope to production in one internship.",
+    about: "Streams alerts from a machine-vision system into SQL Server for downtime analysis.",
+    image: "/assets/royomartin-presentation.webp", alt: "Brandon presenting his internship work to a room at RoyOMartin", fit: "cover",
+    links: [["Case study", "/work/production-telemetry/"]],
+  },
+  {
+    title: "Peekbar", stack: "C++23, Win32, ETW",
+    result: "Cut median tab switching from 539 ms to 95 ms.",
+    about: "A native Windows app that keeps a minimized browser's tabs in the taskbar.",
+    image: "/assets/peekbar-dash.webp", alt: "Profiler dashboard showing a 95 ms median tab switch", fit: "cover",
+    links: [["Case study", "/work/peekbar/"], ["Code", `${github}/Peekbar`], ["Download", `${github}/Peekbar/releases/latest`]],
+  },
+  {
+    title: "STARfolio", stack: "TypeScript, React, Electron, AWS, Terraform",
+    result: "Runs speech models on temporary AWS GPUs that shut themselves down.",
+    about: "A desktop app for practicing interviews out loud, with scored feedback.",
+    image: "/assets/starfolio.webp", alt: "STARfolio mock interview with sample answers and scores", fit: "cover",
+    links: [["Case study", "/work/interview/"], ["Code", `${github}/STARfolio`]],
+  },
+  {
+    title: "SiShi", stack: "PyTorch, FastAPI, JavaScript, Docker",
+    result: "Puts the right character in the top 10 for 95% of look-alike searches on new characters.",
+    about: "Finds a Chinese character you can't type from characters that look like its parts.",
+    image: "/assets/sishi-results.webp", alt: "SiShi search results with the character for emotion ranked first", fit: "cover",
+    links: [["Try it below", "#sishi"], ["Full app", "https://cordialapple.github.io/SiShi/"], ["Code", `${github}/SiShi`]],
+  },
+  {
+    title: "Battery diagnostics", stack: "Python, pandas, Jupyter",
+    result: "Cell 43 stood out in the logs eight days before it failed.",
+    about: "Compares all 84 cells in the race car's battery across sessions.",
+    image: "/assets/cell43.webp", alt: "Line chart: cell 43's voltage sits well above the other 83 cells on March 3", fit: "contain",
+    links: [["Case study", "/work/bms/"], ["Notebooks", `${github}/tiger-racing-bms-analysis`]],
+  },
+];
+
+const skills = [
+  ["Languages", "Python, SQL, C#, C++, TypeScript, Java, Bash"],
+  ["Data and AI", "PyTorch, pandas, PySpark, Databricks, MLflow, SQL Server, PostgreSQL, TimescaleDB, RAG, MCP"],
+  ["Apps and cloud", "React, FastAPI, .NET, AWS, Terraform, Docker, GitHub Actions, Azure DevOps, Linux"],
+];
 ---
-<Plain title="Work | Brandon Randle" description="Race car telemetry, production data pipelines, native Windows software, and full-stack apps by Brandon Randle, a computer science and math student at LSU.">
-  <div class="intro">
-    <h1>I build data systems, from ingestion pipelines to full-stack apps.</h1>
-    <p>I'm Brandon, and I'm studying computer science and math at LSU. I lead data acquisition for our Formula SAE team, so a lot of what's below comes from race cars. I'm looking for an internship for summer 2027.</p>
-  </div>
+<Plain home title="Brandon Randle | Software and data engineering" description="Brandon Randle studies computer science and math at LSU and is looking for a summer 2027 internship in software engineering, data engineering, or data science.">
+  <Fragment slot="nav"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="/">Arcade</a></Fragment>
 
-  <Project title="Race car telemetry" stack="Python, TimescaleDB, FastAPI, Power BI" result="I found that the 2023 car loses oil pressure under braking, in 8 of 8 runs." links={[["Case study", "/work/telemetry/"], ["Analysis", `${github}/time-series-unsupervised-lap-estimation`], ["Pipeline code", `${github}/tiger-racing-telemetry-pipeline`]]}>
-    A pipeline that loads logs from two race cars with completely different sensors into one database, then serves them to dashboards.
-    <img slot="media" src="/assets/oil-braking.webp" width="1463" height="944" alt="Line chart: oil pressure falls to 1.3 bar after the brakes go on, against 3.1 bar expected" />
-  </Project>
+  <section class="hero">
+    <img src="/assets/headshot-crop.webp" width="600" height="754" alt="Brandon Randle in an LSU Tiger Racing polo" />
+    <div>
+      <h1>Brandon Randle</h1>
+      <p class="focus">Software engineering, data engineering, and data science</p>
+      <p class="intro">I'm studying computer science and math at LSU, and I lead data acquisition for our Formula SAE team, so a lot of what's below comes from race cars. I'm looking for an internship for summer 2027.</p>
+      <div class="actions">
+        <a class="button" href="/resume/brandon-randle-resume.pdf">View résumé</a>
+        <a href="mailto:brandon.randle1@lsu.edu">Email</a>
+        <a href="https://www.linkedin.com/in/brandon-randle-link/">LinkedIn</a>
+        <a href={github}>GitHub</a>
+      </div>
+    </div>
+    <dl>
+      <div><dt>Available</dt><dd>Summer 2027</dd></div>
+      <div><dt>Graduating</dt><dd>May 2028</dd></div>
+      <div><dt>GPA</dt><dd>3.83</dd></div>
+      <div><dt>Certified</dt><dd>AWS Solutions Architect, Associate</dd></div>
+    </dl>
+  </section>
 
-  <Project title="Production telemetry at RoyOMartin" stack="C#/.NET, MQTT, SQL Server" result="I took it from an approved scope to production during my 2026 internship." links={[["Case study", "/work/production-telemetry/"]]}>
-    A service that streams alerts from a machine-vision system into SQL Server so operations can analyze downtime.
-    <img slot="media" src="/assets/royomartin-presentation.webp" width="1600" height="960" loading="lazy" alt="Brandon presenting his internship work to a room at RoyOMartin" />
-  </Project>
+  <section id="experience">
+    <h2>Experience</h2>
+    <ol>
+      {experience.map((job) => (
+        <li>
+          <div><h3>{job.org}</h3><p class="stack">{job.dates}</p></div>
+          <div><p class="role">{job.role}</p>{job.did.map((line) => <p>{line}</p>)}</div>
+        </li>
+      ))}
+    </ol>
+  </section>
 
-  <Project title="Peekbar" stack="C++23, Win32, ETW" result="I profiled a slow tab switch and cut the median from 539 ms to 95 ms." links={[["Case study", "/work/peekbar/"], ["Code", `${github}/Peekbar`], ["Download", `${github}/Peekbar/releases/latest`]]}>
-    A native Windows app that keeps a minimized browser's tabs visible in the taskbar.
-    <img slot="media" src="/assets/peekbar-dash.webp" width="1674" height="1006" loading="lazy" alt="Profiler dashboard showing a 95 ms median tab switch" />
-  </Project>
+  <section id="projects">
+    <h2>Projects</h2>
+    <div class="grid">
+      {projects.map((p) => (
+        <article>
+          <img class={p.fit} src={p.image} alt={p.alt} width="1000" height="600" loading="lazy" />
+          <h3>{p.title}</h3>
+          <p class="result">{p.result}</p>
+          <p class="about">{p.about}</p>
+          <p class="stack">{p.stack}</p>
+          <div class="links">{p.links.map(([label, href]) => <a href={href}>{label}</a>)}</div>
+        </article>
+      ))}
+    </div>
+  </section>
 
-  <Project title="SiShi" stack="PyTorch, FastAPI, JavaScript, Docker" result="It puts the right character in the top 10 for 95% of look-alike searches on characters it never trained on." links={[["Full app", "https://cordialapple.github.io/SiShi/"], ["Code", `${github}/SiShi`]]}>
-    Finds a Chinese character you can't type. You describe it with characters that look like its parts, and a small neural network ranks the matches. Try it below.
-    <SishiDemo slot="media" />
-  </Project>
+  <section id="skills">
+    <h2>Skills</h2>
+    <dl class="skills">{skills.map(([group, list]) => <div><dt>{group}</dt><dd>{list}</dd></div>)}</dl>
+  </section>
 
-  <Project title="STARfolio" stack="TypeScript, React, Electron, SQLite" result="It works alongside Scroll, a collaborative code editor, and Recall Seed, a server that lets AI assistants use the same stories." links={[["Case study", "/work/interview/"], ["STARfolio", `${github}/STARfolio`], ["Scroll", `${github}/Scroll`], ["Recall Seed", `${github}/Recall-Seed`]]}>
-    A desktop app for practicing interviews out loud. It asks follow-up questions, scores each answer, and saves your best stories.
-    <figure slot="media">
-      <img class="framed" src="/assets/starfolio.webp" width="1920" height="1290" loading="lazy" alt="STARfolio mock interview: a question, an answer, and scores for completeness, specificity, results and length" />
-      <figcaption>Sample session</figcaption>
-    </figure>
-  </Project>
-
-  <Project title="Battery diagnostics" stack="Python, pandas, Jupyter" result="Cell 43 stood out in the logs eight days before it failed." links={[["Case study", "/work/bms/"], ["Notebooks", `${github}/tiger-racing-bms-analysis`]]}>
-    Compares all 84 cells in the race car's battery across sessions to separate weak cells from one bad day.
-    <img slot="media" src="/assets/bms-heatmap.webp" width="1426" height="264" loading="lazy" alt="Heatmap of 84 battery cells across two sessions, with cell 43 standing out on March 3" />
-  </Project>
+  <section id="sishi">
+    <h2>Try SiShi</h2>
+    <p class="note">Pick an example, or type a Chinese character for each clue and say where it sits. The model runs in your browser.</p>
+    <SishiDemo />
+  </section>
 </Plain>
 <style>
-  .intro { display: grid; gap: 28px 32px; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); padding-block: 72px 88px; }
-  .intro h1 { grid-column: 1 / -1; max-width: 17em; }
-  .intro p { grid-column: 2; max-width: 640px; }
-  img { width: 100%; }
-  .framed { border: 1px solid var(--line); }
-  figcaption { margin-top: 10px; }
-  @media (max-width: 860px) { .intro { padding-block: 40px 56px; grid-template-columns: minmax(0, 1fr); } .intro p { grid-column: 1; } }
+  section { padding-block: 40px 64px; border-top: 1px solid var(--line); scroll-margin-top: 8px; }
+  section > h2 { margin-bottom: 24px; }
+  h3 { font-size: 20px; line-height: 1.25; letter-spacing: -.02em; }
+  dl { margin: 0; }
+  dt { font-size: 16px; color: var(--soft); }
+  dd { margin: 0; }
+  .hero { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 40px; padding-block: 24px 40px; border: 0; }
+  .hero img { width: 200px; height: 100%; max-height: 260px; object-fit: cover; object-position: 50% 20%; }
+  h1 { font-size: clamp(36px, 4.4vw, 52px); }
+  .focus { margin-top: 8px; font-size: 22px; letter-spacing: -.02em; }
+  .intro { max-width: 680px; margin-top: 14px; color: var(--soft); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 20px; }
+  .actions a:not(.button) { padding-block: 9px; }
+  .hero dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 16px 32px; margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .hero dd { font-weight: 500; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 4px 32px; padding-block: 18px; }
+  li + li { border-top: 1px solid var(--line); }
+  li p + p { margin-top: 6px; }
+  li p:not(.role):not(.stack), .about { color: var(--soft); }
+  .role, .result { font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 32px; }
+  .grid img { width: 100%; aspect-ratio: 5 / 3; margin-bottom: 16px; border: 1px solid var(--line); object-position: 50% 0; }
+  .cover { object-fit: cover; }
+  .contain { object-fit: contain; padding: 6px; }
+  .result { margin-top: 6px; }
+  .about, .grid .stack { margin-top: 6px; }
+  .skills { display: grid; gap: 14px; }
+  .skills div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 2px 32px; }
+  .note { max-width: 640px; margin-bottom: 24px; color: var(--soft); }
+  @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero dl { grid-template-columns: 1fr 1fr; justify-content: stretch; } }
+  @media (max-width: 640px) {
+    .grid, li, .skills div { grid-template-columns: minmax(0, 1fr); }
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 8px; }
+    .hero img { width: 96px; height: 96px; }
+    .hero dl { margin-top: 8px; }
+    section { padding-block: 32px 48px; }
+  }
 </style>

@@ -2,7 +2,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: #fff; color: var(--text); font: 400 18px/1.45 "Instrument Sans Variable", system-ui, sans-serif; letter-spacing: -.01em; font-feature-settings: "tnum"; }
 h1, h2, h3, p, figure { margin: 0; }
-h1, h2, h3 { font-weight: 400; text-wrap: balance; }
+h1, h2, h3 { font-weight: 500; text-wrap: balance; }
 h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.04; letter-spacing: -.045em; }
 h2 { font-size: 28px; line-height: 1.15; letter-spacing: -.03em; }
 img { display: block; max-width: 100%; height: auto; }
@@ -19,7 +19,13 @@ main:focus { outline: none; }
 .top a:hover { text-decoration: underline; }
 .top a, .bottom a, .links a { padding-block: 9px; }
 .bottom { border-top: 1px solid var(--line); padding-bottom: 40px; }
+.home { justify-content: flex-end; }
+.name { font-weight: 500; }
+.top nav { align-items: center; }
+.top a.button, .button { padding: 9px 18px; background: var(--text); color: #fff; text-decoration: none; }
+.button:hover { background: #000; text-decoration: underline; }
 .links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 10px; }
 .stack, figcaption { font-size: 16px; color: var(--soft); }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 20px 32px; padding-block: 28px 88px; border-top: 1px solid var(--line); }
 @media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); padding-block: 24px 64px; } }
+@media (max-width: 640px) { .top.home a.button { display: none; } .home { justify-content: flex-start; } }
