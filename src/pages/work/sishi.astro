@@ -1,0 +1,16 @@
+---
+import Plain from "../../layouts/Plain.astro";
+import SishiDemo from "../../components/SishiDemo.astro";
+---
+<Plain title="SiShi | Brandon Randle" description="Find a Chinese character you can't type from two characters that look like its parts.">
+  <header>
+    <h1>SiShi</h1>
+    <p>Pick two characters that look like parts of the one you want, and say where each part sits. A small neural network I trained ranks 4,000 candidates in your browser.</p>
+    <div class="links"><a href="https://cordialapple.github.io/SiShi/">Full app</a><a href="https://github.com/cordialApple/SiShi">Code</a></div>
+  </header>
+  <SishiDemo />
+</Plain>
+<style>
+  header { padding-block: 28px 36px; }
+  h1 { margin-bottom: 14px; }
+</style>
