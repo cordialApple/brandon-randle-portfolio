@@ -4,14 +4,14 @@ title: Peekbar
 category: Systems Performance
 accent: purple
 summary: Native Windows tool that keeps minimized browser tabs visible in the taskbar gap, with a measured rewrite of the tab-activation path.
-outcome: Median activation 539 ms → 95 ms
+outcome: Cut median tab switching from 539 ms to 95 ms
 stack: C++23 · Win32 · UI Automation · ETW
 role: Built shell tool and profiler; traced latency, redesigned activation, and measured the change.
 status: Working Windows 11 release
 image:
   src: /assets/peekbar-dash.png
   alt: ETW dashboard showing 95 ms median tab activation and 5.7 times speedup
-  caption: Ring-hop benchmark — 24-tab window, 66 clicks, zero observed failures. Values describe this measured sample.
+  caption: Ring-hop benchmark. 24-tab window, 66 clicks, zero observed failures. Values describe this measured sample.
 links:
   - label: Source & Demo
     href: https://github.com/cordialApple/Peekbar

@@ -1,10 +1,10 @@
 ---
 order: 1
 title: Production Telemetry
-category: Internship · Data Engineering
+category: Internship, Data Engineering
 accent: blue
 summary: MQTT ingestion from an IBM Maximo Visual Inspection system into SQL Server, built and taken through deployment at RoyOMartin.
-outcome: Approved scope → production ingestion
+outcome: Went from an approved plan to production in one internship
 stack: C#/.NET · MQTTnet · SQL Server · Databricks · PySpark
 role: Built ingestion service and downtime modeling; coordinated security, architecture, and deployment reviews.
 status: Production ingestion · Internship work

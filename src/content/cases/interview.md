@@ -4,7 +4,7 @@ title: Interview Platform
 category: Backend Software
 accent: pink
 summary: Three related tools for career evidence and interview practice, with explicit storage contracts and coding endpoints between them.
-outcome: 19 MCP tools · Markdown and SQLite backends
+outcome: 19 MCP tools with Markdown and SQLite backends
 stack: C#/.NET 10 · MCP · SQLite · Electron · React · TypeScript
 role: Built Recall-Seed, STARfolio, and Scroll; defined storage and endpoint contracts.
 status: Implemented · Active personal projects
