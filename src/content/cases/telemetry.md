@@ -3,46 +3,54 @@ order: 5
 title: Race Telemetry Pipeline
 category: Data Engineering
 accent: blue
-summary: Two Formula SAE cars, different logger formats, one pipeline from raw CSV exports to a TimescaleDB warehouse, typed API, and Power BI dashboards.
-outcome: Repeatable ingestion across two car platforms
+summary: One pipeline that takes raw logs from two Formula SAE cars into a database, an API, and Power BI dashboards.
+outcome: Traced the 2023 car's oil pressure loss to braking
 stack: Python · TimescaleDB · FastAPI · Power BI · GitHub Actions
-role: Designed and built parsing, ingestion, database model, API, dashboards, and validation.
-status: Implemented · Historical 2023 and 2026 datasets
+role: Built the parsers, database, API, dashboards, tests, and analysis.
+status: Working · One day of data per car
 image:
-  src: /assets/telemetry.png
-  alt: Power BI overview of 18 sessions from the 2023 Formula SAE combustion car
-  caption: 2023 example — 18 sessions from one evening at UTA Autocross; not a full season of track events.
+  src: /assets/oil-braking.png
+  alt: Line chart of oil pressure falling to 1.3 bar after the brakes go on, against 3.1 bar expected from RPM and oil temperature
+  caption: 2023 car. Average oil pressure falls to 1.3 bar after braking, where RPM and oil temperature predict 3.1.
 secondaryImage:
-  src: /assets/telemetry-findings.png
-  alt: Historical oil pressure, lateral grip, coolant temperature, and channel-health dashboard
-  caption: 2023 diagnostic views. Findings describe recorded data; they do not establish that engine damage was prevented.
+  src: /assets/telemetry-dashboard.png
+  alt: Power BI findings page for the 2023 car, covering oil pressure under braking, coolant temperature, throttle use, and flat channels
+  caption: Findings page of the 2023 dashboard.
 links:
   - label: Source Code
     href: https://github.com/cordialApple/tiger-racing-telemetry-pipeline
   - label: Findings & Dashboards
     href: https://github.com/cordialApple/tiger-racing-telemetry-pipeline/tree/main/reports
-  - label: Tests & CI
-    href: https://github.com/cordialApple/tiger-racing-telemetry-pipeline/actions/workflows/tests.yml
+  - label: Oil Pressure Analysis
+    href: https://github.com/cordialApple/time-series-unsupervised-lap-estimation
 ---
 ## The Problem
 
-The 2023 combustion car used an AiM logger; the 2026 electric car used CAN exports with a different channel set. Raw files needed a consistent path into analysis without treating the two cars as identical.
+The 2023 combustion car logged with AiM. The 2026 electric car logs over CAN. No channel names overlap. I needed one path into analysis that did not treat them as the same car.
 
-Current corpus covers **18 sessions from October 7, 2023**, and **26 files from the July 18, 2026 drive day**. File count and session count are different units.
+The data is 18 sessions from October 7, 2023 and 26 files from July 18, 2026.
 
-## Engineering Decisions
+## What I Built
 
-- **Safe Reruns.** Content hashes identify previously ingested files. Source-path attribution preserves where duplicate files came from.
-- **Isolated Failures.** A malformed file fails independently so remaining sessions can load.
-- **One Serving Contract.** A TimescaleDB hypertable and 1 Hz aggregate feed typed FastAPI responses. Power BI contract tests check requested columns against response models.
-- **Different Cars, Explicit Identity.** Platform and event fields distinguish datasets; sensor specifications stay specific to each car.
+- **Safe reruns.** Files are keyed by content hash, so loading one twice changes nothing.
+- **Isolated failures.** A bad file fails alone. The rest still load.
+- **One API.** Power BI reads typed FastAPI endpoints over TimescaleDB. Tests check that both sides agree on the columns.
+- **Separate cars.** Every session records its car and event. Sensor specs stay per car.
 
-## Verification
+## What the 2023 Data Showed
 
-CI runs lint, database-free checks, and the full suite against a pinned TimescaleDB service. A preflight assertion prevents database tests from silently skipping. Database tests use a separate test database.
+- **Braking costs oil pressure.** Above 5,000 RPM, it falls 1.9 bar per g of braking, in 8 of 8 runs. Cornering shows no measurable loss. Drivers lift as they brake, so part of the drop may be throttle.
+- **Most channels were dead.** 50 of 82 read zero all day, including wheel speed and gear.
+- **The logger was crooked.** It sat about 37 degrees off axis, so I corrected acceleration before using it.
 
-Committed data profiles capture channel sets, sample spacing, duplicate groups, and extremes. CI compares fresh profiles with those baselines to catch changes in incoming data.
+## What the 2026 Data Showed
 
-## What the Data Showed
+- **Coolant probably stopped at times.** Flow read zero for 14% of the time the motor turned. The sensor is uncalibrated, so I read it as moving or not moving.
+- **The inverter tripped 11 times.** Every trip came in a pull that reached about 300 A.
+- **`Pack_SOC` is not state of charge.** It is a pack temperature.
 
-Historical 2023 analysis surfaced oil-pressure dips under cornering, cooling limits, and dead channels. 2026 analysis surfaced low coolant flow, inverter overcurrent trips, and a channel labeled `Pack_SOC` that represented temperature. These findings show why validation matters before dashboard interpretation.
+## How I Checked It
+
+CI runs the full test suite against a real TimescaleDB. It also compares each dataset's profile with a saved baseline, so an unexpected change fails the build.
+
+This is one day per car. It is enough to say what to inspect, not enough to confirm a fix.

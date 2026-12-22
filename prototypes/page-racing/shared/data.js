@@ -73,7 +73,7 @@ export const SECTORS = [
     metric: "1 serving contract",
     lines: [
       "TimescaleDB hypertable + 1 Hz aggregate → typed FastAPI → Power BI, with contract tests on every column.",
-      "Surfaced oil-pressure dips under cornering, cooling limits and dead channels (2023); low coolant flow and inverter overcurrent trips (2026).",
+      "Traced oil pressure loss to braking and found 50 dead channels (2023); found zero coolant flow and inverter overcurrent trips (2026).",
       "Team portal backend: PostgreSQL, row-level security, 10+ tables, automated migrations.",
     ],
     stack: "TimescaleDB · FastAPI · Power BI · PostgreSQL",
@@ -136,7 +136,7 @@ export const EXPERIENCE = [
     id: "fsae", name: "FSAE DATA ACQ", title: "Data Acquisition Lead", org: "LSU Formula SAE",
     dates: "DEC 25–NOW", from: 4, to: "now", color: "#f85808", resume: "main",
     lines: [
-      "Dockerized FastAPI + TimescaleDB + Power BI telemetry pipeline showing high-RPM oil starvation, cooling limits and dead sensor channels.",
+      "Dockerized FastAPI + TimescaleDB + Power BI telemetry pipeline that traced oil pressure loss to braking and exposed dead sensor channels.",
       "Led an 8-person Agile team on the member-portal PostgreSQL backend, with Row-Level Security deployed through GitHub Actions migrations.",
     ],
   },
