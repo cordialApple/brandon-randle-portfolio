@@ -5,7 +5,7 @@ import "../styles/plain.css";
 interface Props { title: string; description: string; home?: boolean }
 const { title, description, home = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL("/og.png", Astro.site);
+const ogImage = new URL("/og-work.png", Astro.site);
 ---
 <!doctype html>
 <html lang="en">
