@@ -4,7 +4,7 @@ title: Peekbar
 category: Systems Performance
 accent: purple
 summary: Native Windows tool that keeps minimized browser tabs visible in the taskbar gap, with a measured rewrite of the tab-activation path.
-outcome: Median activation 539 ms → 95 ms
+outcome: Median tab activation cut from 539 ms to 95 ms
 stack: C++23 · Win32 · UI Automation · ETW
 role: Built shell tool and profiler; traced latency, redesigned activation, and measured the change.
 status: Working Windows 11 release

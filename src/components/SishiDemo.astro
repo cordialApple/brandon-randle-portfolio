@@ -1,0 +1,47 @@
+---
+const clues = [{ glyph: "恒", side: "left" }, { glyph: "青", side: "right" }];
+const sides = ["left", "right", "top", "bottom"];
+const examples = [["Mother", "女", "left", "码", "right"], ["Spring", "白", "top", "泵", "bottom"], ["Eye", "目", "left", "根", "right"], ["Quake", "雨", "top", "辰", "bottom"], ["Feeling", "恒", "left", "青", "right"]];
+const start = [["情", "qíng", "emotion"], ["慵", "yōng", "lazy"], ["请", "qǐng", "to ask"], ["橢", "tuǒ", "elliptical"], ["傍", "bàng", "beside"], ["猜", "cāi", "to guess"], ["傭", "yōng", "to hire"], ["侑", "yòu", "help"]];
+---
+<sishi-demo>
+  <div class="controls">
+    {clues.map((clue, i) => (
+      <fieldset data-clue>
+        <legend>Clue {i + 1}</legend>
+        <input type="text" value={clue.glyph} lang="zh" autocomplete="off" aria-label={`Clue ${i + 1} character`} />
+        <div class="sides">
+          {sides.map((side) => <button type="button" data-side={side} aria-pressed={side === clue.side ? "true" : "false"}>{side[0].toUpperCase() + side.slice(1)}</button>)}
+        </div>
+      </fieldset>
+    ))}
+    <p>Or try one of these:</p>
+    <div class="examples">{examples.map(([label, ...clue]) => <button type="button" data-example={clue.join(" ")}>{label}</button>)}</div>
+  </div>
+  <div class="output">
+    <p data-status aria-live="polite">Closest matches, best first</p>
+    <ol data-results>{start.map(([char, pinyin, meaning]) => <li><span lang="zh">{char}</span><b>{pinyin}</b><small>{meaning}</small></li>)}</ol>
+  </div>
+</sishi-demo>
+<script>import "../scripts/sishi-demo";</script>
+<style is:global>
+  sishi-demo { display: flex; flex-wrap: wrap; gap: 32px 48px; padding-top: 8px; }
+  sishi-demo .controls { flex: 1 1 270px; }
+  sishi-demo .output { flex: 2 1 380px; min-width: 0; }
+  sishi-demo p, sishi-demo legend { font-size: 16px; color: var(--soft); }
+  sishi-demo p { margin-bottom: 10px; }
+  sishi-demo fieldset { display: flex; gap: 16px; border: 0; margin: 0 0 20px; padding: 0; min-width: 0; }
+  sishi-demo legend { padding: 0 0 6px; }
+  sishi-demo input, sishi-demo [lang="zh"] { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  sishi-demo input { width: 94px; height: 94px; flex: none; text-align: center; font-size: 46px; color: var(--text); background: #fff; border: 1px solid var(--mark); border-radius: 0; }
+  sishi-demo .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1; max-width: 200px; }
+  sishi-demo button { min-height: 44px; padding: 0 12px; font: 400 16px "Instrument Sans Variable", system-ui, sans-serif; color: var(--text); background: #fff; border: 1px solid var(--mark); border-radius: 0; cursor: pointer; }
+  sishi-demo button[aria-pressed="true"] { color: #fff; background: var(--text); border-color: var(--text); }
+  sishi-demo .examples { display: flex; flex-wrap: wrap; gap: 8px; }
+  sishi-demo ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+  sishi-demo li { padding: 14px 8px; text-align: center; background: #fff; border: 1px solid var(--line); }
+  sishi-demo li:first-child { border-color: var(--text); }
+  sishi-demo li span { display: block; font-size: 52px; line-height: 1.15; }
+  sishi-demo li b { display: block; margin-top: 6px; font-size: 16px; font-weight: 400; }
+  sishi-demo li small { display: block; font-size: 14px; line-height: 1.3; color: var(--soft); }
+</style>

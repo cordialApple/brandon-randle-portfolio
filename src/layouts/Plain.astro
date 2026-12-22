@@ -1,0 +1,45 @@
+---
+import "@fontsource-variable/instrument-sans";
+import "../styles/plain.css";
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL("/og.png", Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="shell">
+      <header class="top">
+        <a class="name" href="/work/">Brandon Randle</a>
+        <nav aria-label="Main">
+          <a href="/">Arcade</a>
+          <a href="https://github.com/cordialApple">GitHub</a>
+          <a href="/resume/brandon-randle-resume.pdf">Résumé</a>
+          <a href="mailto:brandon.randle1@lsu.edu">Email</a>
+        </nav>
+      </header>
+      <main id="main" tabindex="-1"><slot /></main>
+      <footer class="bottom">
+        <a href="mailto:brandon.randle1@lsu.edu">brandon.randle1@lsu.edu</a>
+        <a href="https://www.linkedin.com/in/brandon-randle-link/">LinkedIn</a>
+      </footer>
+    </div>
+  </body>
+</html>
